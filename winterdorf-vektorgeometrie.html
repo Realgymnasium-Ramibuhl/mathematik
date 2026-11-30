@@ -131,19 +131,7 @@ body:not(.causes-hidden) #modalShade{padding-bottom:calc(var(--cause-menu-h,110p
 body:not(.causes-hidden) #gameModal{max-height:calc(100vh - var(--cause-menu-h,110px) - 30px);max-height:calc(100dvh - var(--cause-menu-h,110px) - 30px)}
 @media (max-height:520px){body.modal-open #causePanel{display:none}body.modal-open:not(.causes-hidden) #modalShade{padding-bottom:16px}body.modal-open:not(.causes-hidden) #gameModal{max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px)}}
 
-  /* Vektorgeometrie: Eingabefelder innerhalb der Aufgabenkarte */
-  .vectorAnswer{display:inline-grid;grid-template-columns:18px minmax(84px,120px) 18px;align-items:stretch;gap:8px;margin-top:14px}
-  .vectorBracket{position:relative;min-height:132px;border-top:4px solid #315f78;border-bottom:4px solid #315f78}
-  .vectorBracket.left{border-left:4px solid #315f78;border-radius:12px 0 0 12px}.vectorBracket.right{border-right:4px solid #315f78;border-radius:0 12px 12px 0}
-  .vectorFields{display:grid;grid-template-rows:repeat(3,1fr);gap:7px}.vectorFields .answerInput{width:100%;max-width:none;box-sizing:border-box;text-align:center}
-  .pairFields{display:grid;grid-template-columns:auto minmax(82px,120px) auto minmax(82px,120px);align-items:center;gap:8px;margin-top:14px}.pairFields .answerInput{width:100%;max-width:none;box-sizing:border-box}
-  .taskNotation{font-family:"Cambria Math","STIX Two Math",serif;font-size:1.04em}.taskLocked{opacity:.62;pointer-events:none}
-  .pointNotation{font-family:"Cambria Math","STIX Two Math",serif;white-space:nowrap}
-  .vectorNotation{display:inline-grid;grid-template-columns:9px auto 9px;align-items:stretch;vertical-align:middle;margin:0 .14em;line-height:1}
-  .vectorNotation .vBracket{min-height:3.3em;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
-  .vectorNotation .vBracket.left{border-left:2px solid currentColor;border-radius:4px 0 0 4px}.vectorNotation .vBracket.right{border-right:2px solid currentColor;border-radius:0 4px 4px 0}
-  .vectorNotation .vValues{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center;gap:.08em;padding:.08em .2em;font-family:"Cambria Math","STIX Two Math",serif}
-  @media(max-width:430px){.pairFields{grid-template-columns:auto 1fr}.vectorAnswer{grid-template-columns:15px minmax(74px,110px) 15px}.vectorBracket{min-height:126px}}
+.vectorAnswer{display:inline-grid;grid-template-columns:18px minmax(84px,120px) 18px;align-items:stretch;gap:8px;margin-top:14px}.vectorBracket{min-height:132px;border-top:4px solid #315f78;border-bottom:4px solid #315f78}.vectorBracket.left{border-left:4px solid #315f78;border-radius:12px 0 0 12px}.vectorBracket.right{border-right:4px solid #315f78;border-radius:0 12px 12px 0}.vectorFields{display:grid;grid-template-rows:repeat(3,1fr);gap:7px}.vectorFields .answerInput{width:100%;box-sizing:border-box;text-align:center}.pairFields{display:grid;grid-template-columns:auto minmax(82px,120px) auto minmax(82px,120px);align-items:center;gap:8px;margin-top:14px}.pairFields .answerInput{width:100%;box-sizing:border-box}.taskLocked{opacity:.62;pointer-events:none}.pointNotation{font-family:"Cambria Math","STIX Two Math",serif;white-space:nowrap}.vectorNotation{display:inline-grid;grid-template-columns:9px auto 9px;align-items:stretch;vertical-align:middle;margin:0 .14em;line-height:1}.vectorNotation .vBracket{min-height:3.3em;border-top:2px solid currentColor;border-bottom:2px solid currentColor}.vectorNotation .vBracket.left{border-left:2px solid currentColor;border-radius:4px 0 0 4px}.vectorNotation .vBracket.right{border-right:2px solid currentColor;border-radius:0 4px 4px 0}.vectorNotation .vValues{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center;gap:.08em;padding:.08em .2em;font-family:"Cambria Math","STIX Two Math",serif}
 </style>
 </head>
 <body>
@@ -1388,36 +1376,37 @@ function drawSnow(){
    zeichnung und ihre Animationen muessen fuer ein neues Thema nicht
    geaendert werden.
    ===================================================================== */
-  const GAME_CONTENT={
-   intro:{title:'Das Rätsel der dunklen Lichterkette',eyebrow:'Weihnachtsmorgen im Winterdorf',paragraphs:[
-    'Der Weihnachtsmorgen ist da. Im ganzen Dorf laufen die letzten Vorbereitungen für ein wunderschönes Fest am Abend. Doch plötzlich fällt es auf: Die Lichterkette am grossen Baum auf dem Dorfplatz bleibt dunkel.',
-    'Vielleicht sitzt das Kabel nicht richtig, dem Generator fehlt Benzin oder die Kette selbst ist defekt. Möglich wären auch einzelne kaputte Glühbirnen, eine falsch eingestellte Zeitschaltuhr, eine herausgesprungene Sicherung, eine Steckdose ohne Strom oder Feuchtigkeit in einem Anschluss.',
-    'Wer täglich mit Werkzeug und Maschinen arbeitet, könnte etwas über den Generator wissen. Wer viel draussen unterwegs ist, hat vielleicht einen feuchten Anschluss bemerkt. Andere kennen sich mit Strom, Zeit oder den Vorbereitungen für das Fest aus. Sprich mit den Menschen, löse ihre Aufgaben und finde heraus, was geschehen ist. Wenn du nicht weiterweisst, komm jederzeit zu mir beim Baum zurück.'
-   ]},
-   causes:{hut:'Kabel und Steckverbindung',wood:'Benzin im Generator',shovel:'Feuchtigkeit im Anschluss',bench:'Zeitschaltuhr',dog:'Steckdose',ice:'Glühbirnen',ski:'Sicherung',group:'Lichterkette selbst'},
-   tasks:{},
-   characters:{
-    hut:{name:'Alter Mann bei der Waldhütte',kind:'main',topic:'vectorBasics',cause:'Kabel und Steckverbindung',success:'Ich habe Stecker und Kabel geprüft. Beides sitzt fest, kein Draht ist beschädigt. Daran liegt es nicht.'},
-    wood:{name:'Holzfäller',kind:'main',topic:'corners',cause:'Benzin im Generator',success:'Der Generator hat genug Benzin und läuft sauber. Treibstoffmangel können wir ausschliessen.'},
-    shovel:{name:'Mann beim Schneeschaufeln',kind:'main',topic:'linearCombination',cause:'Feuchtigkeit im Anschluss',success:'Ich habe die Aussenanschlüsse getrocknet und gemessen. Keine Feuchtigkeit, kein Kurzschluss. Diese Spur ist kalt.'},
-    bench:{name:'Mann auf der Bank',kind:'main',topic:'pointTests',cause:'Zeitschaltuhr',success:'Die Zeitschaltuhr ist richtig programmiert. Sie hätte längst einschalten müssen. Hier liegt der Fehler nicht.'},
-    dog:{name:'Mann mit dem Hund',kind:'main',topic:'angleArea',cause:'Steckdose',success:'Auf meinem Rundgang habe ich die Steckdose geprüft. Sie liefert Strom. Die dunkle Kette wird immer rätselhafter.'},
-    ice:{name:'Mara auf dem Eisfeld',kind:'main',topic:'lineRelations',cause:'Glühbirnen',success:'Ich habe jede Birne angesehen und durchgemessen. Keine einzige ist defekt.'},
-    ski:{name:'Langläufer Nils',kind:'main',topic:'linePosition',cause:'Sicherung',success:'Die Sicherung ist drin und unbeschädigt. Trotzdem bleibt der Baum dunkel.'},
-    group:{name:'Frau Keller aus der Gesprächsgruppe',kind:'main',topic:'transfer',cause:'Lichterkette selbst',success:'Die Kette hat überall Durchgang und ist nicht gerissen. Sie ist überraschenderweise völlig in Ordnung.'},
-    child:{name:'Kind beim Schlitteln',kind:'child',topic:'transfer'},
-    grandpa:{name:'Mann beim Vogelfüttern',kind:'grandpa',topic:'transfer'},
-    school:{name:'Kinder auf dem Schulhof',kind:'side',topic:null,side:'Wir hoffen, dass es heute Abend weiter schneit. Dann sieht das Fest noch schöner aus.'},
-    tea:{name:'Person mit der Teetasse',kind:'side',topic:null,side:'Der Tee ist heiss und der Morgen kalt. Genau richtig für Weihnachten.'},
-    angels:{name:'Kinder bei den Schneeengeln',kind:'side',topic:null,side:'Wir machen Schneeengel. Willst du auch einen machen?'},
-    igloo:{name:'Kinder beim Iglubau',kind:'side',topic:null,side:'Unser Iglu wird jedes Mal etwas höher. Bis heute Abend soll es fertig sein.'},
-    ski2:{name:'Langläuferin Liv',kind:'side',topic:null,side:'Auf der Loipe war alles ruhig. Nur über dem Dorf wurde der Himmel langsam dunkler.'},
-    group2:{name:'Herr Frei aus der Gesprächsgruppe',kind:'side',topic:null,side:'Alle freuen sich auf das Fest. Ohne die Lichter am Baum würde aber etwas Entscheidendes fehlen.'},
-    decorator:{name:'Herr Baumann beim geschmückten Haus',kind:'side',topic:null,side:'An Weihnachten feiern wir, dass Jesus geboren wurde, darum schmücke ich mein Haus!'},
-    ice2:{name:'Noah auf dem Eisfeld',kind:'side',topic:null,side:'Das Eis ist heute besonders glatt. Ich übe noch eine Runde vor dem Fest.'},
-    ice3:{name:'Elin auf dem Eisfeld',kind:'side',topic:null,side:'Von hier aus sieht man den Weihnachtsbaum besonders gut. Hoffentlich leuchtet er bald.'}
-   }
-  };
+const GAME_CONTENT={
+ intro:{title:'Das Rätsel der dunklen Lichterkette',eyebrow:'Weihnachtsmorgen im Winterdorf',paragraphs:[
+  'Der Weihnachtsmorgen ist da. Im ganzen Dorf laufen die letzten Vorbereitungen für ein wunderschönes Fest am Abend. Doch plötzlich fällt es auf: Die Lichterkette am grossen Baum auf dem Dorfplatz bleibt dunkel.',
+  'Vielleicht sitzt das Kabel nicht richtig, dem Generator fehlt Benzin oder die Kette selbst ist defekt. Möglich wären auch einzelne kaputte Glühbirnen, eine falsch eingestellte Zeitschaltuhr, eine herausgesprungene Sicherung, eine Steckdose ohne Strom oder Feuchtigkeit in einem Anschluss.',
+  'Wer täglich mit Werkzeug und Maschinen arbeitet, könnte etwas über den Generator wissen. Wer viel draussen unterwegs ist, hat vielleicht einen feuchten Anschluss bemerkt. Andere kennen sich mit Strom, Zeit oder den Vorbereitungen für das Fest aus. Sprich mit den Menschen, löse ihre Aufgaben und finde heraus, was geschehen ist. Wenn du nicht weiterweisst, komm jederzeit zu mir beim Baum zurück.'
+ ]},
+ causes:{hut:'Kabel und Steckverbindung',wood:'Benzin im Generator',shovel:'Feuchtigkeit im Anschluss',bench:'Zeitschaltuhr',dog:'Steckdose',ice:'Glühbirnen',ski:'Sicherung',group:'Lichterkette selbst'},
+ tasks:{},
+  characters:{
+  hut:{name:'Alter Mann bei der Waldhütte',kind:'main',topic:'similar',cause:'Kabel und Steckverbindung',success:'Ich habe Stecker und Kabel geprüft. Beides sitzt fest, kein Draht ist beschädigt. Daran liegt es nicht.'},
+  wood:{name:'Holzfäller',kind:'main',topic:'vectorBasics',cause:'Benzin im Generator',success:'Der Generator hat genug Benzin und läuft sauber. Treibstoffmangel können wir ausschliessen.'},
+  shovel:{name:'Mann beim Schneeschaufeln',kind:'main',topic:'area',cause:'Feuchtigkeit im Anschluss',success:'Ich habe die Aussenanschlüsse getrocknet und gemessen. Keine Feuchtigkeit, kein Kurzschluss. Diese Spur ist kalt.'},
+  bench:{name:'Mann auf der Bank',kind:'main',topic:'stretch',cause:'Zeitschaltuhr',success:'Die Zeitschaltuhr ist richtig programmiert. Sie hätte längst einschalten müssen. Hier liegt der Fehler nicht.'},
+  dog:{name:'Mann mit dem Hund',kind:'main',topic:'linePosition',cause:'Steckdose',success:'Auf meinem Rundgang habe ich die Steckdose geprüft. Sie liefert Strom. Die dunkle Kette wird immer rätselhafter.'},
+  ice:{name:'Mara auf dem Eisfeld',kind:'main',topic:'similar',cause:'Glühbirnen',success:'Ich habe jede Birne angesehen und durchgemessen. Keine einzige ist defekt.'},
+  ski:{name:'Langläufer Nils',kind:'main',topic:'vectorBasics',cause:'Sicherung',success:'Die Sicherung ist drin und unbeschädigt. Trotzdem bleibt der Baum dunkel.'},
+  group:{name:'Frau Keller aus der Gesprächsgruppe',kind:'main',topic:'area',cause:'Lichterkette selbst',success:'Die Kette hat überall Durchgang und ist nicht gerissen. Sie ist überraschenderweise völlig in Ordnung.'},
+  child:{name:'Kind beim Schlitteln',kind:'child',topic:'stretch'},
+  grandpa:{name:'Mann beim Vogelfüttern',kind:'grandpa',topic:'linePosition'},
+  school:{name:'Kinder auf dem Schulhof',kind:'side',topic:null,side:'Wir hoffen, dass es heute Abend weiter schneit. Dann sieht das Fest noch schöner aus.'},
+  tea:{name:'Person mit der Teetasse',kind:'side',topic:null,side:'Der Tee ist heiss und der Morgen kalt. Genau richtig für Weihnachten.'},
+  angels:{name:'Kinder bei den Schneeengeln',kind:'side',topic:null,side:'Wir machen Schneeengel. Willst du auch einen machen?'},
+  igloo:{name:'Kinder beim Iglubau',kind:'side',topic:null,side:'Unser Iglu wird jedes Mal etwas höher. Bis heute Abend soll es fertig sein.'},
+  ski2:{name:'Langläuferin Liv',kind:'side',topic:null,side:'Auf der Loipe war alles ruhig. Nur über dem Dorf wurde der Himmel langsam dunkler.'},
+  group2:{name:'Herr Frei aus der Gesprächsgruppe',kind:'side',topic:null,side:'Alle freuen sich auf das Fest. Ohne die Lichter am Baum würde aber etwas Entscheidendes fehlen.'},
+  decorator:{name:'Herr Baumann beim geschmückten Haus',kind:'side',topic:null,side:'An Weihnachten feiern wir, dass Jesus geboren wurde, darum schmücke ich mein Haus!'},
+  ice2:{name:'Noah auf dem Eisfeld',kind:'side',topic:null,side:'Das Eis ist heute besonders glatt. Ich übe noch eine Runde vor dem Fest.'},
+  ice3:{name:'Elin auf dem Eisfeld',kind:'side',topic:null,side:'Von hier aus sieht man den Weihnachtsbaum besonders gut. Hoffentlich leuchtet er bald.'}
+ }
+};
+
 const SAVE_KEY='winterdorf-lichterkette-v2';
 const freshState=()=>({version:2,progress:0,completedMain:[],completedSide:[],guideBriefed:false,allCausesNotice:false,childInterviewed:false,grandpaIdentified:false,grandpaSolved:false,dimmerUnlocked:false,dimmerValue:0,gameCompleted:false,used:{},player:{x:330,y:512}});
 let gameState=freshState(),activeCharacter=null,activeTask=null,attempts=0;
@@ -1454,106 +1443,24 @@ function introHtml(){
 }
 function startScreen(){const has=!!localStorage.getItem(SAVE_KEY);openModal(has?`<p class="eyebrow">Winterdorf</p><h1 id="modalTitle">Willkommen zurück</h1><p>Ein gespeichertes Spiel wurde gefunden.</p><div class="gActions">${btn('Gespeichertes Spiel fortsetzen','continue')}${btn('Neues Spiel beginnen','new',true)}</div>`:introHtml())}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
-  function parseNumber(v){
-   v=String(v).trim().replace(/,/g,'.').replace(/\s+/g,'');
-   if(!v)return NaN;
-   let m=v.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\/([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/);
-   if(m){const d=Number(m[2]);return d?Number(m[1])/d:NaN}
-   m=v.match(/^(?:sqrt\((\d+(?:\.\d+)?)\)|√(\d+(?:\.\d+)?))$/i);
-   if(m)return Math.sqrt(Number(m[1]||m[2]));
-   return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v)?Number(v):NaN
-  }
-  function grnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=grnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
-  function fmt(n,d=2){if(Number.isInteger(n))return String(n);return String(Math.round(n*10**d)/10**d).replace('.',',')}
-  function vec(v){return `(${v.join('; ')})`}
-  function point(v){return `<span class="pointNotation">(${v.join('; ')})</span>`}
-  function vvec(v){return `<span class="vectorNotation" aria-label="Vektor ${v.join(', ')}"><span class="vBracket left" aria-hidden="true"></span><span class="vValues"><span>${v[0]}</span><span>${v[1]}</span><span>${v[2]}</span></span><span class="vBracket right" aria-hidden="true"></span></span>`}
-  function add(a,b){return a.map((x,i)=>x+b[i])}
-  function sub(a,b){return a.map((x,i)=>x-b[i])}
-  function mul(k,a){return a.map(x=>k*x)}
-  function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
-  function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
-  function norm(a){return Math.sqrt(dot(a,a))}
-  function sameVec(a,b,tol=1e-8){return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<=tol)}
-  function taskId(){return 'vg-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
-  function choiceTask(q,correct,wrong,h,sol){const choices=shuffle([correct,...wrong.filter(x=>x!==correct).slice(0,3)]),a=choices.indexOf(correct);return{id:taskId(),type:'choice',q,choices,a,h,sol}}
-  function scalarTask(q,a,unit,h,sol,tol=1e-8,exact=false){return{id:taskId(),type:'input',q,a,unit,tol,exact,h,sol}}
-  function vectorTask(q,a,h,sol){return{id:taskId(),type:'vector',q,a,h,sol}}
-  function pairTask(q,a,h,sol,labels=['λ','μ']){return{id:taskId(),type:'pair',q,a,labels,h,sol}}
-  function nzVec(lo=-5,hi=5){let v;do{v=[grnd(lo,hi),grnd(lo,hi),grnd(lo,hi)]}while(v.every(x=>x===0));return v}
-  function primitive(v){let g=0;for(const x of v){let a=Math.abs(x);while(a){const t=g%a;g=a;a=t}}g=g||1;return v.map(x=>x/g)}
-  function vectorBasicsTask(){
-   if(Math.random()<.54){const A=nzVec(-6,6),d=nzVec(-5,5),B=add(A,d);return vectorTask(`<span class="taskNotation">A = ${point(A)}, B = ${point(B)}</span><br>Bestimme den Vektor <span class="taskNotation">AB⃗</span>.`,d,['Rechne Zielpunkt minus Startpunkt.','Bilde jede Komponente in der Reihenfolge B − A.'],`AB⃗ = B − A = ${vec(B)} − ${vec(A)} = ${vec(d)}.`)}
-   const v=nzVec(-7,7),n=norm(v);return scalarTask(`<span class="taskNotation">v⃗ = ${vvec(v)}</span><br>Berechne die Länge von <span class="taskNotation">v⃗</span>.`,n,'',['Quadriere die drei Komponenten und addiere.','Ziehe aus der Summe der Quadrate die Quadratwurzel.'],`|v⃗| = √(${v.map(x=>x+'²').join(' + ')}) = √${dot(v,v)} ≈ ${fmt(n)}.`,.01,true)
-  }
-  function cornersTask(){
-   const A=nzVec(-5,5);let u=nzVec(-4,4),v=nzVec(-4,4),C=add(A,v),B=add(A,u),D=add(B,v),rect=false;
-   if(Math.random()<.45){let axis=grnd(0,2),axis2=(axis+grnd(1,2))%3;u=[0,0,0];v=[0,0,0];u[axis]=grnd(2,7)*(Math.random()<.5?-1:1);v[axis2]=grnd(2,7)*(Math.random()<.5?-1:1);B=add(A,u);C=add(A,v);D=add(B,v);rect=true}
-   return vectorTask(`Gegeben sind beim ${rect?'Rechteck':'Parallelogramm'} ABCD die Punkte <span class="taskNotation">A = ${point(A)}, B = ${point(B)}, C = ${point(C)}</span>. A ist die gemeinsame Ecke der beiden Seiten. Bestimme D.`,D,['Von A aus führen die Seitenvektoren zu B und C.','Verwende D = B + C − A.'],`D = B + C − A = ${vec(B)} + ${vec(C)} − ${vec(A)} = ${vec(D)}.`)
-  }
-  function linearTask(){
-   let u,v;do{u=nzVec(-4,4);v=nzVec(-4,4)}while(norm(cross(u,v))<1e-8);const l=grnd(-3,4),m=grnd(-3,4),w=add(mul(l,u),mul(m,v));
-   return pairTask(`Bestimme λ und μ so, dass <span class="taskNotation">λ·${vvec(u)} + μ·${vvec(v)} = ${vvec(w)}</span> gilt.`,[l,m],['Stelle aus zwei Komponenten ein lineares Gleichungssystem auf.','Setze die gefundenen Koeffizienten in der dritten Komponente zur Kontrolle ein.'],`λ = ${l}, μ = ${m}; denn ${l}·${vec(u)} + ${m}·${vec(v)} = ${vec(w)}.`)
-  }
-  function linePointTask(){const p=nzVec(-5,5),d=nzVec(-4,4),on=Math.random()<.5,t=grnd(-3,4);let shift=[1,0,0];if(norm(cross(shift,d))<1e-8)shift=[0,1,0];const P=on?add(p,mul(t,d)):add(add(p,mul(t,d)),shift);return choiceTask(`Gegeben ist <span class="taskNotation">g: x⃗ = ${vvec(p)} + t·${vvec(d)}</span> und <span class="taskNotation">P = ${point(P)}</span>. Liegt P auf g?`,on?'Ja, P liegt auf g.':'Nein, P liegt nicht auf g.',[on?'Nein, P liegt nicht auf g.':'Ja, P liegt auf g.','Nur für t = 0.','Die Angaben reichen nicht.'],['Bestimme t zunächst aus einer Koordinate.','Prüfe, ob derselbe Parameter in allen drei Koordinaten funktioniert.'],on?`Für t = ${t} entstehen alle drei Koordinaten von P.`:`Der aus einer Koordinate bestimmte Parameter passt nicht gleichzeitig zu allen drei Koordinaten.`)}
-  function planePointTask(){let n=nzVec(-4,4),P=nzVec(-5,5),rhs=dot(n,P),inside=Math.random()<.5;if(!inside){const ids=[0,1,2].filter(i=>n[i]!==0);P[ids[grnd(0,ids.length-1)]]+=1;}return choiceTask(`Gegeben ist <span class="taskNotation">E: ${n[0]}x + ${n[1]}y + ${n[2]}z = ${rhs}</span> und <span class="taskNotation">P = ${point(P)}</span>. Liegt P in E?`,inside?'Ja, P liegt in E.':'Nein, P liegt nicht in E.',[inside?'Nein, P liegt nicht in E.':'Ja, P liegt in E.','P liegt nur für einen Parameter in E.','Die Angaben reichen nicht.'],['Setze die Koordinaten von P in die linke Seite ein.','Vergleiche das Ergebnis mit der rechten Seite der Ebenengleichung.'],inside?`Einsetzen ergibt ${rhs}; P liegt in E.`:`Einsetzen ergibt ${dot(n,P)} statt ${rhs}; P liegt nicht in E.`)}
-  function pointTestsTask(){return Math.random()<.5?linePointTask():planePointTask()}
-  function angleTask(){let a,b,c;do{a=nzVec(-4,4);b=nzVec(-4,4);c=dot(a,b)/(norm(a)*norm(b))}while(Math.abs(c)>.96);const ang=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;return scalarTask(`Berechne den kleineren Winkel zwischen <span class="taskNotation">a⃗ = ${vvec(a)}</span> und <span class="taskNotation">b⃗ = ${vvec(b)}</span>. Runde auf zwei Dezimalstellen.`,ang,'°',['Verwende cos(α) = (a⃗·b⃗)/(|a⃗|·|b⃗|).','Achte beim Skalarprodukt auf die Vorzeichen und stelle den Taschenrechner auf Gradmass.'],`cos(α) = ${dot(a,b)}/(√${dot(a,a)}·√${dot(b,b)}), also α ≈ ${fmt(ang)}°.`,.01)}
-  function areaTask(){let A=nzVec(-4,4),u,v,cr;do{u=nzVec(-4,4);v=nzVec(-4,4);cr=cross(u,v)}while(norm(cr)<1e-8);const B=add(A,u),C=add(A,v),area=norm(cr)/2;return scalarTask(`Gegeben sind <span class="taskNotation">A = ${point(A)}, B = ${point(B)}, C = ${point(C)}</span>. Berechne den Flächeninhalt des Dreiecks ABC. Runde auf zwei Dezimalstellen.`,area,'FE',['Bilde zwei Seitenvektoren mit demselben Startpunkt.','Der Betrag des Vektorprodukts liefert die Parallelogrammfläche. Für das Dreieck musst du durch 2 teilen.'],`A = 1/2·|(B−A)×(C−A)| = 1/2·|${vec(cr)}| ≈ ${fmt(area)} FE.`,.01)}
-  function angleAreaTask(){return Math.random()<.5?angleTask():areaTask()}
-  function lineRelationsTask(){
-   const mode=grnd(0,3),p=nzVec(-5,5),d=primitive(nzVec(-4,4));let q,e,correct,sol;
-   if(mode===0){q=add(p,mul(grnd(-3,3),d));e=mul(grnd(2,4),d);correct='identisch';sol='Die Richtungsvektoren sind parallel und ein Stützpunkt liegt auf der anderen Geraden.'}
-   else if(mode===1){e=mul(grnd(2,4),d);let h=nzVec(-3,3);while(norm(cross(h,d))<1e-8)h=nzVec(-3,3);q=add(p,h);correct='parallel, aber nicht identisch';sol='Die Richtungsvektoren sind parallel, aber die Verbindungsrichtung der Stützpunkte ist kein Vielfaches davon.'}
-   else if(mode===2){e=nzVec(-4,4);while(norm(cross(d,e))<1e-8)e=nzVec(-4,4);const X=nzVec(-4,4),r=grnd(-3,3),t=grnd(-3,3);q=sub(X,mul(t,e));Object.assign(p,sub(X,mul(r,d)));correct='schneidend';sol=`Beide Geraden enthalten den Punkt ${vec(X)}.`}
-   else{d.splice(0,3,1,0,0);e=[0,1,0];q=[0,0,grnd(1,5)];p.splice(0,3,0,0,0);correct='windschief';sol='Die Richtungsvektoren sind nicht parallel; wegen der verschiedenen z-Koordinaten gibt es dennoch keinen Schnittpunkt.'}
-   return choiceTask(`Vergleiche <span class="taskNotation">g: x⃗ = ${vvec(p)} + r·${vvec(d)}</span> und <span class="taskNotation">h: x⃗ = ${vvec(q)} + s·${vvec(e)}</span>. Wie liegen sie zueinander?`,correct,['identisch','parallel, aber nicht identisch','schneidend','windschief'].filter(x=>x!==correct),['Prüfe zuerst, ob die Richtungsvektoren parallel sind.','Sind sie nicht parallel, löse die drei Koordinatengleichungen mit denselben Parametern.'],sol)
-  }
-  function linePositionTask(){
-   const mode=grnd(0,3),k=grnd(1,6),sg=Math.random()<.5?-1:1;let p,d,correct,wrong,sol;
-   if(mode===0){p=[grnd(1,5),grnd(1,5),grnd(1,5)];d=[sg*k,0,0];correct='parallel zur x-Achse';sol='Nur die x-Komponente des Richtungsvektors ist von 0 verschieden.'}
-   else if(mode===1){p=[grnd(1,5),grnd(1,5),grnd(1,5)];d=[sg*k,grnd(1,5),0];correct='parallel zur xy-Ebene, aber zu keiner Koordinatenachse';sol='Die z-Komponente des Richtungsvektors ist 0, beide anderen sind ungleich 0.'}
-   else if(mode===2){p=[0,grnd(1,5),grnd(1,5)];d=[0,grnd(1,5),grnd(1,5)];correct='liegt vollständig in der yz-Ebene';sol='Stütz- und Richtungsvektor haben x-Komponente 0.'}
-   else{d=nzVec(1,4);const t=grnd(-3,3)||2;p=mul(-t,d);correct='verläuft durch den Ursprung';sol=`Für den Parameter t = ${t} ergibt sich der Nullvektor.`}
-   wrong=['parallel zur x-Achse','parallel zur xy-Ebene, aber zu keiner Koordinatenachse','liegt vollständig in der yz-Ebene','verläuft durch den Ursprung'].filter(x=>x!==correct);
-   return choiceTask(`Gegeben ist <span class="taskNotation">g: x⃗ = ${vvec(p)} + t·${vvec(d)}</span>. Welche Aussage trifft zu?`,correct,wrong,['Unterscheide Stützvektor und Richtungsvektor.','Für Parallelität sind die Nullkomponenten des Richtungsvektors entscheidend; für „liegt in“ zusätzlich jene des Stützvektors.'],sol)
-  }
-  function generatedTask(topic){
-   if(topic==='transfer')topic=['vectorBasics','corners','linearCombination','pointTests','angleArea','lineRelations','linePosition'][grnd(0,6)];
-   const makers={vectorBasics:vectorBasicsTask,corners:cornersTask,linearCombination:linearTask,pointTests:pointTestsTask,angleArea:angleAreaTask,lineRelations:lineRelationsTask,linePosition:linePositionTask};
-   return (makers[topic]||vectorBasicsTask)()
-  }
-  function pickTask(ch){
-   gameState.taskSignatures=gameState.taskSignatures||[];let t,sig,tries=0;
-   do{t=generatedTask(ch.topic);sig=t.q;tries++}while(gameState.taskSignatures.includes(sig)&&tries<100);
-   gameState.taskSignatures.push(sig);if(gameState.taskSignatures.length>250)gameState.taskSignatures.shift();saveGame();return t
-  }
-  function inputHtml(t){
-   if(t.type==='choice')return `<div class="choiceList">${t.choices.map((x,i)=>`<label class="choice"><input type="radio" name="choice" value="${i}"><span>${x}</span></label>`).join('')}</div>`;
-   if(t.type==='vector')return `<div class="vectorAnswer" aria-label="Vektor mit drei Komponenten"><span class="vectorBracket left" aria-hidden="true"></span><div class="vectorFields">${[0,1,2].map(i=>`<input class="answerInput componentInput" id="answer${i}" inputmode="decimal" autocomplete="off" aria-label="Komponente ${i+1}">`).join('')}</div><span class="vectorBracket right" aria-hidden="true"></span></div>`;
-   if(t.type==='pair')return `<div class="pairFields"><label for="answer0">${t.labels[0]} =</label><input class="answerInput componentInput" id="answer0" inputmode="decimal" autocomplete="off"><label for="answer1">${t.labels[1]} =</label><input class="answerInput componentInput" id="answer1" inputmode="decimal" autocomplete="off"></div>`;
-   return `<div class="answerRow"><label for="answer">Ergebnis:</label><input class="answerInput" id="answer" inputmode="decimal" autocomplete="off"><span class="unit">${t.unit||''}</span></div>`
-  }
-  function taskHtml(ch){activeTask=pickTask(ch);attempts=0;const t=activeTask;openModal(`<p class="eyebrow">${ch.name}</p><h2 id="modalTitle">Vektorgeometrie</h2><div class="taskBox"><p>${t.q}</p>${inputHtml(t)}<div id="feedback"></div></div><div class="gActions">${btn('Antwort prüfen','check')}${btn('Kann ich nicht','giveup',true)}${btn('Gespräch beenden','close',true)}</div>`)}
-  function taskCorrect(){const ch=GAME_CONTENT.characters[activeCharacter];gameState.used[activeCharacter]=[...(gameState.used[activeCharacter]||[]),activeTask.q].slice(-6);saveGame();showNarrative(ch)}
-  function readAnswer(t){
-   if(t.type==='choice'){const e=modal.querySelector('input[name=choice]:checked');return e?Number(e.value):null}
-   if(t.type==='vector')return[0,1,2].map(i=>parseNumber($('#answer'+i).value));
-   if(t.type==='pair')return[0,1].map(i=>parseNumber($('#answer'+i).value));
-   return parseNumber($('#answer').value)
-  }
-  function lockTask(){modal.querySelectorAll('input').forEach(e=>e.disabled=true);modal.querySelectorAll('[data-act="check"],[data-act="giveup"]').forEach(e=>{e.disabled=true;e.classList.add('taskLocked')})}
-  function revealSolution(prefix){lockTask();setFeedback(prefix+' '+activeTask.sol,'bad');const actions=modal.querySelector('.gActions');actions.insertAdjacentHTML('afterbegin',btn('Neue Aufgabe','next'))}
-  function giveUp(){if(!activeTask)return;revealSolution('Lösung:')}
-  function checkAnswer(){
-   const t=activeTask;if(!t)return;const value=readAnswer(t);let ok=false;
-   if(value===null||(Array.isArray(value)&&value.some(x=>!Number.isFinite(x)))||(!Array.isArray(value)&&!Number.isFinite(value))){setFeedback(t.type==='choice'?'Wähle zuerst eine Antwort.':'Gib in allen Feldern gültige Zahlen, Brüche oder Wurzeln ein.','bad');return}
-   if(t.type==='choice')ok=value===t.a;else if(t.type==='vector'||t.type==='pair')ok=sameVec(value,t.a);else ok=Math.abs(value-t.a)<=(t.tol??1e-8);
-   if(ok){setFeedback('Richtig. Damit hast du dir die Auskunft verdient.','ok');setTimeout(taskCorrect,650);return}
-   attempts++;if(attempts===1)setFeedback('Noch nicht. Hinweis: '+t.h[0],'bad');else if(attempts===2)setFeedback('Noch nicht. Zweiter Hinweis: '+t.h[1],'bad');else revealSolution('Lösung:')
-  }
-  function setFeedback(x,c){const f=$('#feedback');f.className='feedback '+c;f.textContent=x}
+function parseNumber(v){v=String(v).trim().replace(/,/g,'.').replace(/\s+/g,'');if(!v)return NaN;let m=v.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\/([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/);if(m)return +m[2]?+m[1]/+m[2]:NaN;m=v.match(/^(?:sqrt\((\d+(?:\.\d+)?)\)|√(\d+(?:\.\d+)?))$/i);return m?Math.sqrt(+(m[1]||m[2])):/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v)?+v:NaN}
+function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}function sh(a){for(let i=a.length-1;i;i--){let j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}function V(a,b){return a.map((x,i)=>x+b[i])}function SV(a,b){return a.map((x,i)=>x-b[i])}function M(k,a){return a.map(x=>k*x)}function D(a,b){return a.reduce((z,x,i)=>z+x*b[i],0)}function X(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function N(a){return Math.sqrt(D(a,a))}function rv(lo=-5,hi=5){let v;do{v=[R(lo,hi),R(lo,hi),R(lo,hi)]}while(v.every(x=>!x));return v}function f(n){return String(Math.round(n*100)/100).replace('.',',')}function pt(v){return `<span class="pointNotation">(${v.join('; ')})</span>`}function vv(v){return `<span class="vectorNotation" aria-label="Vektor ${v.join(', ')}"><span class="vBracket left" aria-hidden="true"></span><span class="vValues"><span>${v[0]}</span><span>${v[1]}</span><span>${v[2]}</span></span><span class="vBracket right" aria-hidden="true"></span></span>`}function raw(v){return`(${v.join('; ')})`}function id(){return'vg-'+Date.now()+'-'+Math.random()}
+function choiceT(q,c,w,h,sol){let z=sh([c,...w.filter(x=>x!==c).slice(0,3)]),a=z.indexOf(c);return{id:id(),type:'choice',q,choices:z,a,h,sol}}function inputT(q,a,u,h,sol,t=.01){return{id:id(),type:'input',q,a,unit:u,tol:t,h,sol}}function vectorT(q,a,h,sol){return{id:id(),type:'vector',q,a,h,sol}}function pairT(q,a,h,sol){return{id:id(),type:'pair',q,a,labels:['λ','μ'],h,sol}}
+function basics(){if(Math.random()<.5){let A=rv(-6,6),d=rv(-5,5),B=V(A,d);return vectorT(`A = ${pt(A)}, B = ${pt(B)}.<br>Bestimme den Vektor von A nach B.`,d,['Rechne Zielpunkt minus Startpunkt.','Subtrahiere die Komponenten von A von den entsprechenden Komponenten von B.'],`B − A = ${raw(d)}.`)}let v=rv(-7,7),n=N(v);return inputT(`Gegeben ist der Vektor v = ${vv(v)}. Berechne seine Länge.`,n,'',['Quadriere jede Komponente und addiere die Ergebnisse.','Ziehe aus der Summe die Quadratwurzel.'],`Die Länge ist √${D(v,v)} ≈ ${f(n)}.`)}
+function corners(){let A=rv(-5,5),u=rv(-4,4),v=rv(-4,4),B=V(A,u),C=V(B,v),D=V(A,v),rect=false;if(Math.random()<.45){let i=R(0,2),j=(i+R(1,2))%3;u=[0,0,0];v=[0,0,0];u[i]=R(2,7)*(Math.random()<.5?-1:1);v[j]=R(2,7)*(Math.random()<.5?-1:1);B=V(A,u);C=V(B,v);D=V(A,v);rect=true}return vectorT(`Das ${rect?'Rechteck':'Parallelogramm'} ABCD liegt in dieser Reihenfolge vor. Gegeben sind A = ${pt(A)}, B = ${pt(B)} und C = ${pt(C)}. Bestimme D.`,D,['Bei der Reihenfolge ABCD sind A und C gegenüberliegende Ecken.','Verwende D = A + C − B.'],`D = A + C − B = ${raw(D)}.`)}
+function linear(){let u,v;do{u=rv(-4,4);v=rv(-4,4)}while(N(X(u,v))<1e-8);let l=R(-3,4),m=R(-3,4),w=V(M(l,u),M(m,v));return pairT(`Bestimme λ und μ: λ·${vv(u)} + μ·${vv(v)} = ${vv(w)}.`,[l,m],['Stelle mit zwei Komponenten ein lineares Gleichungssystem auf.','Prüfe die Koeffizienten mit der dritten Komponente.'],`λ = ${l}, μ = ${m}.`)}
+function pointtest(){if(Math.random()<.5){let p=rv(),d=rv(-4,4),on=Math.random()<.5,t=R(-3,4),e=N(X([1,0,0],d))<1e-8?[0,1,0]:[1,0,0],Q=on?V(p,M(t,d)):V(V(p,M(t,d)),e);return choiceT(`g: x = ${vv(p)} + t·${vv(d)}; P = ${pt(Q)}. Liegt P auf g?`,on?'Ja':'Nein',['Ja','Nein','Nur für t = 0','Nicht bestimmbar'],['Bestimme t aus einer Koordinate.','Prüfe denselben Wert in allen drei Koordinaten.'],on?`Ja, für t = ${t}.`:'Nein, es gibt keinen gemeinsamen Parameter.')}let n=rv(-4,4),Q=rv(),r=D(n,Q),inside=Math.random()<.5;if(!inside){let ids=[0,1,2].filter(i=>n[i]);Q[ids[R(0,ids.length-1)]]++}return choiceT(`E: ${n[0]}x + ${n[1]}y + ${n[2]}z = ${r}; P = ${pt(Q)}. Liegt P in E?`,inside?'Ja':'Nein',['Ja','Nein','Nur für einen Parameter','Nicht bestimmbar'],['Setze die Koordinaten von P ein.','Vergleiche den erhaltenen Wert mit der rechten Seite.'],inside?`Ja, die linke Seite ergibt ${r}.`:`Nein, die linke Seite ergibt ${D(n,Q)}.`)}
+function angle(){if(Math.random()<.5){let a,b,c;do{a=rv(-4,4);b=rv(-4,4);c=D(a,b)/(N(a)*N(b))}while(Math.abs(c)>.96);let z=Math.acos(c)*180/Math.PI;return inputT(`Berechne den Winkel zwischen a = ${vv(a)} und b = ${vv(b)}. Runde auf zwei Dezimalstellen.`,z,'°',['Berechne zuerst das Skalarprodukt sowie beide Vektorlängen.','Verwende cos(α) = (a · b) / (|a| · |b|) und das Gradmass.'],`α ≈ ${f(z)}°.`)}let A=rv(-4,4),u,v;do{u=rv(-4,4);v=rv(-4,4)}while(N(X(u,v))<1e-8);let B=V(A,u),C=V(A,v),vertex=R(0,2),x,y,label;if(vertex===0){x=SV(B,A);y=SV(C,A);label='A'}else if(vertex===1){x=SV(A,B);y=SV(C,B);label='B'}else{x=SV(A,C);y=SV(B,C);label='C'}let z=Math.acos(Math.max(-1,Math.min(1,D(x,y)/(N(x)*N(y)))))*180/Math.PI;return inputT(`Im Dreieck mit A = ${pt(A)}, B = ${pt(B)} und C = ${pt(C)}: Berechne den Innenwinkel bei ${label}. Runde auf zwei Dezimalstellen.`,z,'°',[`Bilde beide Seitenvektoren mit Startpunkt ${label}.`,'Achte auf die Richtung der beiden Vektoren und verwende dann das Skalarprodukt.'],`Der Innenwinkel bei ${label} beträgt ${f(z)}°.`)}
+function area(){let A=rv(-4,4),u,v,x;do{u=rv(-4,4);v=rv(-4,4);x=X(u,v)}while(N(x)<1e-8);let B=V(A,u),C=V(A,v),z=N(x)/2;return inputT(`A = ${pt(A)}, B = ${pt(B)}, C = ${pt(C)}. Berechne den Flächeninhalt des Dreiecks ABC.`,z,'FE',['Bilde zwei Seitenvektoren mit demselben Startpunkt.','Halbiere den Betrag ihres Vektorprodukts.'],`A = 1/2 · |${raw(x)}| ≈ ${f(z)} FE.`)}function anglearea(){return Math.random()<.55?angle():area()}
+function relations(){let mode=R(0,3),p=rv(),d=rv(-4,4),q,e,c,sol;if(mode===0){q=V(p,M(R(-3,3),d));e=M(2,d);c='identisch';sol='Parallel und ein Stützpunkt liegt auf der anderen Geraden.'}else if(mode===1){e=M(2,d);do{q=rv()}while(N(X(SV(q,p),d))<1e-8);c='parallel, aber nicht identisch';sol='Die Richtungsvektoren sind parallel, die Geraden verschieden.'}else if(mode===2){do{e=rv(-4,4)}while(N(X(d,e))<1e-8);let Q=rv(),r=R(-3,3),t=R(-3,3);p=SV(Q,M(r,d));q=SV(Q,M(t,e));c='schneidend';sol=`Beide Geraden enthalten ${raw(Q)}.`}else{p=[0,0,0];d=[1,0,0];q=[0,0,R(1,5)];e=[0,1,0];c='windschief';sol='Nicht parallel und ohne Schnittpunkt.'}return choiceT(`g: x = ${vv(p)} + r·${vv(d)}; h: x = ${vv(q)} + s·${vv(e)}. Wie liegen die Geraden?`,c,['identisch','parallel, aber nicht identisch','schneidend','windschief'],['Prüfe zuerst die Richtungsvektoren auf Parallelität.','Falls sie nicht parallel sind, löse das Gleichungssystem mit zwei Parametern.'],sol)}
+function position(){let m=R(0,3),p,d,c;if(m===0){p=rv(1,5);d=[R(1,6),0,0];c='parallel zur x-Achse'}else if(m===1){p=rv(1,5);d=[R(1,5),R(1,5),0];c='parallel zur xy-Ebene, aber zu keiner Achse'}else if(m===2){p=[0,R(1,5),R(1,5)];d=[0,R(1,5),R(1,5)];c='liegt vollständig in der yz-Ebene'}else{d=rv(1,4);p=M(-2,d);c='verläuft durch den Ursprung'}return choiceT(`g: x = ${vv(p)} + t·${vv(d)}. Welche Aussage trifft zu?`,c,['parallel zur x-Achse','parallel zur xy-Ebene, aber zu keiner Achse','liegt vollständig in der yz-Ebene','verläuft durch den Ursprung'],['Unterscheide Stütz- und Richtungsvektor.','Für „liegt in“ müssen auch die passenden Komponenten des Stützvektors 0 sein.'],c+'.')}
+function generatedTask(t){if(t==='transfer')t=['vectorBasics','corners','linearCombination','pointTests','angleArea','lineRelations','linePosition'][R(0,6)];return({vectorBasics:basics,corners,linearCombination:linear,pointTests:pointtest,angleArea:anglearea,lineRelations:relations,linePosition:position}[t]||basics)()}
+function pickTask(ch){return generatedTask(ch.topic)}
+function inputHtml(t){if(t.type==='choice')return`<div class="choiceList">${t.choices.map((x,i)=>`<label class="choice"><input type="radio" name="choice" value="${i}"><span>${x}</span></label>`).join('')}</div>`;if(t.type==='vector')return`<div class="vectorAnswer"><span class="vectorBracket left"></span><div class="vectorFields">${[0,1,2].map(i=>`<input class="answerInput" id="answer${i}" inputmode="decimal">`).join('')}</div><span class="vectorBracket right"></span></div>`;if(t.type==='pair')return`<div class="pairFields"><label>λ =</label><input class="answerInput" id="answer0"><label>μ =</label><input class="answerInput" id="answer1"></div>`;return`<div class="answerRow"><label>Ergebnis:</label><input class="answerInput" id="answer"><span class="unit">${t.unit||''}</span></div>`}
+function taskHtml(ch){activeTask=pickTask(ch);attempts=0;openModal(`<p class="eyebrow">${ch.name}</p><h2 id="modalTitle">Vektorgeometrie</h2><div class="taskBox"><p>${activeTask.q}</p>${inputHtml(activeTask)}<div id="feedback"></div></div><div class="gActions">${btn('Antwort prüfen','check')}${btn('Kann ich nicht','giveup',true)}${btn('Gespräch beenden','close',true)}</div>`)}
+function taskCorrect(){showNarrative(GAME_CONTENT.characters[activeCharacter])}function lockTask(){modal.querySelectorAll('input').forEach(e=>e.disabled=true);modal.querySelectorAll('[data-act="check"],[data-act="giveup"]').forEach(e=>e.disabled=true)}function revealSolution(p='Lösung:'){lockTask();setFeedback(p+' '+activeTask.sol,'bad');modal.querySelector('.gActions').insertAdjacentHTML('afterbegin',btn('Neue Aufgabe','next'))}function giveUp(){revealSolution()}
+function checkAnswer(){let t=activeTask,v;if(t.type==='choice'){let e=modal.querySelector('input[name=choice]:checked');if(!e)return setFeedback('Wähle zuerst eine Antwort.','bad');v=+e.value;if(v!==t.a)return revealSolution('Falsch. Lösung:');setFeedback('Richtig.','ok');return setTimeout(taskCorrect,500)}if(t.type==='vector'||t.type==='pair'){v=[...Array(t.type==='vector'?3:2)].map((_,i)=>parseNumber($('#answer'+i).value));if(v.some(x=>!Number.isFinite(x)))return setFeedback('Fülle alle Felder gültig aus.','bad');if(v.every((x,i)=>Math.abs(x-t.a[i])<1e-8)){setFeedback('Richtig.','ok');return setTimeout(taskCorrect,500)}}else{v=parseNumber($('#answer').value);if(!Number.isFinite(v))return setFeedback('Gib eine gültige Zahl ein.','bad');if(Math.abs(v-t.a)<=t.tol){setFeedback('Richtig.','ok');return setTimeout(taskCorrect,500)}}attempts++;attempts===1?setFeedback('Noch nicht. Hinweis: '+t.h[0],'bad'):attempts===2?setFeedback('Noch nicht. Zweiter Hinweis: '+t.h[1],'bad'):revealSolution()}
+function setFeedback(x,c){let e=$('#feedback');e.className='feedback '+c;e.textContent=x}
 function completeMain(id){if(!gameState.completedMain.includes(id)){gameState.completedMain.push(id);gameState.progress=Math.min(80,gameState.completedMain.length*10);applyProgress();saveGame()}}
 function showNarrative(ch){let text='',advance=false;if(ch.kind==='main'){completeMain(activeCharacter);text=ch.success}else if(ch.kind==='child'){gameState.childInterviewed=true;text='Vor ein paar Nächten habe ich mit meinem Grossvater Sterne beobachtet. Wir hatten ein Teleskop dabei. Zuerst war es viel zu hell, doch Grossvater hat sich darum gekümmert. Frag ihn doch einmal, vielleicht erinnert er sich.'}else if(ch.kind==='grandpa'){if(gameState.completedMain.length===8&&gameState.childInterviewed&&gameState.grandpaIdentified){if(!gameState.grandpaSolved){gameState.grandpaSolved=true;gameState.progress=90;gameState.dimmerUnlocked=true;advance=true}text='Jetzt erinnere ich mich! Beim Sternebeobachten war die Lichterkette zu hell. Darum stellte ich den Dimmer auf 0 Prozent und vergass ihn. Die Kette ist nicht kaputt. Geh jetzt direkt zum WEIHNACHTSBAUM, nicht zur Person daneben. Am Baum kannst du den Dimmer bedienen!'}else{text='Die Vögel finden unter der Schneedecke kaum Futter. Darum komme ich jeden Morgen hierher. Auf Weihnachten freue ich mich besonders, wenn mein Enkel dabei ist.'}}else{if(!gameState.completedSide.includes(activeCharacter))gameState.completedSide.push(activeCharacter);text=ch.side}const allNotice=ch.kind==='main'&&gameState.completedMain.length===8&&!gameState.allCausesNotice;if(allNotice){gameState.allCausesNotice=true;text+="<div class='treeCallout'><strong>Alle möglichen Ursachen sind nun geprüft und ausgeschlossen.</strong><br>Sprich jetzt noch einmal mit der Person beim Weihnachtsbaum. Dort erhältst du den nächsten Hinweis.</div>"}saveGame();applyProgress();openModal(`<p class="eyebrow">${ch.name}</p><h2 id="modalTitle">${ch.kind==='main'?'Eine Spur ist geklärt':'Eine winterliche Begegnung'}</h2><div>${text}</div>${advance?'<p class="treeCallout"><strong>Jetzt direkt zum WEIHNACHTSBAUM gehen.</strong> Nicht die Person daneben ansprechen. Beim Baum erscheint der Dimmer.</p>':''}<div class="gActions">${btn('Weiter','close')}</div>`)}
 function guideText(){const missing=['hut','wood','shovel','bench','dog','ice','ski','group'].filter(x=>!gameState.completedMain.includes(x));if(missing.length){const phrases={hut:'Vielleicht hat der alte Mann draussen bei der Waldhütte etwas an den Kabeln bemerkt.',wood:'Der Holzfäller arbeitet mit Maschinen. Ob er etwas über den Generator weiss?',shovel:'Wer so viel Schnee räumt, sieht auch, wo Feuchtigkeit in Anschlüsse gelangt.',bench:'Der Mann auf der Bank beobachtet den Platz schon lange. Vielleicht kennt er die Zeitschaltuhr.',dog:'Der Mann mit dem Hund kommt auf seinem Rundgang an vielen Steckdosen vorbei.',ice:'Auf dem Eisfeld funkelt jedes Licht. Vielleicht hat dort jemand die Glühbirnen genauer gesehen.',ski:'Jemand auf der Loipe kennt vielleicht den Sicherungskasten am Rand des Dorfes.',group:'Im Gesprächsgrüppchen wird über die Vorbereitungen geredet. Vielleicht wurde die Kette dort geprüft.'};return `Noch bleibt der Baum dunkel, und der Abend rückt näher. ${phrases[missing[0]]}`}
