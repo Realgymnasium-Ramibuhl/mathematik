@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kripo f(x)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Wachzimmer: Polizeiblau als Schreibtisch, helle Formulare darauf, Absperrband-Gelb als Wegweiser.
+     Layout: eine Spalte, immer genau ein gelber Knopf = der nächste Schritt. */
+  --navy:#0b1d3a; --navy2:#13305c; --blue:#2a5da6;
+  --paper:#f4f6f9; --paper2:#e4e9f0; --rule:#a9b6c9;
+  --ink:#0e1a2c; --muted:#506078;
+  --tape:#ffcc00; --tape-ink:#1b1500; --red:#b3261e; --ok:#17794a;
+  --setL:#1d5fb0; --setR:#17894a;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Barlow',system-ui,'Segoe UI',sans-serif;
+  --type:'Courier Prime','Courier New',monospace;
+  --math:'STIX Two Math','Cambria Math','Noto Sans Math','Segoe UI Symbol',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--navy);
+  background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%),radial-gradient(ellipse at 50% -10%,rgba(60,110,190,.4),transparent 60%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:auto,auto,36px 36px,36px 36px;background-attachment:fixed,fixed,scroll,scroll;color:#e9eef7;font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);line-height:1.02;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.02em}
+p{margin:0 0 .6em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.mono{font-family:var(--type);font-weight:700}
+.math{font-family:var(--math)}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#183a6e,#102a50);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;max-width:1040px;margin:0 auto}
+.checker{height:8px;background:repeating-conic-gradient(var(--tape) 0 25%,var(--blue) 0 50%) 0 0/16px 16px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:#fff;font:800 24px var(--display);letter-spacing:.14em;text-transform:uppercase;padding:2px 0}
+.brand svg{width:28px;height:33px;text-transform:none}
+.brand i{font:800 24px var(--display);color:var(--tape);letter-spacing:0;text-transform:none;margin-left:-4px}
+.topr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.jok{display:flex;align-items:center;gap:5px;font:700 12px var(--type);letter-spacing:.08em;margin-right:2px;color:#c8d4e8}
+.jok i{width:11px;height:11px;border-radius:50%;border:2px solid #c8d4e8;display:inline-block}
+.jok i.on{background:var(--tape);border-color:var(--tape)}
+.top .btn{background:transparent;color:#fff;border-color:#9fb3d1}
+.top .btn:hover:not(:disabled){background:#fff;color:var(--navy)}
+.prof{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:2px solid #9fb3d1;border-radius:99px;padding:2px 12px 2px 3px;cursor:pointer;color:#fff;font:600 14px var(--body)}
+.prof:hover{background:rgba(255,255,255,.18)}
+.prof svg{width:28px;height:28px;border-radius:50%;flex:none}
+.prof small{color:#c8d4e8;font-weight:500}
+@media (max-width:640px){.prof small,.jok span{display:none}}
+.nb{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--tape);color:var(--tape-ink);font:700 12px/20px var(--type);text-align:center}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+  padding:8px 14px;border-radius:3px;font-weight:600;cursor:pointer;transition:transform .12s,background .12s}
+.btn:hover:not(:disabled){transform:translateY(-1px);background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:14px}
+.btn.go{background:linear-gradient(180deg,#ffdd33,#ffcc00);color:var(--tape-ink);border-color:var(--tape-ink);font:800 20px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:10px 22px;box-shadow:4px 4px 0 var(--tape-ink)}
+.btn.go:hover:not(:disabled){background:#ffe45c;transform:translate(-1px,-1px)}
+.btn.alert{border-color:var(--red);color:var(--red)}
+.btn.alert:hover:not(:disabled){background:var(--red);color:#fff}
+.btn.on{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 12px;border-radius:3px;font:700 15px var(--type);cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
+.chip:hover:not(:disabled){background:var(--paper2)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip.on{background:var(--ink);color:#fff}
+.chip.bad{border-color:var(--red);color:var(--red);background:#fff4f2}
+.chip sup{font-size:11px;color:var(--muted)}
+.chip.pulse::after{content:"";position:absolute;inset:-6px;border:3px solid var(--tape);border-radius:5px;animation:pulse 1.2s ease-out infinite;pointer-events:none}
+@keyframes pulse{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
+
+/* Gerüst */
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 90px}
+.form{background:linear-gradient(180deg,#fafbfd,#f1f4f8);color:var(--ink);border:2px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 rgba(0,0,0,.35);margin-bottom:16px;position:relative}
+.form.attn{box-shadow:6px 6px 0 var(--tape)}
+.fh{background:linear-gradient(180deg,#183a6e,#102a50);color:#fff;font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase;padding:5px 14px;display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid var(--tape)}
+.fb{padding:14px 16px}
+.fb .lbl{display:block}
+.lbl{font:700 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stamp{display:inline-block;border:3px double var(--red);color:var(--red);padding:1px 10px;font:800 15px var(--display);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-3deg);white-space:nowrap}
+.stamp.ok{border-color:#7fe0ae;color:#7fe0ae}
+.stamp.lk{border-color:#8da0bd;color:#8da0bd}
+.form .stamp.ok{border-color:var(--ok);color:var(--ok)}
+.band{background:repeating-linear-gradient(135deg,var(--tape) 0 16px,#111 16px 32px);padding:5px 0;margin:0 0 22px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.band span{display:inline-block;background:var(--tape);color:var(--tape-ink);font:800 15px var(--display);letter-spacing:.2em;text-transform:uppercase;padding:2px 14px;margin-left:16px}
+
+/* Startseite, Dienstausweis */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:30px}
+.logo-big{display:flex;align-items:center;gap:18px;margin-bottom:6px}
+.logo-big svg{width:clamp(70px,12vw,120px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.hero h1{font-size:clamp(60px,12vw,116px);font-weight:800;line-height:.84;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hero h1 i{font:800 .8em var(--display);color:var(--tape);text-transform:none;letter-spacing:0}
+.sub{font:700 20px var(--display);letter-spacing:.26em;text-transform:uppercase;color:#9fb3d1;margin:8px 0 12px}
+.lead{font-size:19px;max-width:36ch;color:#c8d4e8;margin:0 0 18px}
+.idc{background:linear-gradient(160deg,#fbfcfe,#e3eaf4);color:var(--ink);border:2px solid var(--ink);border-radius:10px;box-shadow:7px 7px 0 rgba(0,0,0,.4);overflow:hidden;max-width:470px;width:100%}
+.idc-h{background:linear-gradient(180deg,#183a6e,#102a50);color:#fff;display:flex;justify-content:space-between;padding:6px 14px;font:700 13px var(--display);letter-spacing:.2em;text-transform:uppercase;border-bottom:4px solid var(--tape)}
+.idc-b{display:grid;grid-template-columns:92px 1fr auto;gap:14px;padding:14px;align-items:center}
+.idc .ph{width:92px;height:92px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:#23426f}
+.idc .ph svg{width:100%;height:100%;display:block}
+.idc .nm{font:800 26px/1 var(--display);text-transform:uppercase;word-break:break-word}
+.idc .rk{font:700 15px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.idc dl{margin:0;font:700 12px var(--type);color:var(--muted);line-height:1.5}
+.idc .bd svg{width:62px;height:auto;display:block}
+.idc-f{padding:0 14px 12px}
+.barcode{height:22px;background:repeating-linear-gradient(90deg,#0e1a2c 0 2px,transparent 2px 4px,#0e1a2c 4px 5px,transparent 5px 9px,#0e1a2c 9px 12px,transparent 12px 14px)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.idc-b{grid-template-columns:76px 1fr}.idc .bd{display:none}.idc .ph{width:76px;height:76px}}
+h2.sec{font-size:26px;color:#fff;margin:26px 0 10px;display:flex;align-items:baseline;gap:12px}
+h2.sec small{font:600 14px var(--body);text-transform:none;letter-spacing:0;color:#9fb3d1}
+.stlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.st{display:grid;grid-template-columns:54px 1fr auto auto;gap:14px;align-items:center;background:linear-gradient(180deg,#fafbfd,#f1f4f8);color:var(--ink);border:2px solid var(--ink);border-radius:3px;padding:10px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.st.lock{opacity:.6}
+.st .no{font:700 26px var(--type);color:var(--muted);text-align:center}
+.st svg{width:40px;height:auto;display:block;margin:auto}
+.st h3{font-size:22px;margin-bottom:2px}
+.st p{margin:0;color:var(--muted);font-size:15px}
+.st.check{background:var(--paper2);border-style:dashed}
+.soon{background:transparent;border:2px dashed #5c7298;border-radius:3px;color:#9fb3d1;padding:10px 14px;margin-top:10px}
+.soon b{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;color:#c8d4e8}
+@media (max-width:640px){.st{grid-template-columns:44px 1fr}.st .stamp,.st .btn{grid-column:2;justify-self:start}}
+.startgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.startgrid{grid-template-columns:1fr}}
+input.txt{font:700 20px var(--type);padding:8px 10px;border:2px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);width:100%;max-width:440px}
+.small{font-size:14px;color:var(--muted)}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.avprev{width:84px;height:84px;border:2px solid var(--ink);border-radius:50%;overflow:hidden;background:#23426f;flex:none}
+.avprev svg{width:100%;height:100%;display:block}
+
+/* Fallansicht */
+.back{background:none;border:0;padding:0;color:#9fb3d1;cursor:pointer;font:700 14px var(--type);margin-bottom:10px}
+.back:hover{color:#fff}
+.casehead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:4px}
+.casehead h1{font-size:clamp(36px,7vw,60px);font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.client{font:700 13px var(--type);color:#9fb3d1;margin-bottom:14px;letter-spacing:.04em}
+.brief{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.avatar{flex:none;width:60px;height:60px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.speech{background:linear-gradient(180deg,#fafbfd,#f1f4f8);color:var(--ink);border:2px solid var(--ink);border-left:8px solid var(--tape);border-radius:3px;padding:10px 16px;max-width:70ch;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.speech b.who{display:block;font:700 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.speech p:last-child{margin-bottom:0}
+.flow{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;counter-reset:f}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border:2px solid #5c7298;border-radius:99px;color:#9fb3d1;font:700 14px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#5c7298;color:var(--navy);font:700 13px var(--type)}
+.flow li.cur{border-color:var(--tape);color:var(--tape-ink);background:var(--tape)}
+.flow li.cur::before{background:var(--tape-ink);color:var(--tape)}
+.flow li.done{border-color:#7fe0ae;color:#7fe0ae}
+.flow li.done::before{content:"✔";background:#7fe0ae;color:var(--navy)}
+.instr{font:700 26px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--tape);margin:0 0 12px;border-left:6px solid var(--tape);padding:2px 0 2px 12px}
+#stage.frozen{pointer-events:none;opacity:.7}
+.msg{margin:6px 0 14px}
+.msg p{margin:0;padding:10px 14px;border-radius:3px;border-left:8px solid #9fb3d1;background:var(--paper);color:var(--ink)}
+.msg .ok{border-color:var(--ok)}
+.msg .bad{border-color:var(--red)}
+.done{display:flex;gap:12px;align-items:flex-start;background:var(--paper);color:var(--ink);border:2px solid var(--ok);border-radius:3px;padding:12px 16px;margin-bottom:12px}
+.done .tick{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;font-weight:700}
+.done p{margin:0 0 .4em}
+.helpbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:18px;padding-top:12px;border-top:1px dashed #5c7298;color:#9fb3d1;font-size:15px}
+.helpbar small{flex-basis:100%;font-size:13px;color:#8da0bd}
+.helpbar .btn{background:transparent;color:#e9eef7;border-color:#9fb3d1}
+.helpbar .btn:hover:not(:disabled){background:#fff;color:var(--navy)}
+.helpbar .btn.alert{color:#ff9a8e;border-color:#ff9a8e}
+.helpbar .btn.alert:hover:not(:disabled){background:var(--red);color:#fff;border-color:var(--red)}
+.hints{margin:10px 0 0;padding:10px 14px 10px 34px;background:var(--paper);color:var(--ink);border:2px dashed var(--muted);border-radius:3px}
+.hints li{margin:3px 0}
+.theory{display:grid;gap:16px;margin:10px 0 16px}
+.theory-note{color:#c8d4e8;margin:0 0 16px}
+
+/* Karteikarten */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:8px;margin-bottom:14px}
+.kk{background:linear-gradient(180deg,#fafbfd,#f1f4f8);color:var(--ink);border:2px solid var(--ink);border-radius:3px;box-shadow:3px 3px 0 rgba(0,0,0,.3);position:relative}
+.kk::before{content:"";position:absolute;left:50%;top:-9px;width:34px;height:14px;margin-left:-17px;background:rgba(255,204,0,.85);transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.kkh{background:var(--c);border-bottom:2px solid var(--ink);padding:3px 10px 2px;font:700 12px var(--type);letter-spacing:.08em}
+.kkb{display:flex;gap:8px;padding:6px 8px;align-items:flex-start}
+.kkb svg{flex:none;width:36px;height:44px;border:1px solid var(--ink)}
+.kkb h3{font-size:17px;text-transform:none;letter-spacing:0;margin-bottom:2px}
+.kkb p{margin:0;font-size:13px;line-height:1.3}
+.ex{margin-top:8px;font:700 22px var(--type);padding:8px 12px;background:var(--paper2);border-left:6px solid var(--red);min-height:46px}
+.pick{display:grid;gap:6px;margin-bottom:10px}
+.dots{display:flex;gap:8px;align-items:center;margin:8px 0 0;color:#c8d4e8;font-weight:600}
+.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--tape);display:inline-block}
+.dots i.on{background:var(--tape)}
+
+/* Diagramme */
+.dg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.sch{width:100%;height:auto;display:block;max-width:420px}
+.dg .set{stroke-width:2.5}
+.dg .set.l{stroke:var(--setL)} .dg .set.r{stroke:var(--setR)}
+.dg .cap{font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase}
+.dg .cap.l{fill:var(--setL)} .dg .cap.r{fill:var(--setR)}
+.dg text{font:500 17px var(--body);fill:var(--ink)}
+.dg circle{fill:var(--ink)}
+.dg .dl.click{cursor:pointer}
+.dg .dl.click:hover text{fill:var(--red);font-weight:700}
+.dg .on text{font-weight:700;fill:var(--red)}
+.dg .on circle{fill:var(--red)}
+.dg .dim{opacity:.4}
+.dg .flag text{font-weight:700;fill:var(--red)}
+.dg circle.ring{fill:none;stroke:var(--red);stroke-width:2.5}
+.dg circle.pul{fill:none;stroke:var(--tape-ink);stroke-width:3;animation:pul 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.7)}}
+.dg .ar{stroke:var(--ink);stroke-width:2;fill:none;opacity:.8}
+.dg .ar.hot{stroke:var(--red);stroke-width:3;opacity:1}
+.dg .hit{stroke:transparent;stroke-width:16;cursor:pointer}
+.dg .hit:hover + .ar{stroke:var(--red);stroke-width:3.5}
+.dg .mk{fill:var(--ink)} .dg .mk.hot{fill:var(--red)}
+.dg .stub{stroke:var(--muted);stroke-width:2;stroke-dasharray:4 4}
+.dg .nul{fill:var(--muted);font:700 18px var(--type)}
+.dg .none-note{fill:var(--muted);font:500 15px var(--body)}
+.fig{margin:8px 16px 0 0;display:inline-block;vertical-align:top;max-width:100%;background:linear-gradient(180deg,#ffffff,#e8eff9);border:1px solid #d0dcec;border-radius:6px;padding:8px 10px}
+.fig .dg,.fig .sch{max-width:390px}
+.fig figcaption{font-size:14px;color:var(--muted);max-width:390px;margin-top:4px}
+
+/* Black Box */
+.bb{display:flex;flex-direction:column;gap:14px}
+.bb-mach{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.bb-pipe{background:var(--paper2);border:2px solid var(--ink);border-radius:3px;padding:8px 12px;font:700 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);min-height:62px}
+.bb-pipe b{display:block;font:700 22px var(--type);letter-spacing:0;text-transform:none;color:var(--ink);margin-top:2px;word-break:break-word}
+.bb-pipe b.none{color:var(--muted);font-size:16px}
+.bb-box{background:linear-gradient(180deg,#1c2b45,#0b1424);color:#fff;padding:14px 18px;border-radius:3px;font:800 20px var(--display);letter-spacing:.22em;text-align:center;position:relative;border:2px solid var(--ink)}
+.bb-box .led{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#5c7298}
+.bb.busy .bb-box .led{background:var(--tape);animation:blink .25s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.bb-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.proto{max-height:290px;overflow:auto;border:2px solid var(--ink);background:#fff}
+.proto table,.tbl{width:100%;border-collapse:collapse;font:400 15px var(--type)}
+.proto th,.tbl th{position:sticky;top:0;background:var(--paper2);text-align:left;padding:5px 10px;font:700 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.proto td,.tbl td{padding:4px 10px;border-top:1px solid var(--rule)}
+.proto td.none,.tbl td.none{color:var(--muted);font-style:italic}
+.tbl{border:2px solid var(--ink);background:#fff}
+@media (max-width:760px){.bb-lower{grid-template-columns:1fr}.bb-mach{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.two .btn{justify-content:center;padding:12px 14px;font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.sel-title{font-weight:600;margin:12px 0 6px}
+.setline{font:500 22px var(--math);padding:6px 12px;background:var(--paper2);border-left:6px solid var(--setL);margin:6px 0}
+.setline.w{border-left-color:var(--setR)}
+.opts{display:grid;gap:8px}
+.opts .btn{justify-content:flex-start;text-align:left;font-weight:500;font-size:17px;background:#fff}
+.opts .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.q{font-size:20px;font-weight:500;margin-bottom:10px;line-height:1.35}
+.q b{font-weight:700}
+
+/* Check, Beförderung, Ausweis */
+.ckdots{display:flex;gap:6px;margin:0 0 10px}
+.ckdots i{flex:1;height:8px;background:var(--paper2);border:1px solid var(--rule)}
+.ckdots i.on{background:var(--ink)}
+.ckdots i.cur{background:var(--tape);border-color:var(--ink)}
+.instr:empty{display:none}
+.copyrow{margin:10px 0 0}
+.rvd{margin-top:6px}.rvd summary{cursor:pointer;font-weight:600;color:var(--blue)}.rvd .rv{margin-top:8px;padding:8px 10px;background:var(--paper2)}.rvo{list-style:none;padding:0;margin:8px 0}.rvo li{padding:4px 8px;border-left:5px solid var(--rule);margin:3px 0;background:#fff;border-top:0}.res .rvo li{border:1px solid var(--rule);border-left:6px solid var(--rule);padding:4px 8px;margin:3px 0}.res .rvo li.ok{border-left-color:var(--ok)}.res .rvo li.bad{border-left-color:var(--red)}
+.res{display:grid;gap:8px;margin:10px 0}
+.res li{list-style:none;border:2px solid var(--rule);border-left:8px solid var(--ok);padding:8px 12px;background:#fff}
+.res li.no{border-left-color:var(--red)}
+.res li p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.promo{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px}
+.promo h1{font-size:clamp(44px,9vw,84px);font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.promo .big svg{width:min(250px,60vw);height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.promo .big{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.can{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left;max-width:520px;color:#e9eef7}
+.can li::before{content:"✔ ";color:#7fe0ae;font-weight:700}
+.codebox{font:700 30px var(--type);letter-spacing:.14em;border:3px double var(--ink);display:inline-block;padding:4px 16px;background:#fff;color:var(--ink)}
+.rankrow{display:flex;flex-wrap:wrap;gap:18px}
+.rankrow div{text-align:center;width:104px;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.rankrow svg{width:90px;height:auto;display:block;margin:0 auto 4px}
+.rankrow .off{color:var(--muted)}
+.cert-note h3{font-size:20px;margin:18px 0 4px;border-left:8px solid var(--tape);padding-left:10px}
+
+/* Notizbuch, Dialog, Toast */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);z-index:50;background:#f9f4c8;color:var(--ink);
+  background-image:repeating-linear-gradient(transparent 0 27px,#c9d6e8 27px 28px);border-left:4px solid var(--ink);
+  transform:translateX(104%);transition:transform .22s ease-out;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:linear-gradient(180deg,#183a6e,#102a50);color:#fff;border-bottom:4px solid var(--tape)}
+.drawer header h2{font-size:22px;letter-spacing:.14em}
+.drawer header .btn{background:transparent;color:#fff;border-color:#fff}
+.drawer .body{overflow:auto;padding:14px 16px 50px;display:grid;gap:16px;align-content:start}
+.entry{background:rgba(255,255,255,.92);color:var(--ink);border:2px solid var(--ink);border-left:10px solid var(--tape);padding:10px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.2)}
+.entry h3{font-size:22px;margin-bottom:6px}
+.entry p{font-size:16px;margin-bottom:.5em}
+.entry.fresh{border-left-color:var(--red)}
+.entry.lockd{border-style:dashed;border-left-style:dashed;border-left-color:var(--muted);background:rgba(255,255,255,.5);color:var(--muted)}
+.entry.lockd h3{color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.modal .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.4);padding:18px;max-width:480px;width:100%;display:grid;gap:12px;max-height:92vh;overflow:auto}
+.modal h2{font-size:26px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:var(--tape);color:var(--tape-ink);border:2px solid var(--tape-ink);padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:4px 4px 0 var(--tape-ink)}
+.toast .btn{background:var(--tape-ink);color:var(--tape);border-color:var(--tape-ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <button class="brand" data-act="home" aria-label="Zum Hauptmenü"><span id="brandLogo"></span><span>Kripo</span><i>f(x)</i></button>
+    <div class="topr">
+      <button class="prof" id="prof" data-act="profile" hidden></button>
+      <button class="btn sm" data-act="notes" id="btnNotes">Notizbuch<span class="nb" id="badge" hidden>0</span></button>
+      <button class="btn sm" data-act="code">Code</button>
+    </div>
+  </div>
+  <div class="checker"></div>
+</header>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="scrim" class="scrim" data-act="closeNotes" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Notizbuch" aria-hidden="true">
+  <header><h2>Notizbuch</h2><button class="btn sm" data-act="closeNotes">Schliessen</button></header>
+  <div class="body" id="notesBody"></div>
+</aside>
+<div id="modal" class="modal" hidden><div class="card" id="modalCard" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+const natcmp=(a,b)=>a.localeCompare(b,'de',{numeric:true});
+const setStr=a=>'{'+a.join(', ')+'}';
+const APP=$('#app');
+let UID=0;const uid=p=>p+(++UID);
+
+/* ================= Grafiken ================= */
+function logoSVG(){
+  const g=uid('lg');
+  return '<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4b8a"/><stop offset="1" stop-color="#0a1a36"/></linearGradient></defs>'+
+   '<path d="M60 4 L112 20 V68 C112 102 90 126 60 136 C30 126 8 102 8 68 V20 Z" fill="url(#'+g+')" stroke="#ffcc00" stroke-width="6" stroke-linejoin="round"/>'+
+   '<path d="M60 16 L101 29 V68 C101 95 84 114 60 124 C36 114 19 95 19 68 V29 Z" fill="none" stroke="#ffcc00" stroke-width="1.5" opacity=".55"/>'+
+   '<text x="56" y="76" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial" font-weight="800" font-size="38" fill="#ffcc00">f(x)</text>'+
+   '<circle cx="82" cy="98" r="13" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="4"/><line x1="91" y1="108" x2="104" y2="122" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>';
+}
+function starPts(cx,cy,R,r){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}return p.join(' ');}
+const METAL={r0:['#c9d3e2','#6d7b92'],r1:['#f0b87e','#8a5222'],r2:['#ffffff','#8f9bb0'],r3:['#fff0a0','#b8860b'],r4:['#fff6b8','#a67200']};
+function badge(rank,earned){
+  const id=uid('bg'),m=earned?METAL[rank.id]:['#7d8aa0','#3a455a'],roman=['START','I','II','III','IV'][rank.stars];
+  let s='<svg viewBox="0 0 140 176" role="img" aria-label="Abzeichen '+esc(rank.n.m)+(earned?'':' (noch nicht erreicht)')+'"><defs>'+
+   '<linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+m[0]+'"/><stop offset=".45" stop-color="'+m[1]+'"/><stop offset=".75" stop-color="'+m[0]+'"/><stop offset="1" stop-color="'+m[1]+'"/></linearGradient>'+
+   '<radialGradient id="'+id+'f" cx=".5" cy=".25" r=".95"><stop offset="0" stop-color="'+(earned?'#2a5fa8':'#4a566c')+'"/><stop offset="1" stop-color="'+(earned?'#08142b':'#232c3c')+'"/></radialGradient>'+
+   '<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset="1" stop-color="#e6a800"/></linearGradient>'+
+   '<linearGradient id="'+id+'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#d9a000"/></linearGradient></defs>'+
+   '<path d="M70 4 L132 23 V84 C132 128 105 158 70 172 C35 158 8 128 8 84 V23 Z" fill="url(#'+id+'m)" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>'+
+   '<path d="M70 15 L122 31 V84 C122 120 99 147 70 160 C41 147 18 120 18 84 V31 Z" fill="url(#'+id+'f)" stroke="rgba(0,0,0,.5)" stroke-width="2"/>'+
+   '<path d="M70 23 L114 37 V84 C114 115 94 139 70 150 C46 139 26 115 26 84 V37 Z" fill="none" stroke="'+m[0]+'" stroke-width="1.2" opacity=".6"/>'+
+   '<text x="70" y="52" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial" font-weight="800" font-size="16" letter-spacing="4" fill="'+m[0]+'">KRIPO</text>';
+  const n=rank.stars;
+  if(n===0)s+='<text x="70" y="104" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="46" fill="'+m[0]+'" opacity=".8">?</text>';
+  else{const gap=n>=4?23:28,R=n>=4?11.5:13.5,x0=70-(n-1)*gap/2;for(let i=0;i<n;i++)s+='<polygon points="'+starPts(x0+i*gap,92,R,R*0.45)+'" fill="'+(earned?'url(#'+id+'s)':'#4e5a70')+'" stroke="'+(earned?'#7a5600':'#2a3345')+'" stroke-width="1.2" stroke-linejoin="round"/>';}
+  s+='<path d="M24 118 H116 L109 130 L116 142 H24 L31 130 Z" fill="'+(earned?'url(#'+id+'r)':'#58647a')+'" stroke="'+(earned?'#6b4a00':'#2a3345')+'" stroke-width="1.5" stroke-linejoin="round"/>'+
+    '<text x="70" y="136.5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial" font-weight="800" font-size="'+(roman.length>3?13:17)+'" letter-spacing="2" fill="'+(earned?'#1b1500':'#cdd5e2')+'">'+roman+'</text>';
+  if(earned)s+='<path d="M24 36 L70 20 V96 C46 88 30 66 24 44 Z" fill="#fff" opacity=".09"/>';
+  return s+'</svg>';
+}
+/* Büsten: Spieler/in und Kommissarin */
+function bust(o){
+  const id=uid('bu');
+  let s='<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="'+id+'c"><circle cx="60" cy="60" r="60"/></clipPath><radialGradient id="'+id+'g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="'+o.bg[0]+'"/><stop offset="1" stop-color="'+o.bg[1]+'"/></radialGradient></defs><g clip-path="url(#'+id+'c)">'+
+   '<rect width="120" height="120" fill="url(#'+id+'g)"/>';
+  if(o.hair==='long')s+='<path d="M35 56 C30 86 37 102 44 108 L76 108 C83 102 90 86 85 56 C83 26 37 26 35 56Z" fill="'+o.hc+'"/>';
+  if(o.hair==='bun')s+='<circle cx="60" cy="24" r="10" fill="'+o.hc+'"/>';
+  s+='<path d="M3 124 C6 96 30 88 60 88 C90 88 114 96 117 124Z" fill="'+o.coat+'"/>';
+  s+='<path d="M3 124 C6 96 30 88 60 88 C90 88 114 96 117 124Z" fill="url(#'+id+'g)" opacity=".12"/>';
+  s+='<path d="M45 88 L60 110 L75 88Z" fill="'+o.shirt+'"/>';
+  if(o.epaulets)s+='<rect x="18" y="94" width="20" height="7" rx="2" fill="'+o.tape+'" transform="rotate(-14 28 97)"/><rect x="82" y="94" width="20" height="7" rx="2" fill="'+o.tape+'" transform="rotate(14 92 97)"/>';
+  s+='<path d="M58 97 L62 97 L64.5 114 L60 119 L55.5 114Z" fill="'+o.tie+'"/>';
+  s+='<path d="M38 90 L58 112 L47 114 L30 100Z M82 90 L62 112 L73 114 L90 100Z" fill="'+o.collar+'"/>';
+  s+='<rect x="52" y="68" width="16" height="24" rx="6" fill="'+o.neck+'"/>';
+  s+='<ellipse cx="41" cy="56" rx="3.6" ry="5.2" fill="'+o.neck+'"/><ellipse cx="79" cy="56" rx="3.6" ry="5.2" fill="'+o.neck+'"/>';
+  s+='<ellipse cx="60" cy="54" rx="19" ry="22" fill="'+o.skin+'"/>';
+  s+='<ellipse cx="50" cy="63" rx="4" ry="2.4" fill="#e59b8c" opacity=".35"/><ellipse cx="70" cy="63" rx="4" ry="2.4" fill="#e59b8c" opacity=".35"/>';
+  if(o.hair==='short')s+='<path d="M41 52 C39 33 50 27 61 27 C73 27 82 34 79 52 C76 44 71 40 60 40 C49 40 44 44 41 52Z" fill="'+o.hc+'"/>';
+  if(o.hair==='long')s+='<path d="M41 52 C40 34 52 29 62 29 C74 29 81 38 79 52 C74 43 66 40 58 42 C50 44 44 46 41 52Z" fill="'+o.hc+'"/>';
+  if(o.hair==='bun')s+='<path d="M41 52 C40 34 52 29 62 29 C74 29 81 38 79 52 C74 43 66 40 58 42 C50 44 44 46 41 52Z" fill="'+o.hc+'"/>';
+  s+='<circle cx="52" cy="55" r="2.4" fill="#1b2433"/><circle cx="68" cy="55" r="2.4" fill="#1b2433"/><circle cx="52.8" cy="54.2" r=".8" fill="#fff"/><circle cx="68.8" cy="54.2" r=".8" fill="#fff"/>';
+  s+='<path d="M46.5 49 Q52 45.5 57.5 48.5 M62.5 48.5 Q68 45.5 73.5 49" stroke="'+o.hc+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  s+='<path d="M60 56 Q57.5 62 61 63.5" stroke="#c18d66" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  s+='<path d="M53 68 Q60 73.5 67 68" stroke="'+(o.lip||'#9a4b3c')+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  if(o.lashes)s+='<path d="M49.4 53 L47.6 51.8 M70.6 53 L72.4 51.8" stroke="#1b2433" stroke-width="1.4" stroke-linecap="round"/>';
+  if(o.hat==='fedora')s+='<ellipse cx="60" cy="37" rx="34" ry="7.5" fill="#1d222d"/><path d="M42.5 36 C42.5 14 77.5 14 77.5 36Z" fill="#2c3443"/><path d="M42.5 32.5 C50 37.5 70 37.5 77.5 32.5 L77.5 36 C70 41 50 41 42.5 36Z" fill="'+o.band+'"/><path d="M47 22 C52 16 62 15 70 18" stroke="#fff" stroke-width="1.5" fill="none" opacity=".12" stroke-linecap="round"/>';
+  if(o.hat==='cap')s+='<path d="M38 36 C37 17 83 17 82 36Z" fill="#0b1d3a"/><path d="M38.5 35 H81.5 C79 43 41 43 38.5 35Z" fill="#050f22"/><rect x="38" y="31" width="44" height="4.5" fill="'+o.tape+'"/><circle cx="60" cy="25" r="5.4" fill="'+o.tape+'" stroke="#7a5600" stroke-width="1"/><polygon points="'+starPts(60,25,4,1.8)+'" fill="#0b1d3a"/>';
+  s+='</g><circle cx="60" cy="60" r="58" fill="none" stroke="'+o.ring+'" stroke-width="4"/></svg>';
+  return s;
+}
+function avatarPlayer(g){
+  return g==='f'?bust({bg:['#2e5b9a','#16315c'],skin:'#f1cba6',neck:'#dfae86',hair:'long',hc:'#6b3f22',coat:'#2f7d7a',shirt:'#f4f6f9',tie:'#b3261e',collar:'#256461',hat:'fedora',band:'#ffcc00',lip:'#b3405a',lashes:true,ring:'#ffcc00',tape:'#ffcc00'}):
+    bust({bg:['#2e5b9a','#16315c'],skin:'#eec29a',neck:'#d9a77c',hair:'short',hc:'#3a2a1f',coat:'#b8925a',shirt:'#f4f6f9',tie:'#b3261e',collar:'#977440',hat:'fedora',band:'#b3261e',ring:'#ffcc00',tape:'#ffcc00'});
+}
+function avatarChief(cls){
+  return bust({bg:['#3a6aa8','#16315c'],skin:'#f3d3b4',neck:'#e2b894',hair:'bun',hc:'#4a2c18',coat:'#10264a',shirt:'#cfe0f5',tie:'#0b1d3a',collar:'#0b1d3a',hat:'cap',epaulets:true,ring:'#ffcc00',tape:'#ffcc00',lip:'#a8454f',lashes:true});
+}
+const chiefHTML=()=>'<div class="avatar">'+avatarChief()+'</div>';
+
+/* ================= Daten ================= */
+const SUSP=[
+  {n:'Hugo Brunner',age:34,m:['Brille','Tattoo'],c:'#9ec3e6'},
+  {n:'Rico Moser',age:29,m:['Narbe','Tattoo'],c:'#e8c29d'},
+  {n:'Vera Vogel',age:29,m:['Narbe','Tattoo'],c:'#cfb0e0'},
+  {n:'Kurt Hartmann',age:41,m:['Brille','Glatze'],c:'#acdcae'},
+  {n:'Nina Steiner',age:25,m:['Goldzahn','Hinken'],c:'#f1d98a'}
+];
+const KIND={
+  Person:{items:SUSP.map(k=>k.n),of:k=>[k.n]},
+  Alter:{items:['25','29','34','41'],of:k=>[String(k.age)]},
+  Merkmal:{items:['Brille','Tattoo','Narbe','Glatze','Goldzahn','Hinken'],of:k=>k.m}
+};
+function relation(from,to){
+  const L=KIND[from].items,Rt=KIND[to].items,seen={},pairs=[];
+  SUSP.forEach(k=>KIND[from].of(k).forEach(a=>KIND[to].of(k).forEach(b=>{
+    const i=L.indexOf(a),j=Rt.indexOf(b),key=i+'-'+j;
+    if(!seen[key]){seen[key]=1;pairs.push([i,j]);}
+  })));
+  return {left:L,right:Rt,pairs:pairs};
+}
+const outCount=(rel,i)=>rel.pairs.filter(p=>p[0]===i).length;
+const statements=(rel,i)=>rel.pairs.filter(p=>p[0]===i).map(p=>rel.left[i]+' ↦ '+rel.right[p[1]]);
+const ASSET=[
+  {n:'Brecheisen',reg:2},{n:'Handy',reg:7,alt:12,every:2},{n:'Schlüsselbund',reg:5},
+  {n:'Brieftasche',reg:9},{n:'Laptop',reg:14,alt:18,every:3},{n:'Tatortfoto',reg:11}
+];
+const fach=n=>'Fach '+String(n).padStart(2,'0');
+const KZ=['ZH 114','BE 207','LU 398','SG 551','AG 622','TI 730','GE 845'];
+const HALT=['Moser','Moser','Vogel','Vogel','Moser',null,null];
+const HALTER=['Brunner','Moser','Steiner','Vogel'];
+const REG_ROWS=KZ.map((k,i)=>({x:k,y:HALT[i]}));
+
+/* ================= Ränge ================= */
+const RANKS=[
+  {id:'r0',n:{m:'Anwärter',f:'Anwärterin'},stars:0},
+  {id:'r1',n:{m:'Detektiv',f:'Detektivin'},stars:1,by:'k1',can:['Zuordnungen mit dem Pfeil ↦ aufschreiben und Beispiele angeben','Eindeutige Zuordnungen erkennen und Fehler finden']},
+  {id:'r2',n:{m:'Inspektor',f:'Inspektorin'},stars:2,by:'k2',can:['Input und Output unterscheiden','Prüfen, ob eine Zuordnung eine Funktion ist','Definitionsmenge und Wertemenge bestimmen','Bild und Urbild bestimmen']},
+  {id:'r3',n:{m:'Kommissar',f:'Kommissarin'},stars:3,by:'k3',can:['Aus einer Wertetabelle die Funktionsgleichung finden','Funktionswerte berechnen','Zu einem Output den Input berechnen','Zuordnungs- und Formelschreibweise anwenden','Definitions- und Wertemenge einfacher Funktionen angeben']},
+  {id:'r4',n:{m:'Chefermittler',f:'Chefermittlerin'},stars:4,by:'k4',can:['Funktionswerte beliebiger Terme berechnen','Verschachtelte Funktionen auswerten','Urbilder durch Lösen einer Gleichung berechnen','Zuordnung und Funktion sicher unterscheiden']}
+];
+
+/* ================= Notizbuch ================= */
+function figure(svg,cap){return '<figure class="fig">'+svg+'<figcaption>'+cap+'</figcaption></figure>';}
+function schematic(a,b,mid){
+  return '<svg class="sch" viewBox="0 0 520 112" role="img" aria-label="Input, '+esc(mid||'Black Box')+', Output">'+
+  '<defs><marker id="sm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0e1a2c"/></marker></defs>'+
+  '<text x="76" y="20" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="700" font-size="14" letter-spacing="2" fill="#1d5fb0">INPUT</text>'+
+  '<rect x="8" y="30" width="136" height="52" rx="3" fill="#fff" stroke="#1d5fb0" stroke-width="3"/>'+
+  '<text x="76" y="63" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="19" fill="#0e1a2c">'+esc(a)+'</text>'+
+  '<line x1="148" y1="56" x2="198" y2="56" stroke="#0e1a2c" stroke-width="3" marker-end="url(#sm)"/>'+
+  '<defs><linearGradient id="sgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27406b"/><stop offset="1" stop-color="#0b1424"/></linearGradient></defs><rect x="202" y="22" width="116" height="68" rx="3" fill="url(#sgb)"/>'+
+  '<text x="260" y="62" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="'+(mid&&mid.length<4?30:(mid&&mid.length>6?17:20))+'" letter-spacing="3" fill="#fff">'+esc(mid||'BLACK BOX')+'</text>'+
+  '<line x1="322" y1="56" x2="372" y2="56" stroke="#0e1a2c" stroke-width="3" marker-end="url(#sm)"/>'+
+  '<text x="444" y="20" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="700" font-size="14" letter-spacing="2" fill="#17894a">OUTPUT</text>'+
+  '<rect x="376" y="30" width="136" height="52" rx="3" fill="#fff" stroke="#17894a" stroke-width="3"/>'+
+  '<text x="444" y="63" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="19" fill="#0e1a2c">'+esc(b)+'</text></svg>';
+}
+function chain(a,m,b,g,f){
+  const bx=(x,t,c)=>'<rect x="'+x+'" y="30" width="78" height="46" rx="3" fill="#fff" stroke="'+c+'" stroke-width="3"/><text x="'+(x+39)+'" y="60" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="18" fill="#0e1a2c">'+esc(t)+'</text>';
+  const mc=(x,t)=>'<rect x="'+x+'" y="22" width="60" height="62" rx="3" fill="#0e1a2c"/><text x="'+(x+30)+'" y="60" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="24" fill="#fff">'+esc(t)+'</text>';
+  const ar=(x)=>'<line x1="'+x+'" y1="53" x2="'+(x+24)+'" y2="53" stroke="#0e1a2c" stroke-width="3" marker-end="url(#cm)"/>';
+  return '<svg class="sch" viewBox="0 0 520 100" role="img" aria-label="Verschachtelte Funktion"><defs><marker id="cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0e1a2c"/></marker></defs>'+
+   bx(4,a,'#1d5fb0')+ar(86)+mc(114,g)+ar(178)+bx(206,m,'#8a8f9b')+ar(288)+mc(316,f)+ar(380)+bx(408,b,'#17894a')+'</svg>';
+}
+const tbl2=(xs,ys,lx,ly)=>'<table class="tbl tt"><tbody><tr><th>'+(lx||'x')+'</th>'+xs.map(x=>'<td>'+x+'</td>').join('')+'</tr><tr><th>'+(ly||'y')+'</th>'+ys.map(y=>'<td>'+y+'</td>').join('')+'</tr></tbody></table>';
+const K5=KZ.slice(0,5),T5=[[0,0],[1,0],[2,1],[3,1],[4,0]],HH=['Moser','Vogel'];
+const NOTES={
+  zuordnung:{t:'Zuordnung',
+    b:()=>'<p>Eine <b>Zuordnung</b> verbindet Dinge der einen Sorte mit Dingen einer anderen Sorte. Man schreibt sie mit einem Pfeil: <span class="mono">Person ↦ Alter</span>.</p><p>Beispiel: <span class="mono">Hugo Brunner ↦ 34</span>. Aus denselben Karteikarten lassen sich viele Zuordnungen bilden, auch rückwärts (<span class="mono">Alter ↦ Person</span>).</p>'+
+      figure(diagram(Object.assign({},relation('Person','Alter'),{hl:{0:true},row:30,leftLabel:'Person',rightLabel:'Alter',aria:'Person nach Alter'})),'Der Pfeil zeigt von der Person zu ihrem Alter.')},
+  eindeutig:{t:'Eindeutig',
+    b:()=>'<p>Bei <span class="mono">Person ↦ Alter</span> führt von jeder Person <b>genau ein</b> Pfeil weg. Eine solche Zuordnung heisst <b>eindeutig</b>.</p><p>Bei <span class="mono">Alter ↦ Person</span> ist das nicht so: Vom Alter 29 führen zwei Pfeile weg.</p>'+
+      figure(diagram(Object.assign({},relation('Person','Alter'),{row:30,leftLabel:'Person',rightLabel:'Alter',aria:'eindeutige Zuordnung'})),'✔ eindeutig: Jede Person hat genau einen Pfeil.')+
+      figure(diagram(Object.assign({},relation('Alter','Person'),{hl:{1:true},row:30,leftLabel:'Alter',rightLabel:'Person',aria:'nicht eindeutige Zuordnung'})),'✘ nicht eindeutig: Vom Alter 29 führen zwei Pfeile weg.')},
+  inout:{t:'Input, Output, Regel 1',
+    b:()=>'<p>Was man in eine Maschine gibt, heisst <b>Input</b>. Was herauskommt, heisst <b>Output</b>. Von aussen sieht man nur das: eine <b>Black Box</b>.</p><p><b>Regel 1:</b> Jeder Input darf nur <b>genau einen</b> Output haben. Darum war der Scanner mit zwei Fächern pro Gegenstand fehlerhaft.</p>'+
+      figure(schematic('Laptop','Fach 14','SCANNER'),'Der Scanner ordnet dem Input «Laptop» den Output «Fach 14» zu.')},
+  regel2:{t:'Regel 2, 𝔻 und 𝕎',
+    b:()=>'<p><b>Regel 2:</b> Die Maschine muss für jeden Input, den sie annimmt, ein klares Rezept haben. Sie darf Inputs ausschliessen.</p><p>Die Menge aller Inputs, die die Maschine annimmt, heisst <b>Definitionsmenge <span class="math">𝔻</span></b>. Die Menge aller Outputs, die wirklich vorkommen, heisst <b>Wertemenge <span class="math">𝕎</span></b>.</p>'+
+      figure(diagram({left:KZ,right:HH,pairs:T5,nulls:{5:true,6:true},dim:{5:true,6:true},row:24,leftLabel:'Input',rightLabel:'Output',aria:'Fahrzeugregister mit Definitions- und Wertemenge'}),
+        '<span class="math">𝔻</span> = {ZH 114, BE 207, LU 398, SG 551, AG 622}<br><span class="math">𝕎</span> = {Moser, Vogel}<br>TI 730 und GE 845: keine Auskunft, also nicht in <span class="math">𝔻</span>.')},
+  funktion:{t:'Funktion',
+    b:()=>'<p>Eine Zuordnung, die Regel 1 und Regel 2 erfüllt, heisst <b>Funktion</b>. Funktionen bekommen meist einen Buchstaben als Namen, zum Beispiel <span class="mono">f</span>.</p><p>Verschiedene Inputs dürfen denselben Output haben. Ein Input darf aber nie zwei Outputs haben.</p>'+
+      figure(diagram({left:K5,right:HH,pairs:T5,row:28,leftLabel:'Input',rightLabel:'Output',aria:'Funktion'}),'✔ Funktion: Jeder Input hat genau einen Output. Drei Inputs mit demselben Output sind erlaubt.')+
+      figure(diagram({left:['ZH 114','BE 207','LU 398'],right:HH,pairs:[[0,0],[1,0],[1,1],[2,1]],hl:{1:true},row:30,leftLabel:'Input',rightLabel:'Output',aria:'keine Funktion'}),'✘ keine Funktion: Von BE 207 führen zwei Pfeile weg.')},
+  bild:{t:'Bild und Urbild',
+    b:()=>'<p>Wird der Input <span class="mono">x</span> auf den Output <span class="mono">y</span> abgebildet, so ist <span class="mono">y</span> das <b>Bild</b> von <span class="mono">x</span> und <span class="mono">x</span> ein <b>Urbild</b> von <span class="mono">y</span>.</p><p>Rückwärts gelesen kann ein Output mehrere Urbilder haben oder gar keines.</p>'+
+      figure(diagram({left:K5,right:HH,pairs:T5,hl:{2:true},hlR:{1:true},row:28,leftLabel:'Input',rightLabel:'Output',aria:'Bild und Urbild'}),'Vogel ist das <b>Bild</b> von LU 398. LU 398 ist ein <b>Urbild</b> von Vogel.')+
+      figure(diagram({left:K5,right:HH,pairs:T5,hlR:{0:true},row:28,leftLabel:'Input',rightLabel:'Output',aria:'Urbilder von Moser'}),'Moser hat drei <b>Urbilder</b>: ZH 114, BE 207, AG 622. Der Halter Brunner hätte keines.')},
+  tabelle:{t:'Wertetabelle und Funktionsgleichung',
+    b:()=>'<p>Eine <b>Wertetabelle</b> listet Inputs <span class="mono">x</span> und die zugehörigen Outputs <span class="mono">y</span> auf.</p><p>Um die Regel zu finden, fragst du: Um wie viel wächst der Output, wenn der Input um 1 wächst? Und was kommt bei <span class="mono">x = 0</span> heraus?</p><p>Hier wächst y jedes Mal um 3, und bei x = 0 ist y = 2. Also gilt <span class="mono">y = 3x + 2</span>. Das ist die <b>Funktionsgleichung</b>.</p>'+
+      figure(tbl2([0,1,2,3,4],[2,5,8,11,14]),'Ein Schritt nach rechts: Output + 3. Start bei x = 0: 2.')},
+  schreib:{t:'Schreibweisen',
+    b:()=>'<p>Eine Funktion bekommt einen Namen, meist <span class="mono">f</span>. Es gibt zwei Schreibweisen:</p><p><b>Zuordnungsschreibweise:</b> <span class="mono">f: x ↦ 3x + 2</span><br><b>Formelschreibweise:</b> <span class="mono">f(x) = 3x + 2</span> («f von x ist 3x + 2»)</p><p>Der Output zu einem bestimmten Input heisst <b>Funktionswert</b>. Zum Input 4 schreibt man <span class="mono">f(4) = 14</span> oder <span class="mono">4 ↦ 14</span>.</p>'+
+      figure(schematic('4','f(4) = 14','f'),'f(4) = 14 liest man: «f von 4 ist 14».')},
+  wert:{t:'Funktionswert berechnen',
+    b:()=>'<p>Einen Funktionswert berechnest du durch <b>Einsetzen</b>: Ersetze x überall durch den Input und rechne aus.</p><p>Beispiel: <span class="mono">f(x) = 3x + 2</span>. Gesucht ist <span class="mono">f(5)</span>.</p><p class="mono">f(5) = 3 · 5 + 2 = 17</p><p>Also ist 17 das Bild von 5.</p>'+
+      figure(schematic('5','f(5) = 17','f'),'Input 5 einsetzen, ausrechnen: Output 17.')},
+  rueck:{t:'Den Input berechnen',
+    b:()=>'<p>Manchmal ist der Output bekannt und der Input gesucht. Dann setzt du den Output in die Funktionsgleichung ein und löst die <b>Gleichung</b>.</p><p>Beispiel: <span class="mono">f(x) = 3x + 2</span>. Welcher Input hat den Output 17?</p><p class="mono">3x + 2 = 17<br>3x = 15<br>x = 5</p><p>Der Input 5 ist das <b>Urbild</b> von 17.</p>'},
+  typen:{t:'Vier wichtige Funktionen',
+    b:()=>'<p>Diese Funktionen kommen oft vor. <span class="math">ℝ</span> steht für alle Zahlen auf dem Zahlenstrahl, auch negative und solche mit Kommastellen.</p>'+
+      '<table class="tbl"><thead><tr><th>Funktion</th><th>Definitionsmenge <span class="math">𝔻</span></th><th>Wertemenge <span class="math">𝕎</span></th></tr></thead><tbody>'+
+      '<tr><td class="mono">f(x) = 2x − 1</td><td>ℝ</td><td>ℝ</td></tr><tr><td class="mono">f(x) = x²</td><td>ℝ</td><td>nur Zahlen ≥ 0</td></tr><tr><td class="mono">f(x) = |x|</td><td>ℝ</td><td>nur Zahlen ≥ 0</td></tr><tr><td class="mono">f(x) = √x</td><td>nur Zahlen ≥ 0</td><td>nur Zahlen ≥ 0</td></tr></tbody></table>'+
+      '<p style="margin-top:10px">Die Wurzel einer negativen Zahl gibt es nicht, darum nimmt √x nur Zahlen ≥ 0 an. Ein Quadrat und ein Betrag sind nie negativ.</p><p>Der <b>Betrag</b> <span class="mono">|x|</span> ist der Abstand der Zahl x zu 0: |3| = 3 und |−3| = 3.</p>'},
+  term:{t:'Funktionswerte von Termen',
+    b:()=>'<p>Setze den Input überall für x ein. Bei negativen Zahlen gehören <b>Klammern</b> dazu. Potenzen rechnest du vor dem Malnehmen. Der Betrag |a| ist der Abstand von a zu 0: |−4| = 4.</p><p>Beispiel: <span class="mono">f(x) = −2x² + 3x − 1</span>. Gesucht ist <span class="mono">f(−2)</span>.</p><p class="mono">f(−2) = −2 · (−2)² + 3 · (−2) − 1<br>= −2 · 4 − 6 − 1 = −15</p>'},
+  verschach:{t:'Verschachtelte Funktionen',
+    b:()=>'<p>Bei einer <b>verschachtelten Funktion</b> wird der Output der inneren Funktion zum Input der äusseren. Man rechnet von innen nach aussen.</p><p>Beispiel: <span class="mono">f(x) = 2x + 1</span> und <span class="mono">g(x) = x²</span>.</p><p class="mono">f(g(3)): g(3) = 9, dann f(9) = 19</p><p>Als Term: <span class="mono">f(g(x)) = 2x² + 1</span>. Aber <span class="mono">g(f(x)) = (2x + 1)²</span>. Die Reihenfolge zählt.</p>'+
+      figure(chain('3','9','19','g','f'),'Erst g, dann f: 3 ↦ 9 ↦ 19.')},
+  urbilder:{t:'Urbilder berechnen',
+    b:()=>'<p>Urbilder findest du, indem du die Gleichung <span class="mono">f(x) = y</span> löst. Es kann eine Lösung geben, mehrere oder gar keine.</p>'+
+      '<table class="tbl"><thead><tr><th>Gleichung</th><th>Urbilder</th></tr></thead><tbody>'+
+      '<tr><td class="mono">3x − 4 = 11</td><td>x = 5</td></tr><tr><td class="mono">x² = 25</td><td>x = 5 und x = −5</td></tr><tr><td class="mono">x² = −9</td><td>keine</td></tr><tr><td class="mono">|x| = 7</td><td>x = 7 und x = −7</td></tr><tr><td class="mono">√x = 4</td><td>x = 16</td></tr></tbody></table>'}
+};
+const NOTE_ORDER=['zuordnung','eindeutig','inout','regel2','funktion','bild','tabelle','schreib','wert','rueck','typen','term','verschach','urbilder'];
+
+/* ================= Zustand, Profil, Code ================= */
+const G={done:{},notes:{},seen:{},view:'home',name:'',gender:''};
+let R=null,CK=null,DL=null,THEORY=null,CASES=[],CHECKS=[],STATIONS=[];
+const hot=window.claude&&window.claude.hot;
+const LS='kfx-state';
+const rn=r=>r.n[G.gender==='f'?'f':'m'];
+function curRank(){let r=RANKS[0];RANKS.forEach(x=>{if(x.by&&G.done[x.by])r=x;});return r;}
+function promoLine(rk){return 'Beförderung '+(G.gender==='f'?'zur ':'zum ')+rn(rk);}
+function stateObj(){return {name:G.name,gender:G.gender,done:G.done,notes:G.notes,seen:G.seen};}
+function loadObj(o){
+  if(!o)return;
+  G.name=o.name||'';G.gender=o.gender==='f'?'f':(o.gender==='m'?'m':'');
+  G.done=o.done||{};G.notes=o.notes||{};G.seen=o.seen||{};
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(stateObj()));}catch(e){}updateTop();}
+const ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const nameKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9äöüéèàç]/g,'');
+function hash10(str,v){let h=17;for(let i=0;i<str.length;i++)h=(h*33+str.charCodeAt(i))&0xFFFFFFF;h=(h*31+v)&0xFFFFFFF;return (h^(h>>10)^(h>>20))&1023;}
+function lastCheckIdx(){let k=-1;STATIONS.forEach((s,i)=>{if(s.kind==='check'&&G.done[s.id])k=i;});return k;}
+function makeCode(){
+  const k=lastCheckIdx();if(k<0)return null;
+  let mask=0;for(let i=0;i<=k;i++)if(G.done[STATIONS[i].id])mask|=(1<<i);
+  const v=(mask^0x5A3C1)&0xFFFFF,c=hash10(nameKey(G.name),v);
+  return 'KFX-'+ALPHA[(v>>15)&31]+ALPHA[(v>>10)&31]+ALPHA[(v>>5)&31]+ALPHA[v&31]+'-'+ALPHA[c>>5]+ALPHA[c&31];
+}
+function readCode(txt,name){
+  let s=String(txt||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(s.indexOf('KFX')===0)s=s.slice(3);
+  if(s.length!==6)return {err:'format'};
+  const ix=s.split('').map(ch=>ALPHA.indexOf(ch));
+  if(ix.some(i=>i<0))return {err:'format'};
+  const v=(ix[0]<<15)|(ix[1]<<10)|(ix[2]<<5)|ix[3],c=(ix[4]<<5)|ix[5];
+  if(hash10(nameKey(name),v)!==c)return {err:'name'};
+  const mask=v^0x5A3C1;
+  if(mask>>16||(mask&(mask+1))!==0||mask>=(1<<STATIONS.length))return {err:'format'};
+  const top=31-Math.clz32(mask);
+  if(!STATIONS[top]||STATIONS[top].kind!=='check')return {err:'format'};
+  return {mask:mask};
+}
+function applyCode(o){
+  G.done={};G.notes={};G.seen={};
+  STATIONS.forEach((s,i)=>{if(o.mask&(1<<i)){G.done[s.id]=true;(s.notes||[]).forEach(n=>{G.notes[n]=true;G.seen[n]=true;});}});
+}
+function toast(html,ms){
+  const t=$('#toast');t.innerHTML=html;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},ms||4500);
+}
+function updateTop(){
+  const unseen=NOTE_ORDER.filter(n=>G.notes[n]&&!G.seen[n]).length;
+  const b=$('#badge');b.hidden=!unseen;b.textContent=unseen;
+  const p=$('#prof');
+  if(G.name){p.hidden=false;p.innerHTML=avatarPlayer(G.gender)+'<span>'+esc(G.name)+' <small>'+esc(rn(curRank()))+'</small></span>';}else p.hidden=true;
+}
+
+/* ================= Diagramm ================= */
+let DG=0;
+function diagram(o){
+  const id='dg'+(++DG),L=o.left,Rr=o.right,nL=L.length,nR=Math.max(Rr.length,1);
+  const row=o.row||38,n=Math.max(nL,nR),top=40,H=n*row+18,W=520,xL=196,xR=326;
+  const yL=i=>top+9+(H-18)/nL*(i+0.5),yR=j=>top+9+(H-18)/nR*(j+0.5);
+  const hl=o.hl||{},flag=o.flag||{},nulls=o.nulls||{},bad=o.bad||{},dim=o.dim||{},hlR=o.hlR||null;
+  const isHot=(p,k)=>{if(bad[k])return true;if(hlR&&o.hl)return !!(hl[p[0]]&&hlR[p[1]]);if(hlR)return !!hlR[p[1]];return !!hl[p[0]];};
+  const hotL={},hotR={};
+  o.pairs.forEach((p,k)=>{if(isHot(p,k)&&!bad[k]){hotL[p[0]]=true;hotR[p[1]]=true;}});
+  let s='<svg class="dg" viewBox="0 0 '+W+' '+(top+H+6)+'" role="img" aria-label="'+esc(o.aria||'Pfeildiagramm')+'">';
+  s+='<defs><linearGradient id="'+id+'gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9fe"/><stop offset="1" stop-color="#d2e3f8"/></linearGradient><linearGradient id="'+id+'gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbf6"/><stop offset="1" stop-color="#cfecd9"/></linearGradient><marker id="'+id+'a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="mk"/></marker>'+
+     '<marker id="'+id+'h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" class="mk hot"/></marker></defs>';
+  s+='<rect class="set l" fill="url(#'+id+'gl)" x="4" y="'+(top-2)+'" width="214" height="'+(H+4)+'" rx="34"/>';
+  s+='<rect class="set r" fill="url(#'+id+'gr)" x="304" y="'+(top-2)+'" width="212" height="'+(H+4)+'" rx="34"/>';
+  s+='<text class="cap l" x="111" y="26" text-anchor="middle">'+esc(o.leftLabel||'Input')+'</text>';
+  s+='<text class="cap r" x="410" y="26" text-anchor="middle">'+esc(o.rightLabel||'Output')+'</text>';
+  o.pairs.forEach((p,k)=>{
+    const x1=xL+7,y1=yL(p[0]),x2=xR-9,y2=yR(p[1]),h=isHot(p,k);
+    if(o.onArrow)s+='<line class="hit" data-p="'+k+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+    s+='<line class="ar'+(h?' hot':'')+'" data-p="'+k+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#'+id+(h?'h':'a')+')"/>';
+  });
+  L.forEach((t,i)=>{
+    const y=yL(i),on=hl[i]||hotL[i],cl='dl'+(on?' on':'')+(flag[i]?' flag':'')+(dim[i]?' dim':'')+(o.clickLeft?' click':'');
+    s+='<g class="'+cl+'" data-i="'+i+'"'+(o.clickLeft?' tabindex="0" role="button" aria-label="'+esc(t)+'"':'')+'>';
+    s+='<rect x="6" y="'+(y-row/2)+'" width="212" height="'+row+'" fill="transparent"/>';
+    if(flag[i])s+='<circle class="ring" cx="'+xL+'" cy="'+y+'" r="10"/>';
+    if(o.pulse===i)s+='<circle class="pul" cx="'+xL+'" cy="'+y+'" r="10"/>';
+    s+='<circle cx="'+xL+'" cy="'+y+'" r="5"/><text x="20" y="'+(y+6)+'">'+esc(t)+'</text></g>';
+    if(nulls[i])s+='<g class="'+(dim[i]?'dim':'')+'"><line class="stub" x1="'+(xL+8)+'" y1="'+y+'" x2="'+(xL+46)+'" y2="'+y+'"/><text class="nul" x="'+(xL+52)+'" y="'+(y+6)+'">×</text></g>';
+  });
+  Rr.forEach((t,j)=>{
+    const y=yR(j),on=(hlR&&hlR[j])||(o.hl&&hotR[j]);
+    s+='<g class="dr'+(on?' on':'')+'"><circle cx="'+xR+'" cy="'+y+'" r="5"/><text x="'+(xR+18)+'" y="'+(y+6)+'">'+esc(t)+'</text></g>';
+  });
+  if(!Rr.length)s+='<text class="none-note" x="410" y="'+(top+H/2)+'" text-anchor="middle">noch leer</text>';
+  return s+'</svg>';
+}
+function bindDg(root,h){
+  root.addEventListener('click',e=>{
+    const a=e.target.closest('[data-p]');
+    if(a&&h.onArrow){h.onArrow(+a.getAttribute('data-p'));return;}
+    const l=e.target.closest('.dl');
+    if(l&&h.onLeft)h.onLeft(+l.getAttribute('data-i'));
+  });
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){
+      const l=e.target.closest&&e.target.closest('.dl');
+      if(l&&h.onLeft){e.preventDefault();h.onLeft(+l.getAttribute('data-i'));}
+    }
+  });
+}
+
+/* ================= Black-Box-Baustein ================= */
+function bbMount(box,cfg){
+  const st={log:[],counts:cfg.inputs.map(()=>0),busy:false};
+  box.innerHTML='<div class="bb">'+
+    '<div><div class="lbl">'+esc(cfg.ctrlLabel)+'</div><div class="chips" data-r="chips"></div></div>'+
+    '<div class="bb-mach" aria-live="polite">'+
+      '<div class="bb-pipe">'+esc(cfg.inWord)+'<b data-r="in">–</b></div>'+
+      '<div class="bb-box"><span class="led"></span>'+esc(cfg.boxLabel||'BLACK BOX')+'</div>'+
+      '<div class="bb-pipe">'+esc(cfg.outWord)+'<b data-r="out">–</b></div>'+
+    '</div>'+
+    '<div class="bb-lower">'+
+      '<div><div class="lbl">Protokoll</div><div class="proto"><table><thead><tr><th>Nr.</th><th>'+esc(cfg.inWord)+'</th><th>'+esc(cfg.outWord)+'</th></tr></thead><tbody data-r="proto"></tbody></table></div></div>'+
+      '<div><div class="lbl">Pfeildiagramm</div><div data-r="dg"></div></div>'+
+    '</div></div>';
+  const bbEl=$('.bb',box),q=n=>$('[data-r="'+n+'"]',box);
+  const outs=()=>{const u=[];st.log.forEach(r=>{if(r.out!==null&&u.indexOf(r.out)<0)u.push(r.out);});return u.sort(cfg.cmp||natcmp);};
+  const observed=i=>{const u=[];st.log.forEach(r=>{if(r.i===i&&r.out!==null&&u.indexOf(r.out)<0)u.push(r.out);});return u;};
+  function drawChips(){
+    q('chips').innerHTML=cfg.inputs.map((t,i)=>'<button class="chip'+(cfg.pulse&&!st.log.length&&i===0?' pulse':'')+'" data-i="'+i+'"'+(st.busy?' disabled':'')+'>'+esc(t)+(st.counts[i]?'<sup>×'+st.counts[i]+'</sup>':'')+'</button>').join('');
+  }
+  function draw(){
+    const o=outs(),pairs=[],seen={},nulls={};
+    st.log.forEach(r=>{
+      if(r.out===null){nulls[r.i]=true;return;}
+      const j=o.indexOf(r.out),k=r.i+'-'+j;
+      if(!seen[k]){seen[k]=1;pairs.push([r.i,j]);}
+    });
+    q('dg').innerHTML=diagram({left:cfg.inputs,right:o,pairs:pairs,nulls:nulls,leftLabel:cfg.inWord,rightLabel:cfg.outWord,aria:'Messungen als Pfeildiagramm'});
+    q('proto').innerHTML=st.log.slice().reverse().map((r,k)=>'<tr><td>'+(st.log.length-k)+'</td><td>'+esc(cfg.inputs[r.i])+'</td>'+(r.out===null?'<td class="none">'+esc(cfg.nullText)+'</td>':'<td>'+esc(r.out)+'</td>')+'</tr>').join('')||'<tr><td colspan="3" class="none">Noch keine Messung.</td></tr>';
+    drawChips();
+  }
+  function feed(i,instant){
+    if(st.busy)return Promise.resolve();
+    st.busy=true;bbEl.classList.add('busy');drawChips();
+    q('in').textContent=cfg.inputs[i];q('out').textContent='…';q('out').className='';
+    return sleep(instant?0:380).then(()=>{
+      const n=st.counts[i]++,out=cfg.respond(i,n);
+      st.log.push({i:i,out:out});
+      q('out').textContent=out===null?cfg.nullText:out;
+      q('out').className=out===null?'none':'';
+      bbEl.classList.remove('busy');st.busy=false;
+      draw();
+      if(cfg.onChange)cfg.onChange();
+    });
+  }
+  box.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');
+    if(c&&c.parentNode===q('chips'))feed(+c.getAttribute('data-i'));
+  });
+  draw();
+  return {st:st,feed:feed,observed:observed};
+}
+function protoTable(rows){
+  return '<table class="tbl"><thead><tr><th>Input</th><th>Output</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.x)+'</td>'+(r.y===null?'<td class="none">keine Auskunft</td>':'<td>'+esc(r.y)+'</td>')+'</tr>').join('')+'</tbody></table>';
+}
+
+/* ================= Gemeinsame Bausteine ================= */
+function instr(t){const e=$('#instr');if(e)e.innerHTML=t;}
+function say(msg,kind){
+  const m=$('#msg');if(!m)return;
+  m.innerHTML=msg?'<p class="'+(kind||'')+'">'+msg+'</p>':'';
+  if(msg&&m.scrollIntoView)m.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+const hintsFor=()=>(R.c.hints(R.step)||[]);
+function updateFlow(){
+  const f=$('#flow');if(!f)return;
+  f.innerHTML=R.c.flow.map((t,i)=>'<li class="'+(i<R.step?'done':i===R.step?'cur':'')+'">'+esc(t)+'</li>').join('');
+}
+function updateTools(){
+  if(!R||R.done)return;
+  const hs=hintsFor(),hb=$('#btnHint');
+  if(!hb)return;
+  hb.textContent='Hinweis ('+Math.min(R.hints,hs.length)+'/'+hs.length+')';hb.disabled=R.hints>=hs.length;
+  $('#hintList').innerHTML=R.hints?'<ol class="hints">'+hs.slice(0,R.hints).map(h=>'<li>'+h+'</li>').join('')+'</ol>':'';
+  $('#emNote').textContent=R.hints>=hs.length&&hs.length?'Alle Hinweise sind aufgedeckt.':'Jeder Hinweis verrät etwas mehr. Der letzte zeigt fast die Lösung.';
+}
+function setStep(n){R.step=n;R.fails=0;R.hints=0;updateFlow();updateTools();}
+function fail(msg){R.fails++;say(msg,'bad');updateTools();}
+function stepDone(html,label,fn){
+  const n=$('#next');
+  n.innerHTML='<div class="done"><span class="tick">✔</span><div>'+html+'</div></div><button class="btn go" id="goBtn">'+label+' →</button>';
+  n.hidden=false;$('#stage').classList.add('frozen');$('#help').hidden=true;say('');
+  $('#goBtn').addEventListener('click',()=>{n.hidden=true;n.innerHTML='';$('#stage').classList.remove('frozen');$('#help').hidden=false;say('');fn();window.scrollTo({top:0,behavior:'smooth'});});
+  if(n.scrollIntoView)n.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+const stationIdx=s=>STATIONS.indexOf(s);
+function nextStation(){return STATIONS.find(s=>!G.done[s.id])||null;}
+function complete(){
+  if(!R||R.done)return;
+  R.done=true;const c=R.c;
+  THEORY={c:c};
+  stepDone('<p><b>Fall gelöst.</b> Gut gemacht, '+esc(G.name)+'.</p>','Weiter zum Theorie-Eintrag',()=>renderTheory(c));
+}
+
+/* Zahleneingaben */
+function parseNum(s){
+  const t=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/^[a-z]\(?[a-z0-9]*\)?=/,'').replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;
+  return Number(t);
+}
+function parseLin(s){
+  const t=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*]/g,'').replace(/,/g,'.').replace(/^(y|f\(x\))=/,'');
+  if(!t)return null;
+  const terms=t.replace(/-/g,'+-').split('+').filter(Boolean);let a=0,b=0;
+  for(const tm of terms){
+    const m=tm.match(/^(-?\d*\.?\d*)x$/);
+    if(m){const c=m[1]===''?1:m[1]==='-'?-1:Number(m[1]);if(isNaN(c))return null;a+=c;continue;}
+    if(/^-?\d+(\.\d+)?$/.test(tm)){b+=Number(tm);continue;}
+    return null;
+  }
+  return {a:a,b:b};
+}
+function parseList(s){
+  const t=String(s).toLowerCase().replace(/[−–]/g,'-').replace(/x\s*=/g,'').trim();
+  if(!t)return null;
+  if(/keine?s?\b|leer|kein\b/.test(t))return [];
+  const parts=t.split(/;|\bund\b|\boder\b|\s+|,(?=\s)/).map(x=>x.replace(/,$/,'').replace(',','.')).filter(Boolean);
+  const nums=parts.map(x=>/^-?\d+(\.\d+)?$/.test(x)?Number(x):NaN);
+  return nums.some(isNaN)?null:nums;
+}
+/* Eine Frage in einem Container; done() wird bei richtiger Antwort aufgerufen */
+function askQ(w,q,done){
+  const mc=q.type==='mc';let sel=null;
+  w.innerHTML='<div class="form"><div class="fh"><span>'+esc(q.head||'Frage')+'</span></div><div class="fb"><p class="q">'+q.q+'</p>'+(q.fig||'')+
+    (mc?'<div class="opts" id="aq" style="margin-top:10px">'+q.opts.map((o,i)=>'<button class="btn" data-v="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>':
+      '<div style="margin-top:10px"><input class="txt" id="aq" style="max-width:260px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.type==='list'?'z. B. 2; −3':'Zahl')+'" aria-label="Antwort"></div>'+
+      (q.type==='list'?'<p class="small" style="margin:6px 0 0">Mehrere Lösungen trennst du mit Strichpunkt. Keine Lösung: schreibe «keine».</p>':''))+
+    '<p style="margin:14px 0 0"><button class="btn go" id="aqGo" style="font-size:18px;padding:8px 18px">Prüfen</button></p></div></div>';
+  const inp=$('#aq',w);
+  const check=()=>{
+    let ok=false;
+    if(mc){
+      if(sel===null){say('Wähle zuerst eine Antwort.','');return;}
+      ok=sel===q.ans;
+      if(!ok)fail((q.fb&&q.fb[sel])||'Das stimmt nicht. Lies die Frage nochmals oder nimm einen Hinweis.');
+    }else if(q.type==='num'){
+      const v=parseNum(inp.value);
+      if(isNaN(v)){say('Gib eine Zahl ein, zum Beispiel 12 oder −3.5.','');return;}
+      ok=Math.abs(v-q.ans)<1e-9;
+      if(!ok)fail((typeof q.fb==='function'&&q.fb(v))||'Das ist nicht richtig. Rechne nochmals nach oder nimm einen Hinweis.');
+    }else{
+      const v=parseList(inp.value);
+      if(v===null){say('Gib die Zahlen so ein: 2; −3. Keine Lösung: «keine».','');return;}
+      const a=Array.from(new Set(v)).sort((x,y)=>x-y),b=q.ans.slice().sort((x,y)=>x-y);
+      ok=a.length===b.length&&a.every((x,i)=>x===b[i]);
+      if(!ok)fail((typeof q.fb==='function'&&q.fb(a))||(a.length<b.length?'Es fehlt noch mindestens eine Lösung. Oder gibt es keine?':'Mindestens eine Zahl passt nicht. Setze deine Lösungen zur Probe in die Gleichung ein.'));
+    }
+    if(ok){say('');done();}
+  };
+  if(mc)$('#aq',w).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;sel=+b.getAttribute('data-v');$$('[data-v]',$('#aq',w)).forEach(x=>{const on=x===b;x.setAttribute('aria-pressed',on);x.classList.toggle('on',on);});say('');});
+  else{inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});}
+  $('#aqGo',w).addEventListener('click',check);
+}
+/* Fall aus einer Folge von Fragen */
+function seqCase(o){
+  const qs=o.qs;
+  return {id:o.id,kind:'case',title:o.title,line:o.line,client:o.client,flow:qs.map((_,i)=>'Frage '+(i+1)),notes:o.notes,brief:o.brief,outro:o.outro,
+    hints:s=>(qs[s]&&qs[s].hints)||[],
+    mount(w){
+      const show=()=>{
+        const q=qs[R.step];
+        instr(q.instr||'Frage '+(R.step+1)+' von '+qs.length+': '+(q.type==='mc'?'Wähle die richtige Antwort.':q.type==='list'?'Gib alle Lösungen ein.':'Rechne und gib das Ergebnis ein.'));
+        askQ(w,Object.assign({head:'Frage '+(R.step+1)+' von '+qs.length},q),()=>{
+          if(R.step===qs.length-1){complete();return;}
+          stepDone('<p><b>Richtig.</b> '+q.ok+'</p>','Weiter zu Frage '+(R.step+2),()=>{setStep(R.step+1);show();});
+        });
+      };
+      show();
+    }};
+}
+
+/* ================= Fälle ================= */
+function kk(k,i){
+  return '<article class="kk" style="--c:'+k.c+'"><div class="kkh">KARTEI-NR. '+String(i+1).padStart(3,'0')+'</div><div class="kkb">'+
+   '<svg viewBox="0 0 48 56" aria-hidden="true"><rect width="48" height="56" fill="'+k.c+'"/><circle cx="24" cy="22" r="9" fill="#0e1a2c" opacity=".75"/><path d="M6 56c0-13 8-19 18-19s18 6 18 19z" fill="#0e1a2c" opacity=".75"/></svg>'+
+   '<div><h3>'+k.n+'</h3><p><b>Alter:</b> '+k.age+'</p><p><b>Merkmale:</b> '+k.m.join(', ')+'</p></div></div></article>';
+}
+
+/* ---- Fall 1: Die Kartei ---- */
+CASES.push({
+  id:'c1',kind:'case',title:'Die Kartei',line:'Fünf Karteikarten, viele Zuordnungen.',client:'AKTE 26-001 · Kartei der Polizei',
+  flow:['Beispiel','Selber finden'],notes:['zuordnung'],
+  brief:'<p>Die Polizei führt eine Kartei. Zu jeder verdächtigen Person gibt es eine Karte mit Name, Alter und Merkmalen.</p><p><b>Aufgabe:</b> Finde drei Zuordnungen, die man aus den Karten ablesen kann.</p>',
+  outro:()=>'<p>Gut gemacht, '+esc(G.name)+'. Aus denselben fünf Karten hast du mehrere Zuordnungen gewonnen, sogar in beide Richtungen.</p><p>Eine Frage bleibt: Auf welche dieser Zuordnungen kann man sich verlassen? Das klären wir im nächsten Fall.</p>',
+  hints:s=>s===0?['Tippe in der linken Spalte auf einen Namen.','Zum Beispiel auf «Hugo Brunner». Der Pfeil zeigt dir sein Alter.','Tippe jetzt auf «Hugo Brunner». Danach geht es weiter.']:['Wähle oben bei «Von» und «Nach» zwei verschiedene Sorten, zum Beispiel Person und Merkmal.','Tippe danach links auf einen Eintrag. Jede neue Kombination zählt als eine Zuordnung. Du brauchst drei.','Wähle nacheinander: Person → Merkmal, Merkmal → Person, Alter → Person. Tippe jedes Mal links auf einen Eintrag.'],
+  mount(w){
+    const st=R.st;st.sel={from:'Person',to:'Alter'};st.rec={};st.order=[];st.hl=null;st.ex='';
+    const sorts=['Person','Alter','Merkmal'];
+    $('#pre').innerHTML='<div class="cards">'+SUSP.map(kk).join('')+'</div>';
+    w.innerHTML=
+      '<div class="form"><div class="fh"><span>Zuordnung</span><span id="c1name"></span></div><div class="fb">'+
+      '<div class="pick" id="c1pick" hidden><div class="lbl">Von</div><div class="chips" id="c1from"></div><div class="lbl">Nach</div><div class="chips" id="c1to"></div></div>'+
+      '<div id="c1dg"></div><div class="ex" id="c1ex" aria-live="polite"></div></div></div>'+
+      '<div class="dots" id="c1prog"></div>';
+    instr('Tippe links auf einen Namen.');
+    const chips=()=>{
+      $('#c1from').innerHTML=sorts.map(s=>'<button class="chip'+(st.sel.from===s?' on':'')+'" data-f="'+s+'" aria-pressed="'+(st.sel.from===s)+'">'+s+'</button>').join('');
+      $('#c1to').innerHTML=sorts.map(s=>'<button class="chip'+(st.sel.to===s?' on':'')+'" data-t="'+s+'"'+(st.sel.from===s?' disabled':'')+' aria-pressed="'+(st.sel.to===s)+'">'+s+'</button>').join('');
+    };
+    const prog=()=>{$('#c1prog').innerHTML='<span>Zuordnungen:</span>'+[0,1,2].map(i=>'<i class="'+(i<st.order.length?'on':'')+'"></i>').join('');};
+    const draw=()=>{
+      const s=st.sel,rel=relation(s.from,s.to),hl={};if(st.hl!==null)hl[st.hl]=true;
+      $('#c1name').textContent=s.from+' ↦ '+s.to;
+      $('#c1dg').innerHTML=diagram({left:rel.left,right:rel.right,pairs:rel.pairs,hl:hl,clickLeft:true,pulse:(R.step===0&&st.hl===null)?0:undefined,leftLabel:s.from,rightLabel:s.to,aria:'Zuordnung '+s.from+' nach '+s.to});
+      $('#c1ex').textContent=st.ex;
+    };
+    const record=i=>{
+      const s=st.sel,key=s.from+'>'+s.to,rel=relation(s.from,s.to);
+      st.hl=i;st.ex=statements(rel,i).join('  und  ');
+      const isNew=!st.rec[key];
+      if(isNew){st.rec[key]=true;st.order.push(key);}
+      draw();prog();
+      if(R.step===0){
+        stepDone('<p><b>Das ist eine Zuordnung:</b> <span class="mono">'+s.from+' ↦ '+s.to+'</span>.</p><p>Der Pfeil <span class="mono">↦</span> liest sich «wird zugeordnet».</p>','Weiter',()=>{
+          setStep(1);st.sel={from:'Person',to:'Merkmal'};st.hl=null;st.ex='';
+          $('#c1pick').hidden=false;chips();draw();
+          instr('Finde zwei weitere Zuordnungen. Wähle oben «Von» und «Nach», dann tippe links.');
+        });
+        return;
+      }
+      if(!isNew){say('Diese Zuordnung hast du schon. Wähle oben eine andere Kombination.','');return;}
+      if(st.order.length>=3)complete();
+      else say('Notiert: <span class="mono">'+s.from+' ↦ '+s.to+'</span>. Noch '+(3-st.order.length)+' weitere.','ok');
+    };
+    st.record=record;st.chips=chips;st.draw=draw;st.prog=prog;
+    $('#c1pick').addEventListener('click',e=>{
+      const f=e.target.closest('[data-f]'),t=e.target.closest('[data-t]');
+      if(f){st.sel.from=f.getAttribute('data-f');if(st.sel.to===st.sel.from)st.sel.to=sorts.find(x=>x!==st.sel.from);}
+      if(t&&!t.disabled)st.sel.to=t.getAttribute('data-t');
+      if(f||t){st.hl=null;st.ex='';say('');chips();draw();}
+    });
+    bindDg($('#c1dg'),{onLeft:record});
+    draw();prog();
+  },
+});
+
+/* ---- Fall 2: Genau eine Antwort ---- */
+CASES.push({
+  id:'c2',kind:'case',title:'Genau eine Antwort',line:'Welche Abfrage ist verlässlich?',client:'AKTE 26-002 · Datenbank der Polizei',
+  flow:['Abfrage 1','Abfrage 2','Abfrage 3','Abfrage 4'],notes:['eindeutig'],
+  brief:'<p>Die Polizei hat eine Datenbank: Man gibt etwas ein, der Computer antwortet. Zum Beispiel Name eingeben, Alter erhalten. Die Antwort muss klar sein, sonst hilft sie bei der Suche nicht.</p><p><b>Aufgabe:</b> Prüfe vier Abfragen. Kommt immer genau eine Antwort?</p>',
+  outro:()=>'<p>Genau. Nur beim Alter einer Person kommt immer genau eine Antwort. Schon das Alter 29 gehört zu zwei Personen.</p><p>Solche Zuordnungen, bei denen jede Eingabe genau eine Antwort hat, braucht man in der Mathematik besonders oft.</p>',
+  hints:()=>['Schau auf die linke Spalte: Es geht um die Pfeile, die von jedem Eintrag wegführen.','Zähle bei jedem Eintrag links die Pfeile. Verlässlich ist die Abfrage nur, wenn es immer genau einer ist.','Gibt es links einen Eintrag mit zwei Pfeilen, wähle «Nein» und tippe diesen Eintrag an. Gibt es keinen, wähle «Ja».'],
+  mount(w){
+    const st=R.st;
+    st.cards=[['Person','Alter'],['Alter','Person'],['Person','Merkmal'],['Merkmal','Person']].map(p=>({a:p[0],b:p[1],rel:relation(p[0],p[1])}));
+    st.choice=null;st.solved=false;
+    const show=()=>{
+      const k=R.step,c=st.cards[k];st.choice=null;st.solved=false;
+      instr('Kommt bei jeder Eingabe genau eine Antwort?');
+      w.innerHTML='<div class="form"><div class="fh"><span>Abfrage '+(k+1)+' von 4</span><span>Eingabe: '+c.a+' → Antwort: '+c.b+'</span></div><div class="fb"><div id="c2dg"></div>'+
+        '<div class="two"><button class="btn" data-v="yes">Ja, immer genau eine</button><button class="btn" data-v="no">Nein, nicht immer</button></div>'+
+        '<p class="lbl" id="c2tap" style="margin:12px 0 0;color:var(--red)" hidden>Tippe den Eintrag an, bei dem es hakt.</p></div></div>';
+      draw();
+      bindDg($('#c2dg'),{onLeft:i=>{if(st.choice==='no'&&!st.solved)judge('no',i);}});
+    };
+    const draw=(flag)=>{
+      const c=st.cards[R.step];
+      $('#c2dg').innerHTML=diagram({left:c.rel.left,right:c.rel.right,pairs:c.rel.pairs,flag:flag||{},clickLeft:true,leftLabel:c.a,rightLabel:c.b,aria:'Abfrage '+c.a+' nach '+c.b});
+    };
+    const reliable=c=>c.rel.left.every((_,i)=>outCount(c.rel,i)===1);
+    const finish=msg=>{
+      st.solved=true;
+      if(R.step===st.cards.length-1){say('');complete();return;}
+      stepDone(msg,'Weiter zu Abfrage '+(R.step+2),()=>{setStep(R.step+1);show();});
+    };
+    const judge=(v,i)=>{
+      const c=st.cards[R.step],rel=c.rel,ok=reliable(c);
+      if(v==='yes'){
+        if(ok)finish('<p><b>Richtig.</b> Bei jedem Eintrag links führt genau ein Pfeil weg. Die Abfrage ist verlässlich.</p>');
+        else fail('Schau nochmals hin: Bei mindestens einem Eintrag links führen mehrere Pfeile weg.');
+        return;
+      }
+      if(i===undefined)return;
+      const n=outCount(rel,i);
+      if(n!==1){
+        const targets=rel.pairs.filter(p=>p[0]===i).map(p=>rel.right[p[1]]).join(' und ');
+        draw({[i]:true});
+        finish('<p><b>Richtig.</b> Von «'+esc(rel.left[i])+'» führen '+n+' Pfeile weg: '+esc(targets)+'. Die Abfrage ist nicht verlässlich.</p>');
+      }else fail('Von «'+esc(rel.left[i])+'» führt genau ein Pfeil weg. Das ist in Ordnung. Suche einen Eintrag mit mehreren Pfeilen. Oder ist die Abfrage vielleicht doch verlässlich?');
+    };
+    st.show=show;st.draw=draw;
+    w.addEventListener('click',e=>{
+      const b=e.target.closest('[data-v]');if(!b||st.solved)return;
+      const v=b.getAttribute('data-v');st.choice=v;
+      $$('.two .btn',w).forEach(x=>x.classList.toggle('on',x===b));
+      $('#c2tap').hidden=v!=='no';
+      say('');
+      if(v==='yes')judge('yes');
+    });
+    show();
+  },
+});
+
+/* ---- Fall 3: Der Beweisraum ---- */
+CASES.push({
+  id:'c3',kind:'case',title:'Der Beweisraum',line:'Gegenstände, die sich verstecken.',client:'AKTE 26-003 · Beweisraum der Polizei',
+  flow:['Scannen','Befund','Reparatur'],notes:['inout'],
+  brief:'<p>Im Beweisraum der Polizei liegen gefundene Gegenstände, zum Beispiel ein Brecheisen von einem Einbruch. Jeder Gegenstand hat ein Lagerfach, und ein Scanner nennt das Fach. Aber manche Gegenstände sind nicht auffindbar.</p><p><b>Aufgabe:</b> Finde heraus, bei welchen Gegenständen der Scanner Fehler macht.</p>',
+  outro:()=>'<p>Der Scanner ist repariert. Jetzt hat jeder Gegenstand genau ein Fach.</p><p>Dass zwei Gegenstände im selben Fach liegen, wäre kein Problem gewesen. Nur ein Gegenstand in zwei Fächern ist eines.</p>',
+  hints:s=>s===0?['Tippe einen Gegenstand an und lies die Ausgabe in der Mitte.','Scanne jeden Gegenstand mindestens dreimal. Im Protokoll siehst du, ob immer dasselbe Fach kommt.','Scanne vor allem Handy und Laptop mehrmals. Bei diesen beiden wechselt irgendwann das Fach.']:
+    s===1?['Ein Gegenstand ist unzuverlässig, wenn der Scanner ihm im Protokoll mehr als ein Fach nennt.','Schau im Protokoll oder im Pfeildiagramm: Von welchen Gegenständen führen zwei Pfeile weg?','Es sind Handy und Laptop. Markiere beide und melde den Befund.']:
+    ['Das Lagerbuch zeigt für jeden Gegenstand das richtige Fach.','Bei Gegenständen mit zwei Pfeilen stimmt nur einer mit dem Lagerbuch überein. Den anderen entfernst du.','Handy: richtig ist Fach 07, falsch Fach 12. Laptop: richtig Fach 14, falsch Fach 18. Tippe die Pfeile zu Fach 12 und Fach 18 an.'],
+  mount(w){
+    const st=R.st;st.sus={};st.panel=false;
+    w.innerHTML='<div class="form"><div class="fh"><span>Barcode-Scanner</span><span>Beweisraum</span></div><div class="fb"><div id="c3bb"></div></div></div><div id="c3panel"></div>';
+    instr('Scanne jeden Gegenstand mehrmals, um zu prüfen, ob immer dieselbe Ausgabe kommt.');
+    st.bb=bbMount($('#c3bb'),{
+      ctrlLabel:'Gegenstand scannen',inWord:'Eingabe',outWord:'Ausgabe',boxLabel:'SCANNER',nullText:'–',pulse:true,
+      inputs:ASSET.map(a=>a.n),
+      respond:(i,n)=>{const it=ASSET[i];return fach(it.alt&&(n%it.every===it.every-1)?it.alt:it.reg);},
+      onChange:()=>{if(R.step===0&&!st.panel&&st.bb.st.log.length>=6)st.showPanel();}
+    });
+    const chips=()=>{$('#c3sus').innerHTML=ASSET.map((s,i)=>'<button class="chip'+(st.sus[i]?' bad':'')+'" data-s="'+i+'" aria-pressed="'+(!!st.sus[i])+'">'+(st.sus[i]?'✘ ':'')+esc(s.n)+'</button>').join('');};
+    st.chips=chips;
+    st.showPanel=()=>{
+      st.panel=true;setStep(1);
+      instr('');
+      $('#c3panel').innerHTML='<p class="instr">Bei welchen Gegenständen ist der Scanner nicht verlässlich? Markiere sie.</p><div class="form attn"><div class="fh"><span>Befund</span></div><div class="fb"><div class="chips" id="c3sus"></div><p style="margin:14px 0 0"><button class="btn go" id="c3go" style="font-size:18px;padding:8px 18px">Befund melden</button></p></div></div>';
+      chips();
+      const pf=$('#c3panel .form');if(pf.scrollIntoView)pf.scrollIntoView({block:'center',behavior:'smooth'});
+      $('#c3sus').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(!c)return;const i=+c.getAttribute('data-s');if(st.sus[i])delete st.sus[i];else st.sus[i]=true;chips();});
+      $('#c3go').addEventListener('click',report);
+    };
+    const report=()=>{
+      const sel=Object.keys(st.sus).map(Number);
+      if(!sel.length){say('Markiere mindestens einen Gegenstand.','');return;}
+      const extra=sel.filter(i=>!ASSET[i].alt);
+      if(extra.length){
+        const i=extra[0],cnt=st.bb.st.counts[i];
+        if(cnt<2)fail('«'+ASSET[i].n+'» hast du erst '+cnt+'-mal gescannt. Das ist nur ein Verdacht. Im Protokoll müssten zwei verschiedene Fächer stehen.');
+        else fail('Bei «'+ASSET[i].n+'» nannte der Scanner bei '+cnt+' Scans immer dasselbe Fach. Dieser Gegenstand ist in Ordnung.');
+        return;
+      }
+      if(ASSET.some((s,i)=>s.alt&&!st.sus[i])){fail('Das ist noch nicht alles. Ein weiterer Gegenstand macht Probleme. Scanne die übrigen mehrmals.');return;}
+      const noProof=sel.filter(i=>st.bb.observed(i).length<2);
+      if(noProof.length){say('Dein Verdacht bei «'+esc(ASSET[noProof[0]].n)+'» stimmt vermutlich. Im Protokoll fehlt aber der Beweis: Scanne den Gegenstand nochmals, bis zwei verschiedene Fächer erscheinen.','');return;}
+      st.proven();
+    };
+    st.proven=()=>{
+      stepDone('<p><b>Befund bestätigt.</b> Handy und Laptop haben bei derselben Eingabe zwei verschiedene Ausgaben. So darf ein Scanner nicht arbeiten: Zu jedem Gegenstand gehört genau ein Fach.</p>','Weiter zur Reparatur',()=>st.repair());
+    };
+    st.repair=()=>{
+      setStep(2);
+      instr('Tippe die falschen Pfeile an. Das Lagerbuch zeigt, welches Fach stimmt.');
+      const fachs=[];ASSET.forEach(s=>[s.reg,s.alt].forEach(p=>{if(p&&fachs.indexOf(fach(p))<0)fachs.push(fach(p));}));
+      fachs.sort(natcmp);
+      const pairs=[],wrong=[];
+      ASSET.forEach((s,i)=>{pairs.push([i,fachs.indexOf(fach(s.reg))]);wrong.push(false);if(s.alt){pairs.push([i,fachs.indexOf(fach(s.alt))]);wrong.push(true);}});
+      st.rep={pairs:pairs,wrong:wrong,removed:pairs.map(()=>false),fachs:fachs};
+      w.innerHTML='<div class="grid2"><div class="form"><div class="fh"><span>Lagerbuch</span></div><div class="fb"><table class="tbl"><thead><tr><th>Gegenstand</th><th>Richtiges Fach</th></tr></thead><tbody>'+ASSET.map(s=>'<tr><td>'+esc(s.n)+'</td><td>'+fach(s.reg)+'</td></tr>').join('')+'</tbody></table></div></div>'+
+        '<div class="form"><div class="fh"><span>Bisherige Scanner-Ergebnisse</span></div><div class="fb"><div id="c3rep"></div></div></div></div>';
+      st.drawRep();
+      bindDg($('#c3rep'),{onArrow:pi=>{
+        const k=st.rep.map[pi];
+        if(st.rep.wrong[k]){
+          st.rep.removed[k]=true;st.drawRep();
+          if(st.rep.wrong.some((x,q)=>x&&!st.rep.removed[q]))say('Pfeil entfernt. Prüfe die anderen Gegenstände.','ok');else complete();
+        }else fail('Dieser Pfeil zeigt das richtige Fach laut Lagerbuch. Er bleibt. Entferne stattdessen den anderen Pfeil beim selben Gegenstand.');
+      }});
+    };
+    st.drawRep=()=>{
+      const map=[],live=[];
+      st.rep.pairs.forEach((p,k)=>{if(!st.rep.removed[k]){map.push(k);live.push(p);}});
+      st.rep.map=map;
+      $('#c3rep').innerHTML=diagram({left:ASSET.map(s=>s.n),right:st.rep.fachs,pairs:live,onArrow:true,leftLabel:'Gegenstand',rightLabel:'Fach',aria:'Gegenstand nach Fach'});
+    };
+  }
+});
+
+/* ---- Fall 4: Das Fahrzeugregister ---- */
+CASES.push({
+  id:'c4',kind:'case',title:'Das Fahrzeugregister',line:'Was nimmt der Computer an, was gibt er aus?',client:'AKTE 26-004 · Fahrzeugregister',
+  flow:['Testen','Auswerten','Prüfen'],notes:['regel2','funktion'],
+  brief:'<p>Das Fluchtauto trug ein Kennzeichen. Im Fahrzeugregister ist zu jedem eingetragenen Kennzeichen der Halter gespeichert: Du gibst ein Kennzeichen ein, der Computer nennt den Halter. Kennzeichen, die nicht eingetragen sind, kennt er nicht.</p><p><b>Aufgabe:</b> Teste den Computer mit sieben Kennzeichen. Was nimmt er an, und was gibt er aus?</p>',
+  outro:()=>'<p>Zwei Kennzeichen kennt das Register nicht: TI 730 und GE 845. Vielleicht sind sie gefälscht. Das ist eine Spur zum Fluchtauto!</p><p>Der Computer ist sauber gebaut: Jedes Kennzeichen, das er annimmt, hat genau einen Halter.</p>',
+  hints:s=>s===0?['Tippe auf ein Kennzeichen, um es einzugeben.','Gib alle sieben Kennzeichen ein und beobachte die Ausgabe.','Tippe der Reihe nach auf alle sieben Kennzeichen, von ZH 114 bis GE 845. Bei den letzten beiden kommt keine Auskunft.']:
+    s===1?['Wähle bei 1. alle Kennzeichen, bei denen der Computer geantwortet hat. Das Protokoll zeigt es.','Bei 2. zählt jeder Halter nur einmal. «keine Auskunft» ist kein Output.','Inputs: ZH 114, BE 207, LU 398, SG 551, AG 622. Outputs: Moser und Vogel.']:
+    ['Regel 1 sagt: Jeder Input hat genau einen Output.','Hat ein Kennzeichen zwei Halter? Oder haben nur mehrere Kennzeichen denselben Halter?','Mehrere Kennzeichen mit demselben Halter sind erlaubt, nicht angenommene Kennzeichen auch. Wähle die dritte Antwort.'],
+  mount(w){
+    const st=R.st;st.D={};st.W={};
+    w.innerHTML='<div class="form"><div class="fh"><span>Fahrzeugregister</span><span>Einsatzzentrale</span></div><div class="fb"><div id="c4bb"></div></div></div>';
+    instr('Tippe auf ein Kennzeichen, um es einzugeben.');
+    st.bb=bbMount($('#c4bb'),{
+      ctrlLabel:'Kennzeichen eingeben',inWord:'Input',outWord:'Output',boxLabel:'REGISTER',nullText:'keine Auskunft',pulse:true,
+      inputs:KZ,respond:i=>HALT[i],
+      onChange:()=>{
+        if(R.step===0&&!st.moved&&st.bb.st.counts.every(c=>c>0)){
+          st.moved=true;
+          stepDone('<p><b>Alle sieben Kennzeichen getestet.</b> Jetzt wertest du das Protokoll aus.</p>','Weiter zur Auswertung',()=>st.evalStep());
+        }
+      }
+    });
+    const OUTS=HALTER.concat(['keine Auskunft']);
+    st.evalStep=()=>{
+      setStep(1);
+      instr('Werte das Protokoll aus: Was geht rein, was kommt raus?');
+      w.innerHTML='<div class="grid2"><div class="form"><div class="fh"><span>Protokoll</span></div><div class="fb">'+protoTable(REG_ROWS)+'</div></div>'+
+        '<div class="form"><div class="fh"><span>Auswertung</span></div><div class="fb">'+
+        '<p class="sel-title">1. Welche Inputs nimmt der Computer an?</p><div class="chips" id="c4D"></div>'+
+        '<p class="sel-title">2. Welche Outputs kommen vor?</p><div class="chips" id="c4W"></div>'+
+        '<p style="margin:14px 0 0"><button class="btn go" id="c4chk" style="font-size:18px;padding:8px 18px">Prüfen</button></p></div></div></div>';
+      const chips=()=>{
+        $('#c4D').innerHTML=KZ.map((d,i)=>'<button class="chip'+(st.D[i]?' on':'')+'" data-d="'+i+'" aria-pressed="'+(!!st.D[i])+'">'+d+'</button>').join('');
+        $('#c4W').innerHTML=OUTS.map((t,i)=>'<button class="chip'+(st.W[i]?' on':'')+'" data-t="'+i+'" aria-pressed="'+(!!st.W[i])+'">'+t+'</button>').join('');
+      };
+      chips();
+      $('#c4D').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;const i=+c.getAttribute('data-d');if(st.D[i])delete st.D[i];else st.D[i]=true;chips();});
+      $('#c4W').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(!c)return;const i=+c.getAttribute('data-t');if(st.W[i])delete st.W[i];else st.W[i]=true;chips();});
+      $('#c4chk').addEventListener('click',()=>{
+        const d=Object.keys(st.D).map(Number),t=Object.keys(st.W).map(i=>OUTS[+i]),msgs=[];
+        const extraD=d.filter(i=>HALT[i]===null),missD=KZ.map((_,i)=>HALT[i]!==null&&!st.D[i]?i:-1).filter(i=>i>=0);
+        if(extraD.length)msgs.push('Bei «'+KZ[extraD[0]]+'» hat der Computer nichts ausgegeben. Nimmt er dieses Kennzeichen wirklich an?');
+        else if(missD.length)msgs.push('Bei mindestens einem weiteren Kennzeichen hat der Computer geantwortet.');
+        if(t.indexOf('keine Auskunft')>=0)msgs.push('«keine Auskunft» ist kein Output. Dort ist nichts herausgekommen.');
+        else{
+          const extraT=t.filter(x=>x!=='Moser'&&x!=='Vogel');
+          if(extraT.length)msgs.push('Den Halter «'+extraT[0]+'» nennt der Computer nie.');
+          else if(t.length<2)msgs.push('Es fehlt ein Output, der im Protokoll vorkommt.');
+        }
+        if(msgs.length){fail(msgs.join(' '));return;}
+        st.named();
+      });
+    };
+    st.named=()=>{
+      stepDone('<p><b>Richtig.</b> Das sind alle Inputs, die der Computer annimmt, und alle Outputs, die vorkommen.</p>'+
+        '<div class="setline">Inputs: {ZH 114, BE 207, LU 398, SG 551, AG 622}</div><div class="setline w">Outputs: {Moser, Vogel}</div><p>Zum Schluss noch eine Prüffrage.</p>','Weiter zur Prüffrage',()=>st.final());
+    };
+    st.final=()=>{
+      setStep(2);
+      instr('Ist das eine saubere Zuordnung? Denke an Regel 1.');
+      const opts=[
+        {t:'Nein, denn ZH 114, BE 207 und AG 622 haben denselben Halter.',f:'Mehrere Inputs mit demselben Output sind erlaubt. Verboten wäre ein Input mit zwei Outputs.'},
+        {t:'Nein, denn bei TI 730 und GE 845 kommt nichts heraus.',f:'Diese Kennzeichen nimmt der Computer gar nicht an. Das ist erlaubt. Er muss nur für jedes Kennzeichen, das er annimmt, genau einen Output haben.'},
+        {t:'Ja. Jeder Input, den der Computer annimmt, hat genau einen Output.',f:''}
+      ];
+      w.innerHTML='<div class="grid2"><div class="form"><div class="fh"><span>Protokoll</span></div><div class="fb">'+protoTable(REG_ROWS)+'</div></div>'+
+        '<div class="form"><div class="fh"><span>Prüffrage</span></div><div class="fb"><p class="small" style="margin-top:0">Regel 1: Jeder Input hat genau einen Output.</p><div class="opts" id="c4opts">'+opts.map((o,i)=>'<button class="btn" data-o="'+i+'">'+o.t+'</button>').join('')+'</div></div></div></div>';
+      $('#c4opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const i=+b.getAttribute('data-o');if(i===2)complete();else fail(opts[i].f);});
+    };
+  }
+});
+
+/* ---- Fall 5: Die Zeugin ---- */
+CASES.push({
+  id:'c5',kind:'case',title:'Die Zeugin',line:'Vom Halter zurück zum Kennzeichen.',client:'AKTE 26-005 · Zeugenbefragung',
+  flow:['Frage 1','Frage 2','Frage 3','Frage 4'],notes:['bild'],
+  brief:'<p>Frau Wyss hat das Fluchtauto gesehen. Sie weiss nur noch, wem es gehört, nicht aber das Kennzeichen. Also lesen wir das Register rückwärts: vom Halter zum Kennzeichen.</p><p><b>Aufgabe:</b> Beantworte vier Fragen.</p>',
+  outro:()=>'<p>Rückwärts lesen ist nicht so klar wie vorwärts: Zu einem Halter passen manchmal mehrere Kennzeichen, manchmal gar keins. Vorwärts dagegen gibt es immer genau einen Halter.</p>',
+  hints:s=>[['Lies die Tabelle von rechts nach links: Suche in der Spalte «Output» nach Moser.','Es dürfen mehrere Kennzeichen sein. Suche alle Zeilen mit Moser.','Moser steht bei ZH 114, BE 207 und AG 622.'],
+    ['Suche in der Spalte «Output» nach Vogel.','Zähle die Zeilen mit Vogel.','Vogel steht bei LU 398 und SG 551.'],
+    ['Gibt es eine Zeile mit Brunner in der Spalte «Output»?','Brunner kommt als Halter vor? Suche genau.','Brunner kommt nicht vor. Wähle «Keines».'],
+    ['Denke an die Fragen 1 bis 3: Wie viele Kennzeichen gab es zu Moser, zu Vogel, zu Brunner?','Es waren drei, zwei und keins. Was sagt das über die Rückrichtung?','Zu einem Halter kann es mehrere Kennzeichen geben, oder auch keins. Das ist die zweite Aussage.']][s]||[],
+  mount(w){
+    const st=R.st,KZO=KZ.concat(['Keines']);
+    const qs=[
+      {q:'Der Halter heisst <b>Moser</b>. Welche Kennzeichen kommen in Frage?',kind:'days',ans:['ZH 114','BE 207','AG 622'],ok:'Moser ist der Halter von ZH 114, BE 207 und AG 622.'},
+      {q:'Der Halter heisst <b>Vogel</b>. Welche Kennzeichen kommen in Frage?',kind:'days',ans:['LU 398','SG 551'],ok:'Vogel gehört zu LU 398 und SG 551.'},
+      {q:'Der Halter heisst <b>Brunner</b>. Welche Kennzeichen kommen in Frage?',kind:'days',ans:['Keines'],ok:'Keines: Brunner kommt im Register nie als Halter vor.'},
+      {q:'Was hast du bei den drei Fragen gelernt? Welche Aussage stimmt?',kind:'one',opts:['Zu einem Halter gibt es immer genau ein Kennzeichen.','Zu einem Halter kann es mehrere Kennzeichen geben, oder auch keins.','Zu einem Kennzeichen kann es mehrere Halter geben.','Rückwärts lesen geht nie.'],ans:['1']}
+    ];
+    w.innerHTML='<div class="grid2"><div class="form"><div class="fh"><span>Fahrzeugregister</span></div><div class="fb">'+protoTable(REG_ROWS)+'</div></div><div class="form" id="c5q"></div></div>';
+    const render=()=>{
+      const q=qs[R.step];st.sel={};
+      instr('Frage '+(R.step+1)+' von '+qs.length);
+      let h='<div class="fh"><span>Befragung</span></div><div class="fb"><p class="q">'+q.q+'</p>';
+      if(q.kind==='days')h+='<div class="chips" id="c5opts">'+KZO.map(d=>'<button class="chip" data-v="'+d+'" aria-pressed="false">'+d+'</button>').join('')+'</div>';
+      else h+='<div class="opts" id="c5opts">'+q.opts.map((o,i)=>'<button class="btn" data-v="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>';
+      h+='<p style="margin:14px 0 0"><button class="btn go" id="c5chk" style="font-size:18px;padding:8px 18px">Prüfen</button></p></div>';
+      $('#c5q').innerHTML=h;
+      $('#c5opts').addEventListener('click',e=>{
+        const b=e.target.closest('[data-v]');if(!b)return;const v=b.getAttribute('data-v');
+        if(q.kind==='days'){if(v==='Keines')st.sel={'Keines':true};else{delete st.sel['Keines'];if(st.sel[v])delete st.sel[v];else st.sel[v]=true;}}
+        else st.sel={[v]:true};
+        $$('[data-v]',$('#c5opts')).forEach(x=>{const on=!!st.sel[x.getAttribute('data-v')];x.setAttribute('aria-pressed',on);x.classList.toggle('on',on);});
+      });
+      $('#c5chk').addEventListener('click',check);
+    };
+    const check=()=>{
+      const q=qs[R.step],got=Object.keys(st.sel).sort(),want=q.ans.slice().sort();
+      if(!got.length){say('Wähle zuerst eine Antwort.','');return;}
+      if(JSON.stringify(got)===JSON.stringify(want)){
+        if(R.step===qs.length-1){complete();return;}
+        stepDone('<p><b>Richtig.</b> '+q.ok+'</p>','Weiter zu Frage '+(R.step+2),()=>{setStep(R.step+1);render();});
+      }else if(q.kind==='days')fail(want.filter(x=>got.indexOf(x)<0).length?'Es fehlt noch mindestens ein Kennzeichen.':'Mindestens ein Kennzeichen ist zu viel. Prüfe die Zeilen in der Tabelle nochmals.');
+      else fail('Das stimmt nicht ganz. Schau dir deine Antworten auf die Fragen 1 bis 3 nochmals an.');
+    };
+    render();
+  }
+});
+
+/* ================= AKT 3 ================= */
+/* ---- Fall 6: Der Tresor-Code ---- */
+CASES.push({
+  id:'c6',kind:'case',title:'Der Tresor-Code',line:'Die Regel einer Zahlenmaschine finden.',client:'AKTE 26-006 · Tresorraum',
+  flow:['Testen','Regel finden','Rechnen','Schreibweise'],notes:['tabelle','schreib'],
+  brief:'<p>Ein beschlagnahmter Tresor öffnet sich mit einem Code. Eine Maschine berechnet den Code aus einer Zahl, die man eingibt. Die Rechenregel kennen wir nicht.</p><p><b>Aufgabe:</b> Teste die Maschine, finde die Regel und sage den Code für beliebige Zahlen voraus.</p>',
+  outro:()=>'<p>Du hast die Regel einer Funktion gefunden, nur durch Testen. Das ist die wichtigste Arbeit der Kripo f(x): aus Input und Output die Funktionsgleichung ablesen.</p>',
+  hints:s=>{
+    if(s===0)return ['Tippe auf eine Zahl. Die Maschine rechnet im Hintergrund und zeigt den Code.','Teste mindestens vier verschiedene Zahlen, am besten 0, 1, 2 und 3.','Tippe der Reihe nach auf 0, 1, 2 und 3.'];
+    return [
+      ['Schau, um wie viel der Output wächst, wenn der Input um 1 wächst.','Der Output wächst immer um 3, und bei Input 0 kommt 2 heraus. Welche Regel passt dazu?','Es ist y = 3x + 2. Prüfe: 3 · 0 + 2 = 2, 3 · 1 + 2 = 5.'],
+      ['Setze die Zahl in die Regel ein.','Die Regel lautet 3 · x + 2. Setze für x die Zahl 20 ein.','3 · 20 = 60, und 60 + 2 = 62.'],
+      ['f(10) heisst: der Output zum Input 10.','Setze 10 in die Regel 3x + 2 ein.','3 · 10 = 30, und 30 + 2 = 32.']][s-1]||[];
+  },
+  mount(w){
+    const st=R.st,xs=[0,1,2,3,4,5,10];
+    w.innerHTML='<div class="form"><div class="fh"><span>Code-Maschine</span><span>Tresorraum</span></div><div class="fb"><div id="c6bb"></div></div></div>';
+    instr('Tippe auf Zahlen, um sie einzugeben. Teste mindestens vier verschiedene.');
+    const obs=()=>{const m={};st.bb.st.log.forEach(r=>{m[xs[r.i]]=r.out;});const k=Object.keys(m).map(Number).sort((a,b)=>a-b);return '<div class="fig">'+tbl2(k,k.map(x=>m[x]),'Eingabe x','Code y')+'</div>';};
+    const Q=[
+      {instr:'Welche Regel steckt in der Maschine?',head:'Regel finden',q:'Schau dir die Messungen an. Welche Rechenregel passt zu allen?',type:'mc',opts:['y = 3x + 2','y = 2x + 3','y = 3x − 2','y = x + 5'],ans:0,
+        fb:['','2x + 3 ergibt bei x = 0 den Output 3. Die Maschine gibt 2 aus.','3x − 2 ergibt bei x = 0 den Output −2. Die Maschine gibt 2 aus.','x + 5 ergibt bei x = 0 den Output 5. Die Maschine gibt 2 aus.'],
+        ok:'Das ist die <b>Funktionsgleichung</b>: <span class="mono">y = 3x + 2</span>.'},
+      {instr:'Sage den Code voraus.',head:'Rechnen',q:'Die Regel der Maschine lautet <span class="mono">y = 3x + 2</span>. Welchen Code gibt sie bei der Eingabe <b>20</b> aus?',type:'num',ans:62,
+        ok:'Du hast 20 für x eingesetzt: 3 · 20 + 2 = 62. Mathematisch schreibt man die Regel als <b>Funktion f</b>: <b>f(x) = 3x + 2</b> (Formelschreibweise) oder <b>f: x ↦ 3x + 2</b> (Zuordnungsschreibweise). Der Output zum Input 20 heisst <b>f(20) = 62</b>.'},
+      {instr:'Rechne mit der Schreibweise.',head:'Schreibweise',q:'Die Maschine ist die Funktion <span class="mono">f(x) = 3x + 2</span>. Wie gross ist <span class="mono">f(10)</span>?',type:'num',ans:32,ok:'f(10) = 3 · 10 + 2 = 32.'}
+    ];
+    const runQ=k=>{
+      const q=Q[k-1];setStep(k);instr(q.instr);
+      askQ(w,Object.assign({},q,{fig:k===1?obs():''}),()=>{
+        if(k===3){complete();return;}
+        stepDone('<p><b>Richtig.</b> '+q.ok+'</p>','Weiter',()=>runQ(k+1));
+      });
+    };
+    st.bb=bbMount($('#c6bb'),{
+      ctrlLabel:'Zahl eingeben',inWord:'Eingabe',outWord:'Code',boxLabel:'MASCHINE',nullText:'–',pulse:true,
+      inputs:xs.map(String),cmp:(a,b)=>a-b,respond:i=>String(3*xs[i]+2),
+      onChange:()=>{
+        if(R.step===0&&!st.moved&&st.bb.st.counts.filter(c=>c>0).length>=4){
+          st.moved=true;
+          stepDone('<p><b>Genug Messungen.</b> Jetzt suchst du die Regel.</p>','Weiter zur Regel',()=>runQ(1));
+        }
+      }
+    });
+  }
+});
+
+/* ---- Fall 7: Die Erpressung ---- */
+CASES.push(seqCase({
+  id:'c7',title:'Die Erpressung',line:'Funktionswerte berechnen.',client:'AKTE 26-007 · Cyber-Kriminalität',
+  notes:['wert'],
+  brief:'<p>Ein Hacker hat die Computer einer Firma gesperrt. Er verlangt Lösegeld, und die Forderung steigt jeden Tag. Nach <b>x</b> Tagen verlangt er <span class="mono">f(x) = 50x + 200</span> Franken.</p><p><b>Aufgabe:</b> Berechne die Forderungen. Das sind Funktionswerte.</p>',
+  outro:()=>'<p>Funktionswerte berechnest du immer gleich: Input einsetzen und ausrechnen. Und aus einer Situation lässt sich die Funktionsgleichung aufstellen.</p>',
+  qs:[
+    {q:'Wie viel Franken verlangt der Hacker nach <b>3</b> Tagen? Berechne <span class="mono">f(3)</span>.',type:'num',ans:350,hints:['Setze 3 für x ein: 50 · 3 + 200.','50 · 3 = 150. Dazu kommen 200.','150 + 200 = 350.'],ok:'f(3) = 50 · 3 + 200 = 350 Franken.'},
+    {q:'Was verlangt er am Anfang, also nach <b>0</b> Tagen? Berechne <span class="mono">f(0)</span>.',type:'num',ans:200,hints:['Setze 0 für x ein.','50 · 0 ist 0.','0 + 200 = 200.'],ok:'f(0) = 200. Das ist der Startbetrag.'},
+    {q:'Berechne <span class="mono">f(10)</span>.',type:'num',ans:700,hints:['Setze 10 für x ein: 50 · 10 + 200.','50 · 10 = 500.','500 + 200 = 700.'],ok:'f(10) = 50 · 10 + 200 = 700 Franken.'},
+    {q:'Eine zweite Bande kauft gestohlene Handys. Sie zahlt <b>30 Franken pro Handy</b> und zusätzlich <b>20 Franken</b> Fahrtgeld. Welche Funktionsgleichung gibt die Zahlung für <b>x</b> Handys an?',type:'mc',opts:['f(x) = 30x + 20','f(x) = 20x + 30','f(x) = 50x','f(x) = 30 + x + 20'],ans:0,
+      fb:['','Hier sind 20 und 30 vertauscht: Die 30 Franken gibt es pro Handy, also gehören sie zu x.','Mit 50x würde das Fahrtgeld bei jedem Handy neu bezahlt.','Die Zahlung wächst nicht um 1 pro Handy, sondern um 30.'],
+      hints:['Was ändert sich mit jedem Handy? Was bleibt immer gleich?','Pro Handy kommen 30 Franken dazu: Das gehört zu x. Die 20 Franken Fahrtgeld bezahlt man einmal.','Der Teil mit x ist 30x, der feste Betrag ist 20: f(x) = 30x + 20.'],ok:'Pro Handy 30 Franken: 30x. Fahrtgeld einmal: + 20.'},
+    {q:'Für 4 Handys zahlt die Bande 140 Franken. Wie schreibt man diesen Input und Output richtig?',type:'mc',opts:['f(4) = 140','f(140) = 4','f(x) = 4 ↦ 140 Franken','4(f) = 140'],ans:0,
+      fb:['','Das wäre der Output 4 beim Input 140. Der Input steht in der Klammer.','Die Zuordnung schreibt man 4 ↦ 140 oder f(4) = 140.','So schreibt man das nicht.'],
+      hints:['In der Klammer steht der Input.','Der Input ist die Anzahl Handys: 4.','f(4) = 140.'],ok:'In der Klammer steht der Input, nach dem Gleichheitszeichen der Output: f(4) = 140.'}
+  ]
+}));
+
+/* ---- Fall 8: Das Taxi ---- */
+CASES.push(seqCase({
+  id:'c8',title:'Das Taxi',line:'Vom Output zum Input.',client:'AKTE 26-008 · Fluchtweg',
+  notes:['rueck'],
+  brief:'<p>Der Täter ist mit einem Taxi geflohen. Der Fahrpreis hängt von den gefahrenen Kilometern <b>x</b> ab: <span class="mono">f(x) = 3x + 8</span> Franken. Auf der Quittung steht nur der Preis.</p><p><b>Aufgabe:</b> Finde heraus, wie weit das Taxi gefahren ist. Du kennst den Output und suchst den Input.</p>',
+  outro:()=>'<p>Wenn der Output bekannt ist, setzt du ihn in die Funktionsgleichung ein und löst die Gleichung. Das gibt das Urbild.</p>',
+  qs:[
+    {q:'Die Quittung zeigt <b>38 Franken</b>. Wie viele Kilometer ist das Taxi gefahren?',type:'num',ans:10,hints:['Der Fahrpreis ist der Output. Es muss also f(x) = 38 gelten. Setze für f(x) den Term ein: 3x + 8 = 38.','Löse die Gleichung: Ziehe zuerst 8 ab, dann gilt 3x = 30.','Teile durch 3: x = 10.'],ok:'f(x) = 38 bedeutet 3x + 8 = 38. Daraus folgt 3x = 30 und x = 10. Das Taxi fuhr 10 km.'},
+    {q:'Eine zweite Quittung zeigt <b>20 Franken</b>. Wie viele Kilometer?',type:'num',ans:4,hints:['Der Fahrpreis 20 ist der Output: Stelle die Gleichung 3x + 8 = 20 auf.','Ziehe 8 ab: 3x = 12.','x = 12 : 3 = 4.'],ok:'3x + 8 = 20, also x = 4 km.'},
+    {q:'Welche Gleichung musst du lösen, um zu wissen, wie weit man für <b>53 Franken</b> fährt?',type:'mc',opts:['3x + 8 = 53','3 · 53 + 8 = x','f(53) = 3x + 8','x + 8 = 53'],ans:0,
+      fb:['','Hier wurde 53 als Input eingesetzt. 53 Franken ist aber der Output.','Das ist nur die Funktionsgleichung, keine Gleichung zum Lösen.','Die 3 vor dem x fehlt.'],
+      hints:['53 Franken ist der Output, also der Wert von f(x).','Setze f(x) = 53 und schreibe für f(x) den Term 3x + 8.','Die Gleichung heisst 3x + 8 = 53.'],ok:'Der Output 53 wird mit dem Term gleichgesetzt: 3x + 8 = 53.'},
+    {q:'Löse die Gleichung <span class="mono">3x + 8 = 53</span>. Wie viele Kilometer sind es?',type:'num',ans:15,hints:['Ziehe zuerst 8 ab.','3x = 45.','x = 45 : 3 = 15.'],ok:'x = 15 km.'},
+    {q:'Ein Fahrgast behauptet, er habe genau <b>5 Franken</b> bezahlt. Ist das möglich?',type:'mc',opts:['Ja, nach 1 km.','Nein, denn schon die Grundgebühr beträgt 8 Franken.','Ja, nach 5 km.','Nein, denn 5 ist keine Zahl der Funktion.'],ans:1,
+      fb:['','','Nach 5 km kostet es 3 · 5 + 8 = 23 Franken.','Der Output 5 ist eine Zahl wie jede andere. Das Problem ist ein anderes.'],
+      hints:['Löse 3x + 8 = 5.','3x = −3, also x = −1.','Negative Kilometer gibt es nicht. 5 ist also kein möglicher Output.'],ok:'3x + 8 = 5 ergäbe x = −1 km. Das gibt es nicht. 5 Franken kommt als Output nie vor.'}
+  ]
+}));
+
+/* ---- Fall 9: Vier Geräte ---- */
+CASES.push({
+  id:'c9',kind:'case',title:'Vier Geräte',line:'Vier Regeln erkennen.',client:'AKTE 26-009 · Kriminaltechnik',
+  flow:['Gerät A','Gerät B','Gerät C','Gerät D','Frage 1','Frage 2'],notes:['typen'],
+  brief:'<p>Die Kriminaltechnik hat vier Geräte beschlagnahmt. Jedes rechnet nach einer eigenen Regel. Zur Auswahl stehen sechs Regeln: <span class="mono">2x − 1</span>, <span class="mono">x²</span>, <span class="mono">|x|</span>, <span class="mono">√x</span>, <span class="mono">x + 3</span> und <span class="mono">−x²</span>. Nicht jede Regel gehört zu einem Gerät.</p><p>Neu ist der Betrag <span class="mono">|x|</span>: Er gibt den <b>Abstand der Zahl zu 0</b> an. Es gilt |3| = 3 und |−3| = 3.</p><p><b>Aufgabe:</b> Finde heraus, welches Gerät welche Regel hat. Teste auch negative Zahlen.</p>',
+  outro:()=>'<p>Manche Geräte nehmen nicht jede Zahl an, und manche geben nie bestimmte Outputs aus. Genau das beschreiben Definitionsmenge und Wertemenge.</p>',
+  hints:s=>{
+    const HD=[
+      ['Vergleiche die Outputs bei 2 und bei −2.','Beide ergeben denselben Output, und negative Outputs kommen nie vor. Welche Regel macht das?','Es ist der Betrag: f(x) = |x|. Er gibt den Abstand der Zahl zu 0 an.'],
+      ['Schau, was bei 2 und bei 4 herauskommt.','Input 2 gibt 4, Input 4 gibt 16, und −2 gibt auch 4. Was rechnet das Gerät?','Es quadriert: f(x) = x².'],
+      ['Was passiert bei negativen Inputs?','Bei 4 kommt 2 heraus, bei 9 kommt 3, bei negativen Zahlen keine Auskunft. Welche Rechenart ist das?','Es ist die Wurzel: f(x) = √x.'],
+      ['Schau, wie sich der Output ändert, wenn der Input um 1 wächst.','Der Output wächst um 2 pro Schritt, und bei 0 kommt −1 heraus.','Es ist f(x) = 2x − 1.'],
+      ['Gerät B quadriert. Kann ein Quadrat negativ sein?','Probiere Beispiele: 3² = 9, (−3)² = 9. Gibt es ein negatives Ergebnis?','Nein, ein Quadrat ist nie negativ. Wähle «negative Zahlen».'],
+      ['Gerät C hat bei negativen Inputs keine Auskunft gegeben.','Null und positive Zahlen hat es angenommen, auch 0.25 (Output 0.5).','Die Definitionsmenge besteht aus allen Zahlen ≥ 0, nicht nur aus ganzen.']];
+    if(s<4&&!R.st.ready)return ['Tippe auf eine Zahl und schau, was das Gerät ausgibt.','Teste mindestens fünf Zahlen, darunter auch eine negative.','Tippe zum Beispiel auf −2, −1, 0, 1 und 4.'];
+    return HD[s]||[];
+  },
+  mount(w){
+    const st=R.st;
+    const DEV=[
+      {n:'A',f:x=>Math.abs(x),k:2,ok:'Gerät A rechnet <span class="mono">|x|</span>: Der Betrag ist der Abstand der Zahl zu 0. Darum ist das Ergebnis nie negativ.'},
+      {n:'B',f:x=>x*x,k:1,ok:'Gerät B rechnet <span class="mono">x²</span>: Das Ergebnis ist nie negativ.'},
+      {n:'C',f:x=>x<0?null:Math.sqrt(x),k:3,ok:'Gerät C rechnet <span class="mono">√x</span>: Negative Zahlen nimmt es nicht an.'},
+      {n:'D',f:x=>2*x-1,k:0,ok:'Gerät D rechnet <span class="mono">2x − 1</span>.'}];
+    const FORM=['f(x) = 2x − 1','f(x) = x²','f(x) = |x|','f(x) = √x','f(x) = x + 3','f(x) = −x²'];
+    const xs=[-3,-2,-1,0,0.25,1,2,4,9];
+    const dev=k=>{
+      const d=DEV[k];st.ready=false;st.moved=false;setStep(k);
+      w.innerHTML='<div class="form"><div class="fh"><span>Gerät '+d.n+'</span><span>Kriminaltechnik</span></div><div class="fb"><div id="c9bb"></div></div></div><div id="c9q" style="margin-top:14px"></div>';
+      instr('Gerät '+d.n+': Teste mindestens fünf Zahlen, auch negative.');
+      st.bb=bbMount($('#c9bb'),{
+        ctrlLabel:'Zahl eingeben',inWord:'Input',outWord:'Output',boxLabel:'GERÄT '+d.n,nullText:'keine Auskunft',pulse:true,
+        inputs:xs.map(String),cmp:(a,b)=>a-b,
+        respond:i=>{const v=d.f(xs[i]);return v===null?null:String(+v.toFixed(3));},
+        onChange:()=>{
+          const c=st.bb.st.counts;
+          if(!st.ready&&c.filter(n=>n>0).length>=5&&xs.some((x,i)=>x<0&&c[i]>0)){
+            st.ready=true;R.hints=0;updateTools();
+            instr('Welche Regel steckt in Gerät '+d.n+'?');
+            askQ($('#c9q'),{head:'Gerät '+d.n,q:'Welche Funktionsgleichung passt zu Gerät '+d.n+'?',type:'mc',opts:FORM,ans:d.k,
+              fb:FORM.map((_,i)=>i===d.k?'':'Vergleiche die Regel mit dem Protokoll: Setze eine getestete Zahl ein. Kommt derselbe Output heraus?')},
+              ()=>{
+                if(k<3)stepDone('<p><b>Richtig.</b> '+d.ok+'</p>','Weiter zu Gerät '+DEV[k+1].n,()=>dev(k+1));
+                else stepDone('<p><b>Richtig.</b> '+d.ok+'</p>','Weiter zu den Fragen',()=>qq(4));
+              });
+            const q=$('#c9q');if(q.scrollIntoView)q.scrollIntoView({block:'nearest',behavior:'smooth'});
+          }
+        }
+      });
+    };
+    const QQ=[
+      {head:'Frage 1',q:'Welche Outputs sind bei Gerät B (<span class="mono">x²</span>) nie möglich?',type:'mc',opts:['negative Zahlen','Zahlen über 100','ungerade Zahlen','die Zahl 0'],ans:0,fb:['','Quadratzahlen können gross sein, zum Beispiel 11² = 121.','Zum Beispiel 3² = 9 ist ungerade.','0² = 0, also kommt 0 vor.'],ok:'Ein Quadrat ist nie negativ. Die Wertemenge von x² besteht nur aus Zahlen ≥ 0.'},
+      {head:'Frage 2',q:'Welche Inputs nimmt Gerät C (<span class="mono">√x</span>) an? Das ist seine Definitionsmenge <span class="math">𝔻</span>.',type:'mc',opts:['alle Zahlen','nur Zahlen ≥ 0','nur ganze Zahlen','nur Zahlen ≤ 0'],ans:1,fb:['','','Auch Zahlen mit Komma sind erlaubt: √0.25 = 0.5, obwohl 0.25 keine ganze Zahl ist. Im Protokoll siehst du es beim Input 0.25.','Negative Zahlen hat das Gerät abgelehnt.'],ok:'Die Wurzel gibt es für alle Zahlen ≥ 0, auch mit Komma: √0.25 = 0.5. Das ist die Definitionsmenge von √x.'}
+    ];
+    const qq=k=>{
+      setStep(k);st.ready=true;const q=QQ[k-4];
+      instr(k===4?'Zwei Fragen zu den Geräten.':'Noch eine Frage.');
+      w.innerHTML='<div id="c9q"></div>';
+      askQ($('#c9q'),q,()=>{if(k===5){complete();return;}stepDone('<p><b>Richtig.</b> '+q.ok+'</p>','Weiter zur letzten Frage',()=>qq(5));});
+    };
+    dev(0);
+  }
+});
+
+/* ================= AKT 4 ================= */
+CASES.push(seqCase({
+  id:'c10',title:'Das Gutachten',line:'Funktionswerte beliebiger Terme.',client:'AKTE 26-010 · Kriminaltechnik',
+  notes:['term'],
+  brief:'<p>Die Kriminaltechnik beschreibt Messungen mit Funktionsgleichungen. Input und Output sind ganz normale Zahlen, auch negative oder mit Komma.</p><p><b>Aufgabe:</b> Berechne die Funktionswerte. Zahl einsetzen, Term ausrechnen.</p>',
+  outro:()=>'<p>Egal wie der Term aussieht: Du setzt den Input überall für x ein, achtest auf Klammern bei negativen Zahlen und rechnest Schritt für Schritt.</p>',
+  qs:[
+    {q:'<span class="mono">f(x) = 4x − 7</span>. Berechne <span class="mono">f(5)</span>.',type:'num',ans:13,hints:['Setze 5 für x ein.','f(5) = 4 · 5 − 7','4 · 5 = 20, und 20 − 7 = 13.'],ok:'f(5) = 4 · 5 − 7 = 13.'},
+    {q:'<span class="mono">g(x) = x² − 3x</span>. Berechne <span class="mono">g(−2)</span>.',type:'num',ans:10,hints:['Setze −2 in Klammern ein: (−2)².','g(−2) = (−2)² − 3 · (−2) = 4 + 6','(−2)² = 4 und −3 · (−2) = +6. Zusammen 10.'],ok:'g(−2) = (−2)² − 3 · (−2) = 4 + 6 = 10.'},
+    {q:'<span class="mono">h(x) = −2x² + 3x − 1</span>. Berechne <span class="mono">h(3)</span>.',type:'num',ans:-10,hints:['Rechne zuerst die Potenz: 3² = 9.','h(3) = −2 · 9 + 3 · 3 − 1 = −18 + 9 − 1','−18 + 9 = −9, und −9 − 1 = −10.'],ok:'h(3) = −2 · 9 + 9 − 1 = −10.'},
+    {q:'<span class="mono">k(x) = 0.5x + 1.5</span>. Berechne <span class="mono">k(−3)</span>.',type:'num',ans:0,hints:['Setze −3 ein: 0.5 · (−3).','k(−3) = −1.5 + 1.5','Das Ergebnis ist 0.'],ok:'k(−3) = −1.5 + 1.5 = 0.'},
+    {q:'<span class="mono">m(x) = |x − 6| − 2</span>. Berechne <span class="mono">m(2)</span>.',type:'num',ans:2,hints:['Der Betrag |a| ist der Abstand der Zahl a zu 0, also nie negativ: |−4| = 4 und |4| = 4. Rechne zuerst im Betrag: 2 − 6.','|2 − 6| = |−4| = 4. Dann noch −2.','4 − 2 = 2.'],ok:'m(2) = |−4| − 2 = 4 − 2 = 2.'},
+    {q:'<span class="mono">n(x) = √(2x + 1)</span>. Berechne <span class="mono">n(12)</span>.',type:'num',ans:5,hints:['Rechne zuerst unter der Wurzel: 2 · 12 + 1.','2 · 12 + 1 = 25. Welche Zahl mal sich selbst ergibt 25?','√25 = 5.'],ok:'n(12) = √25 = 5.'}
+  ]
+}));
+CASES.push(seqCase({
+  id:'c11',title:'Die Verkettung',line:'Funktionen hintereinander schalten.',client:'AKTE 26-011 · Kriminaltechnik',
+  notes:['verschach'],
+  brief:'<p>Zwei Geräte hängen hintereinander: Der Output des ersten ist der Input des zweiten. Es gilt <span class="mono">f(x) = 2x + 1</span> und <span class="mono">g(x) = x²</span>.</p>'+figure(chain('3','9','?','g','f'),'3 geht erst in g, das Ergebnis geht in f.')+'<p><b>Aufgabe:</b> Rechne von innen nach aussen.</p>',
+  outro:()=>'<p>Bei verschachtelten Funktionen zählt die Reihenfolge. Erst die innere, dann die äussere Funktion.</p>',
+  qs:[
+    {q:'Berechne <span class="mono">f(g(3))</span>.',type:'num',ans:19,hints:['Rechne zuerst die innere Funktion: g(3).','g(3) = 3² = 9. Dieses Ergebnis kommt in f.','f(9) = 2 · 9 + 1 = 19.'],ok:'g(3) = 9, dann f(9) = 19.'},
+    {q:'Berechne <span class="mono">g(f(3))</span>.',type:'num',ans:49,hints:['Hier ist f innen: Rechne zuerst f(3).','f(3) = 2 · 3 + 1 = 7. Dieses Ergebnis kommt in g.','g(7) = 7² = 49.'],ok:'f(3) = 7, dann g(7) = 49. Die Reihenfolge ändert das Ergebnis.'},
+    {q:'Berechne <span class="mono">f(g(−2))</span>.',type:'num',ans:9,hints:['Rechne zuerst g(−2).','g(−2) = (−2)² = 4.','f(4) = 2 · 4 + 1 = 9.'],ok:'g(−2) = 4, dann f(4) = 9.'},
+    {q:'Welcher Term ist <span class="mono">f(g(x))</span>?',type:'mc',opts:['2x² + 1','(2x + 1)²','x² + 2x + 1','2x + x²'],ans:0,fb:['','Das wäre g(f(x)): Dort steckt f innen.','Das ist die ausgerechnete Form von (x + 1)². Es passt nicht zu f und g.','Das ist keine Verkettung, sondern eine Summe.'],hints:['Ersetze in f das x durch den Term von g.','f(x) = 2 · (…) + 1, und in die Klammer kommt x².','2 · x² + 1 = 2x² + 1.'],ok:'In f(x) = 2x + 1 wird x durch x² ersetzt: 2x² + 1.'},
+    {q:'Welcher Term ist <span class="mono">g(f(x))</span>?',type:'mc',opts:['2x² + 1','(2x + 1)²','2x + 1 + x²','2x²'],ans:1,fb:['','','Das ist eine Summe, keine Verkettung.','Das ist nicht g(f(x)).'],hints:['Ersetze in g das x durch den Term von f.','g(x) = (…)², und in die Klammer kommt 2x + 1.','(2x + 1)².'],ok:'In g(x) = x² wird x durch 2x + 1 ersetzt: (2x + 1)².'}
+  ]
+}));
+CASES.push(seqCase({
+  id:'c12',title:'Die Rückrechnung',line:'Urbilder berechnen.',client:'AKTE 26-012 · Kriminaltechnik',
+  notes:['urbilder'],
+  brief:'<p>Jetzt rückwärts: Der Output ist bekannt, die Inputs sind gesucht. Du löst die Gleichung <span class="mono">f(x) = Output</span>. Es kann mehrere Urbilder geben, oder gar keins.</p>',
+  outro:()=>'<p>Urbilder sind die Lösungen der Gleichung f(x) = y. Prüfe immer: Gibt es eine Lösung, mehrere oder keine?</p>',
+  qs:[
+    {q:'<span class="mono">f(x) = 3x − 4</span>. Für welchen Input ist <span class="mono">f(x) = 11</span>?',type:'num',ans:5,hints:['Löse 3x − 4 = 11.','Zuerst 4 addieren: 3x = 15.','x = 15 : 3 = 5.'],ok:'3x − 4 = 11, also 3x = 15 und x = 5.'},
+    {q:'<span class="mono">g(x) = x²</span>. Welche Inputs haben den Output <b>25</b>?',type:'list',ans:[5,-5],hints:['Welche Zahl mal sich selbst gibt 25?','Auch eine negative Zahl hat ein positives Quadrat.','Es sind 5 und −5.'],ok:'x² = 25 hat zwei Lösungen: 5 und −5.'},
+    {q:'<span class="mono">g(x) = x²</span>. Welche Inputs haben den Output <b>−9</b>?',type:'list',ans:[],hints:['Löse x² = −9.','Kann ein Quadrat negativ sein?','Nein, es gibt keine Lösung. Schreibe «keine».'],ok:'Ein Quadrat ist nie negativ. Der Output −9 hat kein Urbild.'},
+    {q:'<span class="mono">h(x) = |x − 2|</span>. Welche Inputs haben den Output <b>7</b>?',type:'list',ans:[9,-5],hints:['Der Betrag ist der Abstand zu 0. Er ist 7, wenn x − 2 gleich 7 oder gleich −7 ist.','Löse beide Gleichungen: x − 2 = 7 und x − 2 = −7.','x = 9 oder x = −5.'],ok:'x − 2 = 7 gibt 9, und x − 2 = −7 gibt −5.'},
+    {q:'<span class="mono">k(x) = √x</span>. Welcher Input hat den Output <b>4</b>?',type:'num',ans:16,hints:['Welche Zahl hat die Wurzel 4?','Quadriere beide Seiten: x = 4².','4² = 16.'],ok:'√x = 4 gibt x = 4² = 16.'},
+    {q:'<span class="mono">f(x) = 3x − 4</span>. Welcher Input hat den Output <b>−10</b>?',type:'num',ans:-2,hints:['Löse 3x − 4 = −10.','Addiere 4: 3x = −6.','x = −6 : 3 = −2.'],ok:'3x − 4 = −10, also 3x = −6 und x = −2.'}
+  ]
+}));
+
+/* ================= Prüfungen ================= */
+function genRel(th,nL,nUsed,viol){
+  const left=th.left.slice(0,nL),used=shuffle(th.right).slice(0,nUsed),map=[];
+  shuffle(left.map((_,i)=>i)).forEach((li,k)=>{map[li]=k<nUsed?used[k]:used[rnd(nUsed)];});
+  const right=used.slice().sort(natcmp);
+  const pairs=left.map((_,i)=>[i,right.indexOf(map[i])]);
+  let vi=-1;
+  if(viol){vi=rnd(nL);let ex;do{ex=rnd(right.length);}while(ex===pairs[vi][1]);pairs.push([vi,ex]);pairs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);}
+  return {left:left,right:right,pairs:pairs,vi:vi,th:th};
+}
+const THEMES=[
+  {inW:'Funkgerät',outW:'Beamter',left:['Funk 1','Funk 2','Funk 3','Funk 4','Funk 5'],right:['Keller','Meier','Roth','Weber'],story:'Das Geräte-Verzeichnis',verb:'meldet zu',what:'den Beamten'},
+  {inW:'Spur',outW:'Material',left:['Spur A','Spur B','Spur C','Spur D','Spur E'],right:['Blut','Lack','Faser','Glas'],story:'Das Spurenlabor',verb:'ordnet',what:'das Material'},
+  {inW:'Kennzeichen',outW:'Halter',left:['ZH 114','BE 207','LU 398','SG 551','AG 622'],right:['Moser','Vogel','Brunner','Steiner'],story:'Das Fahrzeugregister',verb:'meldet zu',what:'den Halter'}
+];
+function relFig(r,extra){return '<div class="fig">'+diagram(Object.assign({left:r.left,right:r.right,pairs:r.pairs,leftLabel:r.th.inW,rightLabel:r.th.outW,aria:'Pfeildiagramm'},extra||{}))+'</div>';}
+function genTable(th){
+  let rows,outs;
+  do{
+    const nNull=1+rnd(2),nulls=shuffle(th.left.map((_,i)=>i)).slice(0,nNull),used=shuffle(th.right).slice(0,3);
+    rows=th.left.map((x,i)=>({x:x,y:nulls.indexOf(i)>=0?null:pick(used)}));
+    outs=rows.filter(r=>r.y!==null).map(r=>r.y);
+  }while(new Set(outs).size<2);
+  const D=rows.filter(r=>r.y!==null).map(r=>r.x),W=Array.from(new Set(outs)).sort(natcmp);
+  return {rows:rows,D:D,W:W,th:th};
+}
+function uniqOpts(list){const seen={},out=[];list.forEach(o=>{if(!seen[o.t]){seen[o.t]=1;out.push(o);}});return out;}
+const MI='−';
+const sgn=n=>n<0?MI+Math.abs(n):String(n);
+const lin=(a,b)=>(a===1?'':a===-1?MI:sgn(a))+'x'+(b>0?' + '+b:b<0?' '+MI+' '+Math.abs(b):'');
+function quad(a,b,c){let s=(a===1?'':a===-1?MI:sgn(a))+'x²';if(b)s+=(b>0?' + ':' '+MI+' ')+(Math.abs(b)===1?'':Math.abs(b))+'x';if(c)s+=(c>0?' + ':' '+MI+' ')+Math.abs(c);return s;}
+const ri=(a,b)=>a+rnd(b-a+1);
+function qFunktion(){
+  const th=pick(THEMES),viol=Math.random()<0.5,r=genRel(th,5,3,viol);
+  return {topic:'funktion',q:'Ist das eine <b>Funktion</b>?',fig:relFig(r),
+    opts:shuffle([{t:'Ja: Jeder Input hat genau einen Output.',ok:!viol},{t:'Nein: Bei einem Input führen mehrere Pfeile weg.',ok:viol},{t:'Nein: Zwei Inputs haben denselben Output.'}]),
+    expl:viol?'Von «'+r.left[r.vi]+'» führen zwei Pfeile weg. Das verletzt Regel 1.':'Jeder Input hat genau einen Output. Dass zwei Inputs denselben Output haben, ist erlaubt.'};
+}
+function qDefMenge(){
+  const th=pick(THEMES),t=genTable(th),opts=uniqOpts([{t:setStr(t.D),ok:true},{t:setStr(th.left)},{t:setStr(t.D.slice(1))},{t:setStr(t.W)}]);
+  return {topic:'regel2',q:'Das ist das Protokoll einer Maschine. Wie lautet die <b>Definitionsmenge <span class="math">𝔻</span></b>?',fig:'<div class="fig">'+protoTable(t.rows)+'</div>',opts:shuffle(opts),
+    expl:'Zur Definitionsmenge gehören alle Inputs, die die Maschine annimmt, also die mit einem Output: '+setStr(t.D)+'.'};
+}
+function buildCheck1(){
+  const qs=[];
+  { const k=pick(SUSP),o=pick(SUSP.filter(x=>x.age!==k.age)),m=pick(k.m);
+    qs.push({topic:'zuordnung',q:'Auf der Karteikarte steht: «'+k.n+' ist '+k.age+' Jahre alt.» Welche Zuordnung ist richtig aufgeschrieben?',
+      opts:shuffle([{t:k.n+' ↦ '+k.age,ok:true},{t:k.age+' ↦ '+k.n},{t:k.n+' ↦ '+o.age},{t:m+' ↦ '+k.age}]),
+      expl:'Der Pfeil zeigt von links nach rechts: erst die Person, dann ihr Alter. Richtig ist '+k.n+' ↦ '+k.age+'.'});}
+  { const th=pick(THEMES),viol=Math.random()<0.5,r=genRel(th,4,3,viol);
+    qs.push({topic:'eindeutig',q:'Ist diese Zuordnung <b>eindeutig</b>?',fig:relFig(r),
+      opts:shuffle([{t:'Ja: Von jedem Eintrag links führt genau ein Pfeil weg.',ok:!viol},{t:'Nein: Von mindestens einem Eintrag links führen mehrere Pfeile weg.',ok:viol},{t:'Nein: Zu einem Eintrag rechts führen mehrere Pfeile hin.'}]),
+      expl:viol?'Von «'+r.left[r.vi]+'» führen zwei Pfeile weg. Darum ist die Zuordnung nicht eindeutig.':'Von jedem Eintrag links führt genau ein Pfeil weg. Dass zu einem Eintrag rechts mehrere Pfeile hinführen, ist erlaubt.'});}
+  { const th=pick(THEMES),r=genRel(th,4,3,true);
+    qs.push({topic:'eindeutig',q:'Bei welchem Eintrag links hakt es? Die Zuordnung soll eindeutig sein.',fig:relFig(r),
+      opts:r.left.map((t,i)=>({t:t,ok:i===r.vi})),
+      expl:'Von «'+r.left[r.vi]+'» führen zwei Pfeile weg. Alle anderen haben genau einen.'});}
+  { const A=[
+      {opts:[{t:'Aus denselben Karteikarten lassen sich mehrere Zuordnungen bilden.',ok:true},{t:'Eine Zuordnung geht immer von der Person zu einer Eigenschaft.'},{t:'Person ↦ Alter und Alter ↦ Person sind dasselbe.'},{t:'Bei einer Zuordnung muss jedes Element rechts genau einen Pfeil haben.'}],expl:'Man kann von jeder Sorte zu jeder anderen zuordnen, auch rückwärts.'},
+      {opts:[{t:'Merkmal ↦ Person ist eine mögliche Zuordnung.',ok:true},{t:'Zuordnungen gibt es nur von Person zu Alter.'},{t:'Beim Umdrehen einer Zuordnung ändert sich nichts.'},{t:'Der Pfeil ↦ zeigt immer von rechts nach links.'}],expl:'Der Pfeil zeigt von links nach rechts, und man kann jede Zuordnung auch umdrehen.'}];
+    const a=pick(A);qs.push({topic:'zuordnung',q:'Welche Aussage über Zuordnungen stimmt?',opts:shuffle(a.opts),expl:a.expl});}
+  { const V=[
+      {opts:[{t:'Auto ↦ Kennzeichen',ok:true},{t:'Haarfarbe ↦ Person'},{t:'Beruf ↦ Person'},{t:'Person ↦ Telefonnummern'}],expl:'Jedes Auto hat genau ein Kennzeichen. Bei den anderen kann es mehrere Antworten geben.'},
+      {opts:[{t:'Person ↦ Geburtsdatum',ok:true},{t:'Geburtsdatum ↦ Person'},{t:'Wohnort ↦ Person'},{t:'Person ↦ Hobbys'}],expl:'Jede Person hat genau ein Geburtsdatum. Umgekehrt können mehrere Personen am selben Tag geboren sein.'}];
+    const a=pick(V);qs.push({topic:'eindeutig',q:'Welche dieser Zuordnungen ist <b>eindeutig</b>?',opts:shuffle(a.opts),expl:a.expl});}
+  return qs;
+}
+function buildCheck2(){
+  const qs=[];
+  { const th=pick(THEMES),x=pick(th.left),y=pick(th.right),nm=th.story.replace(/^Der |^Das /,'');
+    qs.push({topic:'inout',q:th.story+' '+th.verb+' «'+x+'» '+th.what+' «'+y+'»'+(th.verb==='ordnet'?' zu':'')+'. Was ist der Input, was der Output?',
+      opts:shuffle([{t:'Input: '+x+' · Output: '+y,ok:true},{t:'Input: '+y+' · Output: '+x},{t:'Input: '+nm+' · Output: '+x},{t:'Input: '+x+' · Output: '+nm}]),
+      expl:'Der Input ist das, was man eingibt ('+x+'). Der Output ist das, was herauskommt ('+y+').'});}
+  qs.push(qFunktion());
+  qs.push(qDefMenge());
+  { const th=pick(THEMES),t=genTable(th),unused=th.right.filter(x=>t.W.indexOf(x)<0),opts=uniqOpts([{t:setStr(t.W),ok:true},{t:setStr(t.W.concat(['keine Auskunft']))},{t:setStr(t.W.slice(1))},{t:setStr(t.W.concat([unused[0]]).sort(natcmp))}]);
+    qs.push({topic:'regel2',q:'Wie lautet die <b>Wertemenge <span class="math">𝕎</span></b> dieser Maschine?',fig:'<div class="fig">'+protoTable(t.rows)+'</div>',opts:shuffle(opts),
+      expl:'Zur Wertemenge gehören alle Outputs, die wirklich vorkommen, jeder nur einmal: '+setStr(t.W)+'. «keine Auskunft» ist kein Output.'});}
+  { const th=pick(THEMES),r=genRel(th,5,3,false),p=pick(r.pairs),x=r.left[p[0]],y=r.right[p[1]];
+    qs.push({topic:'bild',q:'Welche Aussage stimmt?',fig:relFig(r,{hl:{[p[0]]:true}}),
+      opts:shuffle([{t:'«'+y+'» ist das Bild von «'+x+'».',ok:true},{t:'«'+x+'» ist das Bild von «'+y+'».'},{t:'«'+y+'» ist ein Urbild von «'+x+'».'}]),
+      expl:'Das Bild ist der Output, das Urbild der Input. Hier ist «'+y+'» das Bild von «'+x+'», und «'+x+'» ist ein Urbild von «'+y+'».'});}
+  { if(Math.random()<0.5){
+      const th=pick(THEMES),r=genRel(th,5,3,false);
+      const cnt={};r.pairs.forEach(p=>{cnt[p[1]]=(cnt[p[1]]||0)+1;});
+      const ys=Object.keys(cnt).filter(j=>cnt[j]>=2),j=+pick(ys),y=r.right[j],urs=r.pairs.filter(p=>p[1]===j).map(p=>r.left[p[0]]);
+      qs.push({topic:'bild',q:'Welche Inputs werden auf «'+y+'» abgebildet? Wähle <b>alle Urbilder</b> von «'+y+'».',fig:relFig(r),multi:true,
+        opts:r.left.map(t=>({t:t,ok:urs.indexOf(t)>=0})),expl:'Alle Inputs mit einem Pfeil zu «'+y+'» sind Urbilder: '+setStr(urs)+'.'});
+    }else{
+      const th=pick(THEMES),t=genTable(th),y=pick(th.right.filter(x=>t.W.indexOf(x)<0));
+      qs.push({topic:'bild',q:'Welche Inputs werden auf «'+y+'» abgebildet? Wähle <b>alle Urbilder</b> von «'+y+'».',fig:'<div class="fig">'+protoTable(t.rows)+'</div>',multi:true,
+        opts:t.th.left.map(x=>({t:x})).concat([{t:'kein Input',ok:true,excl:true}]),expl:'«'+y+'» kommt als Output nie vor. Darum hat «'+y+'» kein Urbild.'});
+    }}
+  return qs;
+}
+function buildCheck3(){
+  const qs=[];
+  { const a=pick([2,3,4,5,-2,-3]),b=pick([-4,-2,1,3,5,7]),X=[0,1,2,3,4],Y=X.map(x=>a*x+b);
+    qs.push({topic:'tabelle',q:'Welche Funktionsgleichung gehört zu dieser Wertetabelle?',fig:'<div class="fig">'+tbl2(X,Y)+'</div>',
+      opts:shuffle(uniqOpts([{t:'y = '+lin(a,b),ok:true},{t:'y = '+lin(b,a)},{t:'y = '+lin(a,-b)},{t:'y = '+lin(a+1,b)}])),
+      expl:'Bei jedem Schritt ändert sich der Output um '+sgn(a)+', und bei x = 0 ist y = '+b+'. Also y = '+lin(a,b)+'.'});}
+  { const a=pick([2,3,4,5,-2,-3]),b=pick([-5,-3,1,4,6]),c=ri(2,9);
+    qs.push({topic:'wert',q:'Gegeben ist <span class="mono">f(x) = '+lin(a,b)+'</span>. Berechne <span class="mono">f('+c+')</span>.',num:a*c+b,
+      expl:'f('+c+') = '+a+' · '+c+(b<0?' − '+Math.abs(b):' + '+b)+' = '+(a*c+b)+'.'});}
+  { const a=pick([2,3,4,5,-2,-3]),b=pick([-5,-3,1,4,6]),x0=ri(2,9),y=a*x0+b;
+    qs.push({topic:'rueck',q:'Gegeben ist <span class="mono">f(x) = '+lin(a,b)+'</span>. Für welchen Input gilt <span class="mono">f(x) = '+sgn(y)+'</span>?',num:x0,
+      expl:'Löse '+lin(a,b)+' = '+sgn(y)+'. Das gibt x = '+x0+'.'});}
+  { const a=pick([2,3,4,5]),b=pick([1,3,5,7]),c=ri(2,6),y=a*c+b;
+    qs.push({topic:'schreib',q:'Für <span class="mono">f(x) = '+lin(a,b)+'</span> wird der Input '+c+' auf den Output '+y+' abgebildet. Wie schreibt man das?',
+      opts:shuffle([{t:'f('+c+') = '+y,ok:true},{t:'f('+y+') = '+c},{t:c+'(f) = '+y},{t:'f(x) = '+c+' ↦ '+y}]),
+      expl:'In der Klammer steht der Input, nach dem Gleichheitszeichen der Output: f('+c+') = '+y+'.'});}
+  { const V=[
+      {q:'Welche Zahl kann bei <span class="mono">f(x) = x²</span> nie als Output vorkommen?',o:['−4','0','4','9'],e:'Ein Quadrat ist nie negativ. Die Wertemenge besteht nur aus Zahlen ≥ 0.'},
+      {q:'Welche Zahl gehört nicht zur Definitionsmenge von <span class="mono">f(x) = √x</span>?',o:['−4','0','4','9'],e:'Die Wurzel einer negativen Zahl gibt es nicht. Erlaubt sind nur Zahlen ≥ 0.'},
+      {q:'Welche Zahl kann bei <span class="mono">f(x) = |x|</span> nie als Output vorkommen?',o:['−3','0','3','5'],e:'Ein Betrag ist nie negativ. Die Wertemenge besteht nur aus Zahlen ≥ 0.'}];
+    const v=pick(V);qs.push({topic:'typen',q:v.q,opts:shuffle(v.o.map((t,i)=>({t:t,ok:i===0}))),expl:v.e});}
+  { const a=pick([2,3,4,5,-2,-3]),b=pick([-4,-2,1,3,5,7]),X=[0,1,2,3,4],Y=X.map(x=>a*x+b);
+    qs.push({topic:'tabelle',q:'Bestimme die Funktionsgleichung dieser Wertetabelle. Gib sie in der Form <span class="mono">y = ax + b</span> ein, mit passenden Zahlen für a und b.',fig:'<div class="fig">'+tbl2(X,Y)+'</div>',lin:[a,b],
+      expl:'Bei jedem Schritt ändert sich der Output um '+sgn(a)+', und bei x = 0 ist y = '+b+'. Also y = '+lin(a,b)+'.'});}
+  return qs;
+}
+function buildCheck4(){
+  const qs=[];
+  qs.push(qFunktion());
+  qs.push(qDefMenge());
+  { const a=pick([1,2,3,-1,-2]),b=pick([-3,-2,2,3,4]),c=pick([-5,-1,2,4]),d=pick([-3,-2,-1,2,3]);
+    qs.push({topic:'term',q:'<span class="mono">f(x) = '+quad(a,b,c)+'</span>. Berechne <span class="mono">f('+sgn(d)+')</span>.',num:a*d*d+b*d+c,
+      expl:'Setze '+sgn(d)+' mit Klammern ein: f('+sgn(d)+') = '+a+' · ('+sgn(d)+')² + '+b+' · ('+sgn(d)+') + '+c+' = '+(a*d*d+b*d+c)+'.'});}
+  { const p=ri(1,6),q=ri(1,5),d=ri(-4,9);
+    qs.push({topic:'term',q:'<span class="mono">m(x) = |x − '+p+'| − '+q+'</span>. Berechne <span class="mono">m('+sgn(d)+')</span>.',num:Math.abs(d-p)-q,
+      expl:'m('+sgn(d)+') = |'+sgn(d-p)+'| − '+q+' = '+Math.abs(d-p)+' − '+q+' = '+(Math.abs(d-p)-q)+'.'});}
+  { const a=pick([2,3,-2,4]),b=pick([-3,1,5]),d=pick([-3,-2,2,3,4]);
+    qs.push({topic:'verschach',q:'Es gilt <span class="mono">f(x) = '+lin(a,b)+'</span> und <span class="mono">g(x) = x²</span>. Berechne <span class="mono">f(g('+sgn(d)+'))</span>.',num:a*d*d+b,
+      expl:'Erst innen: g('+sgn(d)+') = '+d*d+'. Dann aussen: f('+d*d+') = '+(a*d*d+b)+'.'});}
+  { const a=pick([2,3,4]),b=pick([1,3,5]);
+    qs.push({topic:'verschach',q:'Es gilt <span class="mono">f(x) = '+lin(a,b)+'</span> und <span class="mono">g(x) = x²</span>. Welcher Term ist <span class="mono">g(f(x))</span>?',
+      opts:shuffle([{t:'('+lin(a,b)+')²',ok:true},{t:quad(a,0,b)},{t:'x² + '+lin(a,b)},{t:lin(a*a,b*b)}]),
+      expl:'In g(x) = x² wird x durch den Term von f ersetzt: ('+lin(a,b)+')².'});}
+  { const a=pick([2,3,4,5,-2,-3]),b=pick([-5,-3,1,4,6]),x0=ri(-6,8),y=a*x0+b;
+    qs.push({topic:'rueck',q:'<span class="mono">f(x) = '+lin(a,b)+'</span>. Für welchen Input ist <span class="mono">f(x) = '+sgn(y)+'</span>?',num:x0,
+      expl:'Löse '+lin(a,b)+' = '+sgn(y)+'. Das gibt x = '+x0+'.'});}
+  { const k=ri(2,9),v=Math.floor(Math.random()*3);
+    if(v===0)qs.push({topic:'urbilder',q:'<span class="mono">g(x) = x²</span>. Welche Inputs haben den Output <b>'+k*k+'</b>?',list:[k,-k],expl:'x² = '+k*k+' hat zwei Lösungen: '+k+' und '+sgn(-k)+'.'});
+    else if(v===1)qs.push({topic:'urbilder',q:'<span class="mono">h(x) = |x|</span>. Welche Inputs haben den Output <b>'+k+'</b>?',list:[k,-k],expl:'|x| = '+k+' hat zwei Lösungen: '+k+' und '+sgn(-k)+'.'});
+    else qs.push({topic:'urbilder',q:'<span class="mono">g(x) = x²</span>. Welche Inputs haben den Output <b>'+sgn(-k)+'</b>?',list:[],expl:'Ein Quadrat ist nie negativ. Es gibt keine Lösung.'});}
+  return qs;
+}
+CHECKS.push({id:'k1',kind:'check',no:1,title:'Prüfung 1',rank:'r1',pass:4,n:5,build:buildCheck1,notes:[]});
+CHECKS.push({id:'k2',kind:'check',no:2,title:'Prüfung 2',rank:'r2',pass:5,n:6,build:buildCheck2,notes:[]});
+CHECKS.push({id:'k3',kind:'check',no:3,title:'Prüfung 3',rank:'r3',pass:5,n:6,build:buildCheck3,notes:[]});
+CHECKS.push({id:'k4',kind:'check',no:4,title:'Abschlussprüfung',rank:'r4',pass:6,n:8,build:buildCheck4,notes:[]});
+STATIONS=[CASES[0],CASES[1],CHECKS[0],CASES[2],CASES[3],CASES[4],CHECKS[1],CASES[5],CASES[6],CASES[7],CASES[8],CHECKS[2],CASES[9],CASES[10],CASES[11],CHECKS[3]];
+const rankOf=id=>RANKS.find(r=>r.id===id);
+const lineOf=s=>s.kind==='check'?promoLine(rankOf(s.rank)):s.line;
+
+/* ================= Ansichten ================= */
+function idCard(){
+  const rk=curRank(),nr=String(hash10(nameKey(G.name),0)*7%10000).padStart(4,'0');
+  return '<div class="idc"><div class="idc-h"><span>Kripo f(x)</span><span>Dienstausweis</span></div><div class="idc-b">'+
+    '<div class="ph">'+avatarPlayer(G.gender)+'</div>'+
+    '<div><div class="nm">'+esc(G.name)+'</div><div class="rk">'+esc(rn(rk))+'</div><dl>Dienst-Nr. '+nr+'<br>Abteilung: Funktionen</dl></div>'+
+    '<div class="bd">'+badge(rk,rk.id!=='r0')+'</div></div><div class="idc-f"><div class="barcode"></div></div></div>';
+}
+function stationRow(s){
+  const idx=stationIdx(s),open=idx===0||G.done[STATIONS[idx-1].id],done=!!G.done[s.id],nxt=nextStation();
+  const ico=s.kind==='check'?badge(rankOf(s.rank),done):'<span class="no">'+String(CASES.indexOf(s)+1).padStart(2,'0')+'</span>';
+  const label=s.kind==='check'?(done?'Bestanden':open?'Offen':'Gesperrt'):(done?'Gelöst':open?'Offen':'Gesperrt');
+  return '<li class="st '+s.kind+(open?'':' lock')+'">'+ico+'<div><h3>'+s.title+'</h3><p>'+lineOf(s)+'</p></div>'+
+    '<span class="stamp '+(done?'ok':open?'':'lk')+'">'+label+'</span>'+
+    '<button class="btn'+(nxt&&nxt.id===s.id?' go':'')+'" data-act="open" data-id="'+s.id+'"'+(open?'':' disabled')+'>'+(done?'Nochmals':(nxt&&nxt.id===s.id?'Los':'Öffnen'))+'</button></li>';
+}
+function renderStart(){
+  G.view='start';R=null;CK=null;
+  APP.innerHTML='<main class="wrap"><div class="band"><span>Kantonspolizei · Kriminalabteilung</span></div>'+
+    '<section class="startgrid"><div><div class="logo-big">'+logoSVG()+'<div><h1 style="font-size:clamp(54px,10vw,100px);font-weight:800;line-height:.84;color:#fff">Kripo<br><span style="font:800 .8em var(--display);color:var(--tape);text-transform:none;letter-spacing:0">f(x)</span></h1></div></div>'+
+    '<p class="sub">Ermitteln mit Funktionen</p><p class="lead">Du ermittelst für die Kriminalpolizei. Dabei lernst du, was eine Funktion ist, ganz ohne Vorwissen.</p></div>'+
+    '<div class="form"><div class="fh"><span>Dienstantritt</span></div><div class="fb">'+
+    '<label class="lbl" for="stName">Dein Dienstname</label><input class="txt" id="stName" maxlength="24" autocomplete="off" placeholder="z. B. Agent Falke" value="'+esc(G.name)+'"><p class="small" style="margin:6px 0 14px">Ein Fantasiename ist erlaubt. Er wird nur in deinem Browser gespeichert.</p>'+
+    '<div class="lbl">Ich bin</div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="chips" id="stG"><button class="chip" data-g="m" aria-pressed="false">Detektiv</button><button class="chip" data-g="f" aria-pressed="false">Detektivin</button></div><div class="avprev" id="stAv"></div></div>'+
+    '<label class="lbl" for="stCode" style="margin-top:16px">Schon gespielt? Code eingeben (sonst leer lassen)</label><input class="txt" id="stCode" maxlength="16" autocomplete="off" spellcheck="false" placeholder="KFX-XXXX-XX" style="text-transform:uppercase">'+
+    '<p class="err" id="stErr" aria-live="polite"></p><button class="btn go" id="stGo">Dienst antreten</button></div></div></section></main>';
+  let g=G.gender||'';
+  const upd=()=>{$$('#stG .chip').forEach(c=>{const on=c.getAttribute('data-g')===g;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);});$('#stAv').innerHTML=g?avatarPlayer(g):'<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#23426f"/><text x="60" y="78" text-anchor="middle" font-size="60" font-family="Barlow Condensed,Arial" font-weight="800" fill="#ffcc00" opacity=".7">?</text></svg>';};
+  upd();
+  $('#stG').addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(!c)return;g=c.getAttribute('data-g');upd();});
+  $('#stGo').addEventListener('click',()=>{
+    const name=$('#stName').value.trim(),code=$('#stCode').value.trim(),err=$('#stErr');
+    if(name.length<2){err.textContent='Gib einen Dienstnamen mit mindestens 2 Zeichen ein.';return;}
+    if(!g){err.textContent='Wähle aus: Detektiv oder Detektivin.';return;}
+    if(code){
+      const o=readCode(code,name);
+      if(o.err==='name'){err.textContent='Dieser Code passt nicht zu diesem Namen. Gib den Namen genau so ein wie beim ersten Mal.';return;}
+      if(o.err){err.textContent='Dieser Code ist nicht gültig. Prüfe, ob du alles richtig abgeschrieben hast.';return;}
+      G.name=name;G.gender=g;applyCode(o);
+    }else{G.name=name;G.gender=g;}
+    save();renderHome();
+  });
+  window.scrollTo(0,0);
+}
+function renderHome(){
+  if(!G.name||!G.gender){renderStart();return;}
+  G.view='home';R=null;CK=null;
+  const nxt=nextStation(),rk=curRank(),started=Object.keys(G.done).length>0;
+  APP.innerHTML='<main class="wrap"><div class="band"><span>Kantonspolizei · Kriminalabteilung</span></div>'+
+    '<section class="hero"><div><div class="logo-big">'+logoSVG()+'<h1>Kripo<br><i>f(x)</i></h1></div><p class="sub">Ermitteln mit Funktionen</p>'+
+    '<p class="lead">Willkommen, '+esc(G.name)+'. '+(nxt?'Dein nächster Schritt wartet.':'Alle Stationen sind geschafft.')+'</p>'+
+    (nxt?'<button class="btn go" data-act="open" data-id="'+nxt.id+'">'+(started?'Weiter ermitteln':'Ermittlung beginnen')+'</button>':'<button class="btn go" data-act="cert">Zum Dienstausweis</button>')+
+    '</div>'+
+    '<div>'+idCard()+(G.done.k4?'<p style="margin:14px 0 0"><button class="btn" data-act="cert">Dienstausweis öffnen</button></p>':'')+'</div></section>'+
+    '<h2 class="sec">Hauptmenü <small>Der gelbe Knopf ist dein nächster Schritt.</small></h2>'+
+    '<h2 class="sec" style="font-size:19px;margin-top:6px;color:#c8d4e8">Akt 1 · Grundausbildung</h2><ol class="stlist">'+[0,1,2].map(i=>stationRow(STATIONS[i])).join('')+'</ol>'+
+    '<h2 class="sec" style="font-size:19px;color:#c8d4e8">Akt 2 · Ermittlungsdienst</h2><ol class="stlist">'+[3,4,5,6].map(i=>stationRow(STATIONS[i])).join('')+'</ol>'+
+    '<h2 class="sec" style="font-size:19px;color:#c8d4e8">Akt 3 · Kommissariat</h2><ol class="stlist">'+[7,8,9,10,11].map(i=>stationRow(STATIONS[i])).join('')+'</ol>'+
+    '<h2 class="sec" style="font-size:19px;color:#c8d4e8">Akt 4 · Leitung</h2><ol class="stlist">'+[12,13,14,15].map(i=>stationRow(STATIONS[i])).join('')+'</ol></main>';
+  window.scrollTo(0,0);
+}
+function openStation(id){const s=STATIONS.find(x=>x.id===id);if(!s)return;if(s.kind==='check')openCheckIntro(s);else openCase(s);}
+function openCase(c){
+  G.view='case';CK=null;
+  R={c:c,fails:0,hints:0,step:0,st:{},done:false};
+  const no=CASES.indexOf(c)+1;
+  APP.innerHTML='<main class="wrap"><button class="back" data-act="home">← Hauptmenü</button>'+
+    '<header class="casehead"><span class="stamp">Fall '+String(no).padStart(2,'0')+' von '+CASES.length+'</span><h1>'+c.title+'</h1></header><p class="client">'+c.client+'</p>'+
+    '<div class="brief">'+chiefHTML()+'<div class="speech"><b class="who">Kommissarin Keller</b>'+c.brief+'</div></div>'+
+    '<ol class="flow" id="flow"></ol>'+
+    '<section id="work"><div id="pre"></div><p class="instr" id="instr"></p><div id="stage"></div></section>'+
+    '<div class="msg" id="msg" aria-live="polite"></div><div id="next" hidden></div>'+
+    '<div class="helpbar" id="help"><span>Nicht weiter?</span><button class="btn sm" id="btnHint" data-act="hint">Hinweis</button><small id="emNote"></small><div id="hintList" style="flex-basis:100%"></div></div></main>';
+  c.mount($('#stage'));
+  updateFlow();updateTools();window.scrollTo(0,0);
+}
+const copyBtn=id=>'<p class="copyrow"><button class="btn sm" data-act="copynote" data-id="'+id+'">Als Bild kopieren</button></p>';
+function measureHtml(html,w){
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden';
+  const sh=host.attachShadow({mode:'open'});
+  sh.innerHTML='<style>'+EXPORT_CSS+'</style><div style="width:'+w+'px;font:16px/1.45 Arial,Helvetica,sans-serif;box-sizing:border-box">'+html+'</div>';
+  document.body.appendChild(host);const h=sh.lastElementChild.offsetHeight;host.remove();return h;
+}
+function noteImageHTML(id){
+  return '<div xmlns="http://www.w3.org/1999/xhtml" style="width:720px;padding:24px 30px 18px;background:linear-gradient(180deg,#ffffff,#e9f0f9);color:#0e1a2c;font:16px/1.45 Arial,Helvetica,sans-serif;border-left:12px solid #ffcc00;box-sizing:border-box"><style>'+EXPORT_CSS+'</style><h2>'+esc(NOTES[id].t)+'</h2>'+NOTES[id].b()+'<div style="margin-top:10px;font:12px Arial;color:#506078">Kripo f(x) · '+esc(G.name)+'</div></div>';
+}
+async function copyNote(id,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Wird erstellt …';
+  try{
+    const html=noteImageHTML(id),h=Math.ceil(measureHtml(html,720))+2;
+    const blobP=htmlToCanvas(html,720,h).then(c=>new Promise(r=>c.toBlob(r,'image/png')));
+    let done=false;
+    try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]);done=true;}}catch(e){}
+    if(done)btn.textContent='✔ Als Bild kopiert';
+    else if(DL){const blob=await blobP;await DL.save({filename:'kripo-fx-'+id+'.png',data:blob});btn.textContent='✔ Als Bild gespeichert';}
+    else btn.textContent='Nicht möglich';
+  }catch(e){btn.textContent=(e&&e.code==='declined')?old:'Nicht möglich';}
+  setTimeout(()=>{btn.textContent=old;btn.disabled=false;},2600);
+}
+function renderTheory(c){
+  G.view='theory';
+  APP.innerHTML='<main class="wrap"><header class="casehead"><span class="stamp ok">Fall gelöst</span><h1>Das hast du gelernt</h1></header>'+
+    '<div class="brief">'+chiefHTML()+'<div class="speech"><b class="who">Kommissarin Keller</b>'+c.outro()+'</div></div>'+
+    '<h2 class="sec" style="font-size:22px">Theorie-Eintrag</h2>'+
+    '<div class="theory">'+c.notes.map(id=>'<article class="entry"><h3>'+NOTES[id].t+'</h3>'+NOTES[id].b()+copyBtn(id)+'</article>').join('')+'</div>'+
+    '<p class="theory-note">Lies den Eintrag in Ruhe durch. Danach kannst du ihn im Notizbuch jederzeit wieder nachschlagen.</p>'+
+    '<button class="btn go" data-act="addnotes">Dem Notizbuch hinzufügen und ins Hauptmenü</button></main>';
+  window.scrollTo(0,0);
+}
+function addNotes(){
+  if(!THEORY)return;
+  const c=THEORY.c,first=!G.done[c.id];
+  c.notes.forEach(n=>{G.notes[n]=true;});
+  G.done[c.id]=true;THEORY=null;save();
+  renderHome();
+  toast('<span>Gespeichert: Der Eintrag steht jetzt im Notizbuch.</span><button class="btn sm" data-act="notes">Ansehen</button>',5000);
+}
+
+/* ---- Prüfung ---- */
+function openCheckIntro(k){
+  G.view='check';R=null;CK={k:k,items:null,i:0,ans:[],phase:'i'};
+  const rk=rankOf(k.rank),n=k.n;
+  APP.innerHTML='<main class="wrap"><button class="back" data-act="home">← Hauptmenü</button>'+
+    '<header class="casehead"><span class="stamp">'+k.title+'</span><h1>'+promoLine(rk)+'</h1></header>'+
+    '<div class="brief">'+chiefHTML()+'<div class="speech"><b class="who">Kommissarin Keller</b><p>Zeig, was du gelernt hast. Du beantwortest '+n+' Fragen. Mindestens '+k.pass+' müssen stimmen.</p><p>Notizbuch und Hinweise sind gesperrt. Schaffst du es nicht, liest du nach und versuchst es nochmals. Die Fragen sind dann etwas anders.</p></div></div>'+
+    '<button class="btn go" data-act="startcheck">Prüfung starten</button></main>';
+  window.scrollTo(0,0);
+}
+function startCheck(){CK.items=CK.k.build();CK.i=0;CK.ans=[];CK.given=[];CK.phase='q';renderCheckQ();}
+function renderCheckQ(){
+  const k=CK.k,it=CK.items[CK.i],n=CK.items.length,rk=rankOf(k.rank),free=it.num!==undefined||it.list!==undefined||!!it.lin;
+  CK.sel={};
+  APP.innerHTML='<main class="wrap"><header class="casehead"><span class="stamp">'+k.title+'</span><h1>'+promoLine(rk)+'</h1></header>'+
+    '<p class="client">'+n+' Fragen · mindestens '+k.pass+' richtig · Notizbuch und Hinweise sind gesperrt</p>'+
+    '<p class="instr" id="instr">Frage '+(CK.i+1)+' von '+n+'</p>'+
+    '<div class="form"><div class="fh"><span>Prüfungsbogen</span><span>'+esc(G.name)+'</span></div><div class="fb">'+
+    '<div class="ckdots">'+CK.items.map((_,i)=>'<i class="'+(i<CK.i?'on':i===CK.i?'cur':'')+'"></i>').join('')+'</div>'+
+    '<p class="q">'+it.q+'</p>'+(it.fig||'')+
+    (free?'<div style="margin-top:12px"><input class="txt" id="ckin" style="max-width:260px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(it.lin?'y = ax + b':it.list!==undefined?'z. B. 2; −3':'Zahl')+'" aria-label="Antwort"></div>'+(it.list!==undefined?'<p class="small" style="margin:6px 0 0">Mehrere Lösungen trennst du mit Strichpunkt. Keine Lösung: schreibe «keine».</p>':''):
+      '<div class="opts" id="ckopts" style="margin-top:12px">'+it.opts.map((o,i)=>'<button class="btn" data-v="'+i+'" aria-pressed="false">'+esc(o.t)+'</button>').join('')+'</div>')+
+    (it.multi?'<p class="muted" style="margin:8px 0 0;font-size:15px">Mehrere Antworten möglich.</p>':'')+
+    '<p style="margin:14px 0 0"><button class="btn go" id="ckNext" disabled>'+(CK.i===n-1?'Prüfung abgeben':'Weiter')+'</button></p></div></div></main>';
+  const next=()=>{
+    let ok;
+    if(it.num!==undefined){const v=parseNum($('#ckin').value);ok=!isNaN(v)&&Math.abs(v-it.num)<1e-9;}
+    else if(it.list!==undefined){const v=parseList($('#ckin').value);const a=v?Array.from(new Set(v)).sort((x,y)=>x-y):null,b=it.list.slice().sort((x,y)=>x-y);ok=!!a&&a.length===b.length&&a.every((x,i)=>x===b[i]);}
+    else if(it.lin){const v=parseLin($('#ckin').value);ok=!!v&&Math.abs(v.a-it.lin[0])<1e-9&&Math.abs(v.b-it.lin[1])<1e-9;}
+    else ok=it.opts.every((o,i)=>!!o.ok===!!CK.sel[i]);
+    CK.given.push(free?$('#ckin').value:Object.assign({},CK.sel));
+    CK.ans.push(ok);
+    if(CK.i<n-1){CK.i++;renderCheckQ();}else renderCheckResult();
+  };
+  if(free){
+    const inp=$('#ckin');
+    inp.addEventListener('input',()=>{$('#ckNext').disabled=!inp.value.trim();});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim())next();});
+  }else{
+    $('#ckopts').addEventListener('click',e=>{
+      const b=e.target.closest('[data-v]');if(!b)return;
+      const i=+b.getAttribute('data-v');
+      if(it.multi){
+        if(it.opts[i].excl){CK.sel=CK.sel[i]?{}:{[i]:true};}
+        else{it.opts.forEach((o,q)=>{if(o.excl)delete CK.sel[q];});if(CK.sel[i])delete CK.sel[i];else CK.sel[i]=true;}
+      }else CK.sel={[i]:true};
+      $$('#ckopts [data-v]').forEach(x=>{const on=!!CK.sel[x.getAttribute('data-v')];x.setAttribute('aria-pressed',on);x.classList.toggle('on',on);});
+      $('#ckNext').disabled=!Object.keys(CK.sel).length;
+    });
+  }
+  $('#ckNext').addEventListener('click',next);
+  window.scrollTo(0,0);
+}
+function reviewHTML(it,g){
+  let h='<div class="rv"><p class="q">'+it.q+'</p>'+(it.fig||'');
+  if(it.num!==undefined||it.list!==undefined||it.lin){
+    const corr=it.num!==undefined?String(it.num).replace('-',MI):it.list!==undefined?(it.list.length?it.list.map(sgn).join('; '):'keine'):'y = '+lin(it.lin[0],it.lin[1]);
+    h+='<p>Deine Antwort: <b>'+esc(g||'–')+'</b></p><p>Richtig: <b>'+corr+'</b></p>';
+  }else h+='<ul class="rvo">'+it.opts.map((o,i)=>'<li class="'+(o.ok?'ok':'')+(g[i]&&!o.ok?' bad':'')+'">'+(o.ok?'✔ ':g[i]?'✘ ':'')+esc(o.t)+(g[i]?' <i>(deine Antwort)</i>':o.ok?' <i>(fehlte)</i>':'')+'</li>').join('')+'</ul>';
+  return h+'<p class="small">Du kannst deine Antwort hier nicht mehr ändern. Prüfe im Kopf, was du anders machen würdest.</p></div>';
+}
+function renderCheckResult(){
+  const k=CK.k,score=CK.ans.filter(Boolean).length,n=CK.items.length,pass=score>=k.pass;
+  CK.phase='r';
+  if(pass){G.done[k.id]=true;save();}
+  const rev=CK.items.map((it,i)=>'<li class="'+(CK.ans[i]?'':'no')+'"><b>'+(CK.ans[i]?'✔':'✘')+' Frage '+(i+1)+'</b> · '+esc(NOTES[it.topic].t)+(CK.ans[i]?'':'<p>'+it.expl+' <button class="btn sm" data-act="note" data-id="'+it.topic+'">Im Notizbuch nachlesen</button></p><details class="rvd"><summary>Frage mit deiner Antwort nochmals ansehen</summary>'+reviewHTML(it,CK.given[i])+'</details>')+'</li>').join('');
+  APP.innerHTML='<main class="wrap"><header class="casehead"><span class="stamp '+(pass?'ok':'')+'">'+(pass?'Bestanden':'Noch nicht bestanden')+'</span><h1>'+score+' von '+n+' richtig</h1></header>'+
+    '<p class="client">'+(pass?'Gut gemacht, '+esc(G.name)+'.':'Du brauchst mindestens '+k.pass+'. Lies die markierten Einträge nach und tritt nochmals an.')+'</p>'+
+    '<div class="form"><div class="fh"><span>Auswertung</span></div><div class="fb"><ul class="res" style="padding:0;margin:0">'+rev+'</ul></div></div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(pass?'<button class="btn go" data-act="promo" data-id="'+k.id+'">Beförderung ansehen</button>':'<button class="btn go" data-act="startcheck">Nochmals antreten</button><button class="btn" data-act="home">Hauptmenü</button>')+'</div></main>';
+  window.scrollTo(0,0);
+}
+function renderPromo(id){
+  const k=CHECKS.find(c=>c.id===id),rk=rankOf(k.rank),code=makeCode();
+  G.view='promo';CK=null;
+  APP.innerHTML='<main class="wrap"><div class="promo"><span class="stamp ok">Prüfung bestanden</span><h1>Beförderung</h1><div class="big">'+badge(rk,true)+'</div>'+
+    '<h2 style="font-size:36px;color:var(--tape)">'+esc(G.name)+', du bist jetzt '+esc(rn(rk))+'</h2><ul class="can">'+rk.can.map(c=>'<li>'+c+'</li>').join('')+'</ul>'+
+    '<div class="form" style="max-width:520px;text-align:left"><div class="fh"><span>Dein Speicher-Code</span></div><div class="fb"><p><span class="codebox">'+code+'</span></p><p class="small" style="margin:0">Notiere ihn. Damit steigst du auf einem anderen Gerät hier wieder ein, mit demselben Namen. Er gilt bis und mit '+k.title+'.</p></div></div>'+
+    '<div>'+(k.id==='k4'?'<button class="btn go" data-act="cert">Zum Dienstausweis und Download</button>':'<button class="btn go" data-act="home">Zurück ins Hauptmenü</button>')+'</div></div></main>';
+  window.scrollTo(0,0);
+}
+
+/* ---- Dienstausweis und Export ---- */
+const EXPORT_CSS="*{box-sizing:border-box}h1{font-family:Arial,sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}h2{font-family:Arial,sans-serif;font-size:21px;margin:0 0 8px;border-left:10px solid #ffcc00;padding-left:10px}p{margin:0 0 8px}figure{margin:8px 16px 8px 0;display:inline-block;vertical-align:top;max-width:100%}figcaption{font-size:12.5px;color:#506078;max-width:370px}.mono{font-family:'Courier New',monospace;font-weight:700}.math{font-family:'Cambria Math','STIX Two Math',serif}.pgh{border-bottom:6px solid #ffcc00;padding-bottom:6px;margin-bottom:16px;display:flex;justify-content:space-between;font:700 13px Arial;letter-spacing:.12em;text-transform:uppercase;color:#0b1d3a}.pgf{position:absolute;left:54px;right:54px;bottom:26px;font:12px Arial;color:#506078;display:flex;justify-content:space-between}.ent{margin-bottom:22px}.badges{display:flex;gap:10px;flex-wrap:nowrap;margin-top:18px}.badges div{text-align:center;font:700 12px Arial;width:132px;text-transform:uppercase;letter-spacing:.04em}.badges svg{width:100px;height:auto;display:block;margin:0 auto 4px}.av svg{width:120px;height:120px;display:block}.dg,.sch{width:370px;max-width:100%;height:auto}.dg .set{stroke-width:2.5}.dg .set.l{stroke:#1d5fb0}.dg .set.r{stroke:#17894a}.dg .cap{font:700 13px Arial;letter-spacing:.12em;text-transform:uppercase}.dg .cap.l{fill:#1d5fb0}.dg .cap.r{fill:#17894a}.dg text{font:500 16px Arial;fill:#0e1a2c}.dg circle{fill:#0e1a2c}.dg .ar{stroke:#0e1a2c;stroke-width:2;fill:none;opacity:.8}.dg .ar.hot{stroke:#b3261e;stroke-width:3;opacity:1}.dg .on text{font-weight:700;fill:#b3261e}.dg .on circle{fill:#b3261e}.dg .mk{fill:#0e1a2c}.dg .mk.hot{fill:#b3261e}.dg .dim{opacity:.4}.dg .stub{stroke:#506078;stroke-width:2;stroke-dasharray:4 4}.dg .nul{fill:#506078;font:700 18px 'Courier New',monospace}.tbl{border-collapse:collapse;border:2px solid #0e1a2c;font:15px 'Courier New',monospace;background:#fff}.tbl th{background:#e4e9f0;padding:5px 10px;text-align:left;font:700 12px Arial;letter-spacing:.08em;text-transform:uppercase;color:#506078}.tbl td{padding:4px 10px;border-top:1px solid #a9b6c9;text-align:left}.tt td,.tt th{text-align:center}.tbl td.none{font-style:italic;color:#506078}";
+const A4W=794,A4H=1123;
+function exportCode(){return makeCode()||'';}
+function ausweisHTML(){
+  const rk=curRank(),date=new Date().toLocaleDateString('de-CH'),code=exportCode();
+  return '<div style="display:flex;gap:22px;align-items:center;margin-bottom:6px"><div class="av">'+avatarPlayer(G.gender)+'</div><div><h1 style="margin:0">'+esc(G.name||'Ohne Namen')+'</h1><p style="font-size:18px;margin:2px 0">Rang: <b>'+esc(rn(rk))+'</b></p><p style="color:#506078;margin:0">Stand: '+date+(code?' · Code: <span class="mono">'+code+'</span>':'')+'</p></div></div>'+
+    '<div class="badges">'+RANKS.map(r=>{const on=r.id==='r0'||!!(r.by&&G.done[r.by]);return '<div style="'+(on?'':'opacity:.55')+'">'+badge(r,on)+esc(rn(r))+(on?'':'<br><span style="font-weight:400;text-transform:none">noch offen</span>')+'</div>';}).join('')+'</div>';
+}
+function pageShell(title,inner,no,total){
+  return '<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+A4W+'px;height:'+A4H+'px;padding:46px 54px;background:#fff;color:#0e1a2c;font:16px/1.45 Arial,Helvetica,sans-serif;position:relative;overflow:hidden"><style>'+EXPORT_CSS+'</style>'+
+    '<div class="pgh"><span>Kripo f(x)</span><span>'+esc(title)+'</span></div>'+inner+
+    '<div class="pgf"><span>'+esc(G.name||'')+'</span><span>Seite '+no+' von '+total+'</span></div></div>';
+}
+function estimate(h){
+  const plain=h.replace(/<figure[\s\S]*?<\/figure>/g,'').replace(/<[^>]+>/g,'');
+  return 60+(h.match(/<figure/g)||[]).length*265+(h.match(/<table/g)||[]).length*150+plain.length*0.4;
+}
+function exportPages(){
+  const ent=NOTE_ORDER.filter(id=>G.notes[id]).map(id=>{const h='<div class="ent"><h2>'+esc(NOTES[id].t)+'</h2>'+NOTES[id].b()+'</div>';return {h:h,e:(()=>{try{return measureHtml(h,A4W-108)+22;}catch(e){return estimate(h);}})()};});
+  const pages=[],budget=900;let cur=[],sum=0;
+  ent.forEach(x=>{if(cur.length&&sum+x.e>budget){pages.push(cur);cur=[];sum=0;}cur.push(x.h);sum+=x.e;});
+  if(cur.length)pages.push(cur);
+  const total=pages.length+1,out=[pageShell('Dienstausweis',ausweisHTML()+'<p style="margin-top:26px;color:#506078">Auf den folgenden Seiten findest du die Zusammenfassung der Theorie mit allen Einträgen aus deinem Notizbuch.</p>',1,total)];
+  pages.forEach((p,i)=>out.push(pageShell('Zusammenfassung der Theorie',p.join(''),i+2,total)));
+  return out;
+}
+function htmlToCanvas(html,w,h){
+  return new Promise((res,rej)=>{
+    try{
+      const d=document.createElement('div');d.innerHTML=html;
+      const xml=new XMLSerializer().serializeToString(d.firstChild);
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w*2+'" height="'+h*2+'" viewBox="0 0 '+w+' '+h+'"><foreignObject width="'+w+'" height="'+h+'">'+xml+'</foreignObject></svg>';
+      const img=new Image();
+      img.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res(c);};
+      img.onerror=()=>rej(new Error('render'));
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){rej(e);}
+  });
+}
+function jpegBytes(c){const b=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function buildPDF(pages){
+  const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const push=b=>{const u=typeof b==='string'?enc.encode(b):b;chunks.push(u);len+=u.length;};
+  const begin=n=>{offs[n]=len;push(n+' 0 obj\n');};
+  push('%PDF-1.4\n');
+  begin(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2);push('<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+pages.length+' >>\nendobj\n');
+  pages.forEach((p,i)=>{
+    const pg=3+3*i,ct=pg+1,im=pg+2,content='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    begin(pg);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>\nendobj\n');
+    begin(ct);push('<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream\nendobj\n');
+    begin(im);push('<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.data.length+' >>\nstream\n');push(p.data);push('\nendstream\nendobj\n');
+  });
+  const n=3+3*pages.length,xr=len;
+  push('xref\n0 '+n+'\n0000000000 65535 f \n');
+  for(let i=1;i<n;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  const out=new Uint8Array(len);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length;});
+  return out;
+}
+function renderCert(){
+  G.view='cert';R=null;CK=null;
+  const done=!!G.done.k4;
+  APP.innerHTML='<main class="wrap"><button class="back" data-act="home">← Hauptmenü</button><header class="casehead"><h1>Dienstausweis</h1></header>'+
+    '<div style="margin:6px 0 18px">'+idCard()+'</div>'+
+    '<div class="form"><div class="fh"><span>Abzeichen</span></div><div class="fb"><div class="rankrow">'+RANKS.map(r=>{const on=r.id==='r0'||(r.by&&G.done[r.by]);return '<div class="'+(on?'':'off')+'">'+badge(r,!!on)+rn(r)+(on?'':'<br><small style="font-weight:400;letter-spacing:0;text-transform:none">noch offen</small>')+'</div>';}).join('')+'</div></div></div>'+
+    '<div class="form"><div class="fh"><span>Nachschlagewerk</span></div><div class="fb cert-note">'+NOTE_ORDER.map(id=>G.notes[id]?'<h3>'+NOTES[id].t+'</h3>'+NOTES[id].b()+copyBtn(id):'').join('')+(NOTE_ORDER.every(id=>G.notes[id])?'':'<p class="muted">Weitere Einträge folgen, sobald du die Fälle löst.</p>')+'</div></div>'+
+    '<div class="form"><div class="fh"><span>Mitnehmen</span></div><div class="fb"><p>Nimm Abzeichen und Zusammenfassung in dein eigenes Lernsystem mit.</p>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" id="dlPdf" style="font-size:18px" '+(done&&DL?'':'disabled')+'>PDF erstellen</button><button class="btn" id="cpImg" '+(done?'':'disabled')+'>Ausweis als Bild kopieren</button></div>'+
+    '<p class="muted" id="dlMsg" style="margin:10px 0 0" aria-live="polite">'+(done?(DL?'Das PDF enthält den Dienstausweis mit allen Abzeichen und die Zusammenfassung der Theorie.':'Das Speichern von Dateien ist in dieser Ansicht nicht möglich.'):'Verfügbar nach bestandener Abschlussprüfung.')+'</p></div></div></main>';
+  const msg=t=>{const m=$('#dlMsg');if(m)m.textContent=t;};
+  $('#dlPdf').addEventListener('click',async()=>{
+    const b=$('#dlPdf');b.disabled=true;msg('PDF wird erstellt …');
+    try{
+      const htmls=exportPages(),pages=[];
+      for(let i=0;i<htmls.length;i++){msg('Seite '+(i+1)+' von '+htmls.length+' …');const c=await htmlToCanvas(htmls[i],A4W,A4H);pages.push({data:jpegBytes(c),w:c.width,h:c.height});}
+      const pdf=buildPDF(pages);
+      await DL.save({filename:'kripo-fx-dienstausweis.pdf',data:new Blob([pdf],{type:'application/pdf'})});
+      msg('PDF gespeichert.');
+    }catch(err){msg(err&&err.code==='declined'?'Abgebrochen.':'Das PDF konnte nicht erstellt werden. Versuche es in einem anderen Browser (zum Beispiel Chrome).');}
+    b.disabled=false;
+  });
+  $('#cpImg').addEventListener('click',async()=>{
+    msg('Bild wird erstellt …');
+    try{
+      const c=await htmlToCanvas('<div xmlns="http://www.w3.org/1999/xhtml" style="width:794px;height:330px;padding:30px 54px;background:#fff;color:#0e1a2c;font:16px/1.45 Arial,sans-serif"><style>'+EXPORT_CSS+'</style><div class="pgh"><span>Kripo f(x)</span><span>Dienstausweis</span></div>'+ausweisHTML()+'</div>',794,330);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+      let copied=false;
+      try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);copied=true;}catch(e){}
+      if(copied)msg('Bild kopiert. Du kannst es jetzt irgendwo einfügen.');
+      else if(DL){await DL.save({filename:'kripo-fx-dienstausweis.png',data:blob});msg('Kopieren ist hier nicht erlaubt. Das Bild wurde stattdessen als Datei gespeichert.');}
+      else msg('Das Bild konnte hier nicht kopiert werden.');
+    }catch(err){msg(err&&err.code==='declined'?'Abgebrochen.':'Das Bild konnte nicht erstellt werden.');}
+  });
+  window.scrollTo(0,0);
+}
+
+/* ---- Notizbuch, Dialoge ---- */
+function renderNotes(){
+  $('#notesBody').innerHTML=NOTE_ORDER.map(id=>G.notes[id]?
+    '<article class="entry'+(G.seen[id]?'':' fresh')+'" id="note-'+id+'"><h3>'+NOTES[id].t+'</h3>'+NOTES[id].b()+copyBtn(id)+'</article>':
+    '<article class="entry lockd"><h3>Noch nicht entdeckt</h3><p>Dieser Eintrag erscheint, wenn du den passenden Fall gelöst hast.</p></article>').join('')+
+    '';
+}
+function openNotes(id){
+  if(G.view==='check'&&CK&&CK.phase==='q'){toast('<span>Im Check bleibt das Notizbuch geschlossen.</span>',3000);return;}
+  renderNotes();
+  $('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');$('#scrim').hidden=false;
+  NOTE_ORDER.forEach(n=>{if(G.notes[n])G.seen[n]=true;});
+  updateTop();$('#toast').hidden=true;
+  const e=id&&$('#note-'+id);if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'});
+  const b=$('#drawer .btn');if(b)b.focus();
+}
+function closeNotes(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');$('#scrim').hidden=true;}
+function showModal(html){$('#modalCard').innerHTML=html;$('#modal').hidden=false;}
+function closeModal(){$('#modal').hidden=true;}
+function openCode(){
+  const code=makeCode();
+  showModal('<h2>Speicher-Code</h2>'+(code?
+    '<p class="muted" style="margin:0">Mit diesem Code steigst du auf einem anderen Gerät wieder ein, mit demselben Namen. Er gilt bis zur letzten bestandenen Prüfung.</p><div><span class="codebox">'+code+'</span></div><div><button class="btn sm" data-act="copycode">Code kopieren</button></div><p id="codeMsg" class="muted" style="margin:0" aria-live="polite"></p>':
+    '<p style="margin:0">Deinen Code bekommst du, sobald du eine Prüfung bestanden hast. Er speichert dann deine Fälle, Abzeichen und Notizbuch-Einträge.</p>')+
+    '<div><button class="btn" data-act="closeModal">Schliessen</button></div>');
+}
+function openProfile(){
+  showModal('<h2>Profil</h2><label class="lbl" for="pfName" style="margin:0">Dienstname</label><input class="txt" id="pfName" maxlength="24" value="'+esc(G.name)+'" autocomplete="off">'+
+    '<div class="lbl" style="margin:6px 0 0">Ich bin</div><div class="chips" id="pfG"><button class="chip'+(G.gender==='m'?' on':'')+'" data-g="m">Detektiv</button><button class="chip'+(G.gender==='f'?' on':'')+'" data-g="f">Detektivin</button></div>'+
+    '<p class="small" style="margin:0">Wenn du den Namen änderst, passt dein bisheriger Code nicht mehr dazu.</p><p class="err" id="pfErr"></p>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" style="font-size:17px;padding:6px 16px" data-act="saveprofile">Speichern</button><button class="btn" data-act="closeModal">Abbrechen</button></div>'+
+    '<hr style="border:0;border-top:1px dashed var(--rule);width:100%"><p class="small" style="margin:0">Gemeinsamer Computer? Dann beginne ein neues Profil. Der Spielstand auf diesem Gerät wird gelöscht.</p><div><button class="btn sm alert" data-act="resetask">Neues Profil beginnen</button></div>');
+  let g=G.gender;
+  $('#pfG').addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(!c)return;g=c.getAttribute('data-g');$$('#pfG .chip').forEach(x=>x.classList.toggle('on',x===c));openProfile.g=g;});
+  openProfile.g=g;
+}
+
+/* ---- Ereignisse ---- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.getAttribute('data-act');
+  if(a==='home'){closeNotes();closeModal();renderHome();}
+  else if(a==='open'){closeNotes();openStation(t.getAttribute('data-id'));}
+  else if(a==='startcheck')startCheck();
+  else if(a==='addnotes')addNotes();
+  else if(a==='notes')openNotes();
+  else if(a==='note')openNotes(t.getAttribute('data-id'));
+  else if(a==='copynote')copyNote(t.getAttribute('data-id'),t);
+  else if(a==='closeNotes')closeNotes();
+  else if(a==='code')openCode();
+  else if(a==='profile')openProfile();
+  else if(a==='saveprofile'){
+    const nm=$('#pfName').value.trim();
+    if(nm.length<2){$('#pfErr').textContent='Der Name braucht mindestens 2 Zeichen.';return;}
+    G.name=nm;G.gender=openProfile.g||G.gender;save();closeModal();if(G.view==='home')renderHome();
+  }
+  else if(a==='resetask'){t.textContent='Sicher? Nochmals drücken zum Löschen';t.setAttribute('data-act','resetnow');}
+  else if(a==='resetnow'){try{localStorage.removeItem(LS);}catch(err){}G.done={};G.notes={};G.seen={};G.name='';G.gender='';closeModal();updateTop();renderStart();}
+  else if(a==='cert'){closeNotes();renderCert();}
+  else if(a==='promo')renderPromo(t.getAttribute('data-id'));
+  else if(a==='closeModal')closeModal();
+  else if(a==='copycode'){
+    const c=makeCode(),m=$('#codeMsg');
+    try{navigator.clipboard.writeText(c).then(()=>{m.textContent='Code kopiert.';},()=>{m.textContent='Kopieren nicht möglich. Schreibe den Code ab: '+c;});}
+    catch(err){m.textContent='Kopieren nicht möglich. Schreibe den Code ab: '+c;}
+  }
+  else if(a==='hint'&&R&&!R.done){const hs=hintsFor();if(R.hints<hs.length){R.hints++;updateTools();}}
+
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeNotes();closeModal();}});
+$('#modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+/* ---- Start ---- */
+function start(d){
+  $('#brandLogo').innerHTML=logoSVG();
+  let o=d&&d.state;
+  if(!o){try{o=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){o=null;}}
+  loadObj(o);
+  updateTop();renderHome();
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(d2=>{DL=d2||null;if(G.view==='cert')renderCert();},()=>{});}
+}
+if(hot&&hot.snapshot)hot.snapshot(()=>({state:stateObj()}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
