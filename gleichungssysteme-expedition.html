@@ -21,14 +21,14 @@ LAYOUT: Kopfzeile, Karte als Held, Kapitelseiten mit Niveauwahl, Seitenleiste un
 
 :root{color-scheme:light;
 --bg:#eaf6fb;--ink:#0f2a43;--mut:#4e6680;--card:#fff;--card2:#f3f9fc;--line:#d5e6ef;
---navy:#0b3a5b;--teal:#14b8c4;--gold:#f5b301;--gold2:#f08c00;
+--navy:#0b4f6c;--teal:#14b8c4;--gold:#f5b301;--gold2:#f08c00;
 --lb:#1f5fd1;--lr:#d42f1a;--ok:#0f8a5f;--no:#c2410c;
 --kA:#1f6fd6;--kB:#16a34a;--kD:#ea7a12;--kM:#dc2626;--kZ:#7c3aed;--kP:#d4a106;
 --sh:0 1px 2px rgba(11,58,91,.06),0 12px 30px -14px rgba(11,58,91,.25)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:84px}
-body{margin:0;background:linear-gradient(180deg,#dff3fb 0,#eef8fc 420px,#f4fafd 100%);color:var(--ink);font:16.5px/1.62 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:linear-gradient(180deg,#bdf0f5 0,#dcf7f9 380px,#effafb 900px,#f5fbfc 100%);color:var(--ink);font:16.5px/1.62 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.testing #view,body.testing .top,body.testing #jump{visibility:hidden}
 h1,h2,h3{font-family:Outfit,Lexend,system-ui,sans-serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0 0 .4em;color:var(--navy)}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(23px,2.8vw,30px)}h3{font-size:18px;font-weight:600;margin:0}
@@ -41,12 +41,14 @@ code{font-size:.88em;background:var(--card2);padding:.05em .35em;border-radius:5
 .neu{color:#e06a00;font-weight:600;border-bottom:2px dotted #f2a65a}
 .red{color:#dc2626;font-weight:600}
 /* Kopfzeile */
-.top{position:sticky;top:0;z-index:30;background:rgba(11,58,91,.96);backdrop-filter:blur(10px);color:#fff}
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(90deg,#0b6f8f 0%,#0891b2 45%,#0aa5a8 100%);color:#fff;box-shadow:0 4px 18px -8px rgba(8,145,178,.6)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 0 Q10 8 20 0 T40 0Z' fill='%230a9aad'/%3E%3C/svg%3E") repeat-x}
 .top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:62px}
 .brand{display:flex;align-items:center;gap:10px;font:700 20px Outfit,sans-serif;text-decoration:none;margin-right:auto;color:#fff}
 .nav{display:flex;gap:2px;flex-wrap:wrap}
-.nav a,.nav button{color:#d7ecf7;text-decoration:none;font:600 15px Outfit,sans-serif;padding:9px 15px;border-radius:12px;border:0;background:transparent;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px}
-.nav a.act,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav a,.nav button{color:#effcff;text-decoration:none;font:600 15px Outfit,sans-serif;padding:9px 15px;border-radius:12px;border:0;background:transparent;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.nav a.act,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.2);color:#fff}
+.nrank{display:inline-flex}
 .nav .save{background:var(--gold);color:#1d1400}.nav .save:hover{background:#ffc632;color:#1d1400}
 .nav .pcount{font-weight:700}
 /* Stufen (fix) */
@@ -56,14 +58,14 @@ code{font-size:.88em;background:var(--card2);padding:.05em .35em;border-radius:5
 i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
 .d-b{background:var(--lb)}.d-r{background:var(--lr)}.d-w{background:#fff;border:2px solid #0f2a43}
 /* Held */
-.hero{padding:clamp(24px,4vw,48px) 0 clamp(28px,4vw,48px)}
+.hero{padding:clamp(28px,4vw,52px) 0 clamp(28px,4vw,48px);background:radial-gradient(700px 300px at 90% 0%,rgba(255,236,170,.75),transparent 70%),radial-gradient(800px 380px at 0% 30%,rgba(45,212,191,.35),transparent 70%)}
 .hgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,40px);align-items:end;margin-bottom:clamp(16px,2.5vw,28px)}
-.eyebrow{font:600 14px Outfit,sans-serif;color:#0b84a5;margin-bottom:8px;display:block}
+.eyebrow{font:600 14px Outfit,sans-serif;color:#0f766e;margin-bottom:8px;display:block}
 .pass{background:#fff;border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:var(--sh)}
 .ring{width:92px;height:92px}.ring text{font:700 22px Outfit,sans-serif;fill:var(--navy)}
 .pass b{font:600 18px Outfit,sans-serif;color:var(--navy)}.pass .row{margin:10px 0 0}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mut)}
-.lg{display:inline-flex;align-items:center;gap:8px}.lg i{width:34px;height:0;border-top:5px dotted}.lgm{border-color:#b07a3c!important}.lgr{border-color:#e11d2a!important}.lgw{border-color:#fff!important;filter:drop-shadow(0 0 1px #0b3a5b)}
+.lg{display:inline-flex;align-items:center;gap:8px}.lg i{width:34px;height:0;border-top:5px dotted}.lgm{border-color:#1f5fd1!important}.lgr{border-color:#e11d2a!important}.lgw{border-color:#fff!important;filter:drop-shadow(0 0 1px #0b3a5b)}
 .mapw{border-radius:26px;overflow:hidden;box-shadow:0 24px 50px -24px rgba(11,58,91,.55);border:4px solid #fff}
 .map{display:block;width:100%;height:auto}
 .map .mst{cursor:pointer}.map .med{transition:transform .2s;transform-box:fill-box;transform-origin:center}.map .mst:hover .med,.map .mst:focus .med{transform:scale(1.07)}
@@ -83,12 +85,12 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 .sk{font-size:13px;color:var(--mut)}.sl{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px}
 .mini{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.mini>div{height:100%;background:var(--gold)}
 /* Kapitelkopf */
-.shead{background:radial-gradient(600px 300px at 10% 60%,color-mix(in srgb,var(--glow) 45%,transparent),transparent 70%),linear-gradient(180deg,#d4eff9,#eaf6fb);padding:clamp(22px,3.5vw,44px) 0 clamp(16px,2.5vw,26px)}
+.shead{background:radial-gradient(600px 300px at 10% 60%,color-mix(in srgb,var(--glow) 55%,transparent),transparent 70%),radial-gradient(600px 300px at 100% 0%,rgba(255,236,170,.6),transparent 70%),linear-gradient(180deg,#a5ecf3,#d6f6f8);padding:clamp(22px,3.5vw,44px) 0 clamp(16px,2.5vw,26px)}
 .shead .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
 .shead .art{filter:drop-shadow(0 14px 24px rgba(11,58,91,.3))}
 .shead .lead{color:var(--mut);margin:0}
 /* Niveauwahl */
-.lvband{background:rgba(234,246,251,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
+.lvband{background:linear-gradient(180deg,#d6f6f8,#e6f8fa);background:rgba(234,246,251,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
 .lvpick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .lvq{display:flex;flex-direction:column;flex:1 1 240px}.lvq b{font:600 17px Outfit,sans-serif;color:var(--navy)}
 .lvopts{display:flex;gap:8px;flex-wrap:wrap}
@@ -109,8 +111,8 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 .smedal{margin-top:12px;display:flex;align-items:center;gap:8px;font:600 14px Outfit,sans-serif}
 .sec{margin:0 0 40px}
 .sech{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.sech h2{margin:0}
-.info{display:flex;gap:12px;background:#0b3a5b;color:#e6f3fa;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15.5px}
-.info .ii{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#0b3a5b;font:700 15px Georgia,serif;display:flex;align-items:center;justify-content:center;font-style:italic}
+.info{display:flex;gap:12px;background:linear-gradient(90deg,#0e7490,#0891b2);color:#effcff;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:15.5px}
+.info .ii{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#0e7490;font:700 15px Georgia,serif;display:flex;align-items:center;justify-content:center;font-style:italic}
 .info .neu{color:#ffc58a;border-color:#ffc58a}
 .prose{background:rgba(255,255,255,.6);border-radius:16px;padding:6px 18px;margin:14px 0}
 .teaser{border:2px dashed var(--line);border-radius:18px;padding:14px 16px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.6)}
@@ -125,7 +127,8 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 .cam{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.95);color:var(--navy);border-radius:10px;padding:6px 10px;font:600 13px Lexend,sans-serif;cursor:pointer;min-height:36px}
 .cam:hover{background:#fff7d6}
 .card .cb{padding:12px 18px 2px;background:color-mix(in srgb,var(--kc) 5%,#fff)}.card .wm{padding:6px 18px 18px;background:color-mix(in srgb,var(--kc) 5%,#fff)}.card .wm:empty{padding:0 0 8px}
-.instr{display:flex;gap:10px;align-items:flex-start;font-size:14px;background:#f2f7ff;color:#173b63;padding:8px 18px;border-bottom:1px solid var(--line)}
+.instr{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;background:#f2f7ff;color:#173b63;padding:8px 18px;border-bottom:1px solid var(--line)}
+.instr>div{flex:1 1 auto;min-width:0}.instr b{margin-right:4px}
 .instr.on{background:#f6effb;color:#4b1a6b}.onlogo{flex:none}
 .quote{font-style:italic;font-family:"Source Serif 4",Georgia,serif;font-size:19px}
 .vardef{padding-left:20px}
@@ -232,6 +235,26 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 .rgs{width:100%;max-width:300px;display:block;margin:6px auto}.rc{fill:#fff;stroke:var(--ink);stroke-width:1.5;cursor:pointer}.rc.on{fill:#ffe69a}.rt{font:13px Outfit,sans-serif;fill:var(--mut);pointer-events:none}
 .fig2{margin:12px auto;max-width:360px;text-align:center}.fig2 svg{width:100%;height:auto;border-radius:10px}.fig2 figcaption{font-size:13px;color:var(--mut);margin-top:4px}.slices svg{margin-bottom:8px}
 .gscale{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin:10px 0}.gscale div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut)}.gscale span{width:26px;height:26px;border:1px solid #94a3b8}
+/* CT-Abbildungen */
+.fig2.ct{max-width:460px}.fig2 .slices{display:flex;flex-direction:column;gap:8px;align-items:center}.fig2 .slices svg{max-width:360px}.fig2 .series{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fig2 .rots{display:grid;gap:6px}
+.fig2.ct svg{border:1px solid var(--line)}
+.res3{display:grid;grid-template-columns:repeat(3,52px);gap:0;justify-content:center;border:2px solid #111;width:max-content;margin:0 auto}.res3 span{width:52px;height:52px;display:block}
+/* Medaillen */
+.medal{display:block;filter:drop-shadow(0 4px 6px rgba(11,79,108,.25))}
+.vitrine{display:flex;gap:1px;flex-wrap:nowrap;justify-content:space-between;margin:8px 0 2px;padding:6px 8px;background:linear-gradient(180deg,#f2fbfc,#e2f5f7);border-radius:12px;border:1px solid #c6e8ec}
+.medshow{display:flex;flex-direction:column;align-items:center;margin:10px auto 4px}.medshow .medal{filter:drop-shadow(0 10px 16px rgba(11,79,108,.35))}
+.medlbl{font:700 14px Outfit,sans-serif;padding:3px 12px;border-radius:99px;margin-top:4px}.m1 .medlbl{background:#f6d2ab;color:#5e3410}.m2 .medlbl{background:#e3e8ee;color:#3b4652}.m3 .medlbl{background:#ffe58a;color:#6b4800}
+.ckm{display:flex;flex-direction:column;align-items:center}
+.smedal .medal{display:inline-block}
+/* Ränge & Abzeichen */
+.rkhead{display:flex;gap:14px;align-items:center}.rkname{font:700 26px Outfit,sans-serif;color:var(--navy);line-height:1.1}
+.mini.big{height:12px;margin:10px 0 4px}
+.rshelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.rs{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;color:var(--mut)}.rs.on small{color:var(--navy);font-weight:600}.rbadge.lock{opacity:.55}
+.achs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0 10px}.ach{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;border:1.5px dashed var(--line);border-radius:12px;padding:6px 8px;opacity:.55}
+.ach span{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#cbd5e1;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px Outfit,sans-serif}.ach b{font:600 13px Outfit,sans-serif}.ach small{font-size:11px;color:var(--mut);line-height:1.2}
+.ach.on{opacity:1;border:1.5px solid #f5d36b;background:#fffaf0}.ach.on span{background:linear-gradient(135deg,#ffcc33,#f08c00)}
+.rules{padding-left:1.1em}.streak{display:inline-block;background:#ffedd5;color:#9a3412;border-radius:99px;padding:3px 10px;font:600 13px Outfit,sans-serif}
+.wm.locked{position:relative}.wm.locked>*:not(.failbox){pointer-events:none;opacity:.55}.failbox{background:#fdecea;border:1.5px solid #f5a3a3;color:#7f1d1d;border-radius:12px;padding:10px 14px;margin-top:10px}
 /* Check */
 .ckcard{display:flex;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--sh);border:2px solid #f5d36b}
 #check{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#d4eff9,#eaf6fb);overflow:auto;padding:20px}
@@ -269,7 +292,7 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 #toast.on{transform:translate(-50%,0);visibility:visible}
 #jump{position:fixed;right:18px;bottom:18px;z-index:35;background:var(--gold);color:#1d1400;border:0;border-radius:14px;padding:12px 16px;font:500 14px Lexend,sans-serif;box-shadow:0 10px 24px -8px rgba(11,58,91,.5);cursor:pointer;max-width:min(420px,calc(100vw - 36px));text-align:left}
 @media(max-width:1000px){.sbody{grid-template-columns:1fr}.side{position:static;max-height:none}.side .tks{display:none}.side nav{display:flex;flex-wrap:wrap;gap:4px}.side nav a{border:1px solid var(--line)}.tlayout{grid-template-columns:1fr}.trank{grid-row:auto}.trun{grid-column:auto}}
-@media(max-width:860px){.hgrid{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}.ctgrid{max-width:260px}.lr{grid-template-columns:1fr}.lh{display:none}.lvm{display:inline-flex}.lr .na{display:none}.lvband{position:static}.side{top:70px}}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}.ctgrid{max-width:260px}.lr{grid-template-columns:1fr}.lh{display:none}.lvm{display:inline-flex}.lr .na{display:none}.lvband{background:linear-gradient(180deg,#d6f6f8,#e6f8fa);position:static}.side{top:70px}}
 @media(max-width:700px){.mapw{overflow-x:auto}.map{min-width:760px}}
 @media(max-width:600px){.shead .wrap{grid-template-columns:1fr}.shead .art{width:110px;height:110px}.brand span{display:none}.card .cb,.card .wm{padding-left:12px;padding-right:12px}.instr{padding-left:12px;padding-right:12px}body{font-size:16px}.arow{grid-template-columns:1fr}.lvo{min-width:0;flex:1 1 100%}#jump{left:10px;right:10px;bottom:10px}}
 </style>
@@ -277,7 +300,7 @@ i.d-b,i.d-r,i.d-w,.dotlv{display:inline-block;width:12px;height:12px;border-radi
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#karte"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f5b301"/><circle cx="20" cy="20" r="14.5" fill="#0b3a5b"/><path d="M20 7.5l3.6 12.5L20 32.5 16.4 20z" fill="#fff"/><path d="M20 20h3.6L20 32.5z" fill="#14b8c4"/><circle cx="20" cy="20" r="2" fill="#0b3a5b"/></svg><span>Gleichungs-Expedition</span></a>
- <nav class="nav" aria-label="Hauptnavigation"><a href="#karte">Karte</a><a href="#logbuch">Logbuch</a><a href="#training" id="navtrain" hidden>Training <span class="pcount">0</span> Perlen</a><button class="save" data-save>Speichern</button></nav>
+ <nav class="nav" aria-label="Hauptnavigation"><a href="#karte">Karte</a><a href="#logbuch">Logbuch</a><a href="#training" id="navtrain" hidden><span class="nrank"></span>Training · <span class="pcount">0</span> Perlen</a><button class="save" data-save>Speichern</button></nav>
 </div></header>
 <main id="view"><section class="hero"><div class="wrap"><h1>Die Gleichungs-Expedition</h1><p class="lead">Die Karte wird geladen …</p></div></section></main>
 <button id="jump" hidden></button>
@@ -633,7 +656,7 @@ const kindTag=k=>{const[n,p]=KIND[k]||KIND.info;return `<span class="kind kind-$
 /* ===== Zustand, Speicher-Code, Hilfen ===== */
 const LV={b:'Grundlagen',r:'Fortgeschritten',w:'Experten'};
 const LORD={b:0,r:1,w:2};
-const S0=()=>({route:{},done:{},medal:{},tc:{},since:{},pearls:0,streak:0,tseen:0});
+const S0=()=>({route:{},done:{},medal:{},tc:{},since:{},pearls:0,streak:0,bstreak:0,tseen:0});
 let S=S0();
 const KEY='gls-expedition-v3';
 function loadLocal(){try{const j=localStorage.getItem(KEY);if(j)S=Object.assign(S0(),JSON.parse(j))}catch(e){}}
@@ -663,10 +686,10 @@ function stepsHtml(steps){return `<ol class="steps">${steps.map(s=>`<li><div cla
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 function taskIds(){return STATIONS.flatMap(s=>s.sec.flatMap(x=>x.items.filter(i=>i.task).map(i=>i.id)))}
 function encodeCode(){
-  const ids=taskIds();const N=STATIONS.length;const bytes=[3];
+  const ids=taskIds();const N=STATIONS.length;const bytes=[4];
   const pack2=f=>{for(let i=0;i<Math.ceil(N/4);i++){let by=0;for(let j=0;j<4;j++){const s=STATIONS[i*4+j];by|=(s?f(s):0)<<(2*j)}bytes.push(by)}};
   pack2(s=>S.route[s.id]?LORD[S.route[s.id]]+1:0);pack2(s=>S.medal[s.id]||0);pack2(s=>Math.min(3,S.since[s.id]||0));
-  bytes.push(S.tseen?1:0);const pe=Math.min(65535,S.pearls|0);bytes.push(pe>>8,pe&255);
+  bytes.push(S.tseen?1:0);bytes.push(Math.min(255,S.bstreak||0));const pe=Math.min(65535,S.pearls|0);bytes.push(pe>>8,pe&255);
   STATIONS.forEach(s=>bytes.push(Math.min(255,S.tc[s.id]||0)));
   for(let i=0;i<ids.length;i+=8){let by=0;for(let j=0;j<8;j++)if(S.done[ids[i+j]])by|=1<<j;bytes.push(by)}
   let cs=7;bytes.forEach((b,i)=>cs=(cs*31+b+i)&255);bytes.push(cs);
@@ -678,14 +701,14 @@ function decodeCode(code){
   let c=String(code).toUpperCase().replace(/^GLS/,'').replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
   let bits='';for(const ch of c){const v=B32.indexOf(ch);if(v<0)throw new Error('Ungültiges Zeichen: '+ch);bits+=v.toString(2).padStart(5,'0')}
   const bytes=[];for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));
-  const ids=taskIds();const N=STATIONS.length;const g=Math.ceil(N/4);const need=1+3*g+3+N+Math.ceil(ids.length/8)+1;
+  const ids=taskIds();const N=STATIONS.length;const g=Math.ceil(N/4);const need=1+3*g+4+N+Math.ceil(ids.length/8)+1;
   if(bytes.length<need)throw new Error('Der Code ist zu kurz.');
   const b=bytes.slice(0,need);let cs=7;b.slice(0,-1).forEach((x,i)=>cs=(cs*31+x+i)&255);
-  if(cs!==b[need-1]||b[0]!==3)throw new Error('Der Code stimmt nicht – bitte genau abtippen.');
+  if(cs!==b[need-1]||b[0]!==4)throw new Error('Der Code stimmt nicht – bitte genau abtippen.');
   let p=1;const un=()=>{const o={};STATIONS.forEach((s,k)=>{o[s.id]=(b[p+(k>>2)]>>(2*(k&3)))&3});p+=g;return o};
   const r=un(),md=un(),si=un();const o=S0();
   STATIONS.forEach(s=>{if(r[s.id])o.route[s.id]='brw'[r[s.id]-1];if(md[s.id])o.medal[s.id]=md[s.id];if(si[s.id])o.since[s.id]=si[s.id]});
-  o.tseen=b[p++];o.pearls=(b[p]<<8)|b[p+1];p+=2;STATIONS.forEach(s=>{const v=b[p++];if(v)o.tc[s.id]=v});
+  o.tseen=b[p++];o.bstreak=b[p++];o.pearls=(b[p]<<8)|b[p+1];p+=2;STATIONS.forEach(s=>{const v=b[p++];if(v)o.tc[s.id]=v});
   ids.forEach((id,i)=>{if(b[p+(i>>3)]&(1<<(i&7)))o.done[id]=1});
   return o;
 }
@@ -788,6 +811,7 @@ W.candidates=(el,c,x)=>{
     wrap.append(b)});
   const f=h(`<div class="row"><button class="btn">${c.multi?'Auswahl prüfen':'Das ist die Lösung'}</button><span class="fb"></span></div>`);
   $('button',f).onclick=()=>{const ok=sel.size===c.ok.length&&c.ok.every(i=>sel.has(i));
+    if(!ok&&sel.size&&x.fail){x.fail('Richtig wäre: '+c.ok.map(i=>M('('+c.cands[i].join(',')+')')).join(', '));return}
     fb($('.fb',f),ok,ok?'Richtig!':(sel.size?'Noch nicht. Bei einer Lösung leuchten alle Lämpchen.':'Wähle zuerst aus.'));if(ok)x.done()};
   el.append(h(`<p class="sm">Tippe ein Zahlen${c.vars.length===3?'tripel':'paar'} an – es wird eingesetzt. ${c.multi?'Wähle alle passenden aus.':''}</p>`),wrap,out,f);
 };
@@ -801,7 +825,7 @@ W.quiz=(el,c,x)=>{
     qq.o.forEach((o,oi)=>{const b=h(`<button class="opt">${T(o)}</button>`);
       b.onclick=()=>{if(st[qi])return;
         if(multi){b.classList.toggle('sel');chosen.has(oi)?chosen.delete(oi):chosen.add(oi);return}
-        const ok=oi===qq.ok;b.classList.add(ok?'right':'wrong');fb($('.fb',box),ok,(ok?'Richtig. ':'Nicht ganz. ')+(ok&&qq.e?T(qq.e):''));
+        const ok=oi===qq.ok;if(!ok&&x.fail){b.classList.add('wrong');x.fail('Richtig wäre: '+T(qq.o[qq.ok]));return}b.classList.add(ok?'right':'wrong');fb($('.fb',box),ok,(ok?'Richtig. ':'Nicht ganz. ')+(ok&&qq.e?T(qq.e):''));
         if(ok){st[qi]=1;right++;if(right===n)x.done()}};
       $('.opts',box).append(b)});
     if(multi){const b=h('<button class="btn sm2">Prüfen</button>');b.onclick=()=>{if(st[qi])return;
@@ -1046,7 +1070,7 @@ W.classify=(el,c,x)=>{
       area.append(h(`<p class="sm">Schreibe ${dep.map(v=>M(v)).join(' und ')} als Term in ${M(fr)}, z.B. <code>3${fr}-7</code>.</p>`))}
     const b=h('<button class="btn">Prüfen</button>');b.onclick=check;area.append(b)}
   function check(){
-    if(chosen!==c.type){fb($('.fb',f),false,'Die Art der Lösungsmenge stimmt nicht.');return}
+    if(chosen!==c.type){if(x.fail){x.fail('Richtig wäre: '+types.find(t=>t[0]===c.type)[1]+'.');return}fb($('.fb',f),false,'Die Art der Lösungsmenge stimmt nicht.');return}
     let ok=true;
     if(chosen==='unique')ok=$$('input',area).every((z,i)=>sameNum(z.value,Q.of(c.sol[i])));
     if(chosen==='inf'){const fr=c.free||vars[vars.length-1];const dep=vars.filter(v=>v!==fr);ok=$$('input',area).every((z,i)=>sameExpr(z.value,e=>c.expr[dep[i]](e[fr]),[fr]))}
@@ -1147,6 +1171,7 @@ W.model=(el,c,x)=>{
   const s4=h(`<div class="mstep" hidden><div class="ms">4 · Antwort</div><p class="ansx"></p></div>`);
   el.append(s1,s2,s3,s4);
   $('button',s1).onclick=()=>{const ok=$$('select',s1).every((z,i)=>z.selectedIndex-1===c.vok[i]);
+    if(!ok&&x.fail&&$$('select',s1).every(z=>z.selectedIndex>0)){x.fail('Richtig wäre: '+c.vopt.map((o,i)=>M(vars[i])+' = '+esc(o[c.vok[i]])).join(', '));return}
     fb($('.fb',s1),ok,ok?'Präzise definiert.':'Noch nicht präzise. Achte auf Einheit und Bedeutung.');if(ok){s2.hidden=false;toView(s2)}};
   $('button',s2).onclick=()=>{
     const vals=$$('.gfr',s2).map(r=>$$('input',r).map(z=>{try{return numVal(z.value)}catch(e){return NaN}}));const used=new Set();
@@ -1391,33 +1416,96 @@ FIG.CASES=()=>{
   return `<div class="cases">${box(L(5,70,95,10,'#e11d2a')+L(5,20,95,65,'#1d4ed8')+`<circle cx="${ix.toFixed(2)}" cy="${iy.toFixed(2)}" r="4.5" fill="#0b3a5b"/>`,'genau eine Lösung','verschiedene Steigungen – ein Schnittpunkt')}
   ${box(L(5,60,95,15,'#e11d2a')+L(5,75,95,30,'#1d4ed8'),'keine Lösung','gleiche Steigung, verschiedene Achsenabschnitte – parallel')}
   ${box(L(5,65,95,15,'#e11d2a',7)+L(5,65,95,15,'#1d4ed8',2.5,1),'unendlich viele Lösungen','identische Geraden')}</div>`};
-/* Röntgenbild (schematisch) */
-FIG.XRAY=()=>`<figure class="fig2"><svg viewBox="0 0 220 170" role="img" aria-label="Schematisches Röntgenbild einer Hand"><rect width="220" height="170" rx="10" fill="#101a24"/>
-<path d="M70 165 Q62 120 70 95 L60 40 Q58 30 66 30 Q73 30 75 40 L84 85 L86 22 Q87 12 95 12 Q103 12 103 22 L104 82 L110 18 Q112 8 120 9 Q128 10 127 20 L124 84 L134 34 Q137 25 144 27 Q151 30 149 39 L140 95 L160 78 Q168 72 174 78 Q178 84 172 92 L140 128 Q132 150 130 165Z" fill="#3a4b5a" opacity=".9"/>
-<g stroke="#e8eef3" stroke-width="5" stroke-linecap="round" opacity=".92"><path d="M95 160 L92 110"/><path d="M110 160 L114 110"/><path d="M90 104 L70 48"/><path d="M98 102 L94 26"/><path d="M110 102 L118 22"/><path d="M120 104 L141 40"/><path d="M126 112 L165 84"/></g>
-<g fill="#e8eef3" opacity=".9"><circle cx="92" cy="106" r="5"/><circle cx="104" cy="104" r="5"/><circle cx="116" cy="106" r="5"/></g></svg><figcaption>Knochen schwächen die Strahlen stark ab und erscheinen hell.</figcaption></figure>`;
-/* Kopf seitlich mit Schnittlinien */
-FIG.HEAD=()=>`<figure class="fig2"><svg viewBox="0 0 240 200" role="img" aria-label="Röntgenaufnahme des Kopfes mit markierten Querschnitten"><rect width="240" height="200" rx="10" fill="#101a24"/>
-<path d="M70 170 Q40 120 55 80 Q70 30 125 28 Q185 28 195 85 Q200 120 180 140 L172 168 Q150 182 120 178Z" fill="#3a4b5a"/>
-<path d="M62 120 Q55 80 75 55 Q105 30 140 36 Q180 45 186 88 Q190 115 175 132" fill="none" stroke="#e8eef3" stroke-width="7" opacity=".85"/>
-<path d="M150 150 Q160 160 175 150" stroke="#e8eef3" stroke-width="5" fill="none" opacity=".7"/>
-${Array.from({length:12},(_,i)=>{const y=48+i*10;const hi=i===9;return `<line x1="40" y1="${y-14}" x2="205" y2="${y+10}" stroke="${hi?'#ffcc33':'#8fd3ff'}" stroke-width="${hi?2.2:.9}" opacity="${hi?1:.6}"/><text x="210" y="${y+13}" font-size="9" fill="${hi?'#ffcc33':'#8fd3ff'}" font-family="Lexend,sans-serif">${i+1}</text>`}).join('')}
-</svg><figcaption>Markierte Querschnitte; Nummer 10 ist hervorgehoben.</figcaption></figure>`;
-/* zwei CT-Schnitte */
-FIG.SLICES=()=>{const sl=(bleed)=>`<svg viewBox="0 0 160 130"><rect width="160" height="130" rx="8" fill="#0b1118"/>
-<ellipse cx="80" cy="65" rx="58" ry="52" fill="#eef2f5"/><ellipse cx="80" cy="65" rx="50" ry="44" fill="#8a949c"/>
-${Array.from({length:60},(_,i)=>{const a=i*2.4,r=8+(i*7)%38;return `<circle cx="${(80+Math.cos(a)*r).toFixed(1)}" cy="${(65+Math.sin(a)*r*.85).toFixed(1)}" r="1.6" fill="#a2acb3" opacity=".7"/>`}).join('')}
-<path d="M66 50 Q58 62 66 78 Q70 70 72 60Z" fill="#2c343b"/><path d="M94 50 Q102 62 94 78 Q90 70 88 60Z" fill="#2c343b"/>
-${bleed?'<ellipse cx="104" cy="88" rx="14" ry="10" fill="#c9d0d5"/>':''}</svg>`;
-  return `<figure class="fig2 slices">${sl(false)}${sl(true)}<figcaption>Oben: gesunder Querschnitt. Unten: mit Hirnblutung (heller, eiförmiger Fleck).</figcaption></figure>`};
-/* Modell mit neun Quadraten */
-FIG.CTGRID1=()=>`<figure class="fig2"><svg viewBox="0 0 260 120" role="img" aria-label="Neun Quadrate zwischen Strahlenquelle und Strahlenempfänger"><rect x="8" y="10" width="22" height="100" fill="#e2e8f0" stroke="#0f2a43"/><text x="19" y="22" text-anchor="middle" font-size="9" font-family="Lexend,sans-serif">SQ</text>
-<rect x="230" y="10" width="22" height="100" fill="#e2e8f0" stroke="#0f2a43"/><text x="241" y="22" text-anchor="middle" font-size="9" font-family="Lexend,sans-serif">SE</text>
-${[0,1,2].map(r=>[0,1,2].map(k=>`<rect x="${85+k*30}" y="${15+r*30}" width="30" height="30" fill="#fff" stroke="#0f2a43"/><text x="${89+k*30}" y="${25+r*30}" font-size="8" font-family="Lexend,sans-serif">${r*3+k+1}</text>`).join('')).join('')}
-<line x1="30" y1="30" x2="230" y2="30" stroke="#ef4444" stroke-width="2" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ef4444"/></marker></defs>
-<text x="40" y="26" font-size="9" font-family="Lexend,sans-serif">20</text><text x="214" y="26" font-size="9" font-family="Lexend,sans-serif">2</text></svg><figcaption>SQ: Strahlenquelle, SE: Strahlenempfänger</figcaption></figure>`;
+/* ---- CT-Kapitel: Abbildungen nach Vorlage ---- */
+const fx=(s,cap)=>`<figure class="fig2 ct">${s}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+/* Rauschen für Hirngewebe */
+function speckle(cx,cy,rx,ry,n,seed,col,op){let s='',r=seed;for(let i=0;i<n;i++){r=(r*9301+49297)%233280;const a=r/233280*6.283;r=(r*9301+49297)%233280;const d=Math.sqrt(r/233280);
+  s+=`<rect x="${(cx+Math.cos(a)*rx*d).toFixed(1)}" y="${(cy+Math.sin(a)*ry*d).toFixed(1)}" width="1.6" height="1.6" fill="${col}" opacity="${op}"/>`}return s}
+/* Röntgenaufnahme Kopf seitlich mit Querschnitten */
+FIG.HEAD=()=>fx(`<svg viewBox="0 0 330 260" role="img" aria-label="Seitliche Röntgenaufnahme des Kopfes mit eingezeichneten Querschnitten 1 bis 12"><rect width="330" height="260" fill="#050505"/>
+<defs><radialGradient id="hd" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#151515"/></radialGradient></defs>
+<path d="M78 150 C62 95 90 42 150 30 C205 20 252 45 262 92 C268 118 262 135 258 148 L262 160 C270 168 270 176 262 180 L258 196 C256 210 246 214 236 212 L222 226 C214 236 196 236 186 230 L170 220 C150 214 140 200 136 186 L120 196 C100 190 86 176 78 150Z" fill="url(#hd)"/>
+<path d="M84 148 C70 98 96 48 150 37 C202 28 246 52 255 95 C259 115 256 130 252 142" fill="none" stroke="#e8e8e8" stroke-width="6"/>
+<path d="M92 144 C80 102 104 58 151 48 C198 40 236 62 244 98 C247 114 245 126 242 136" fill="none" stroke="#bdbdbd" stroke-width="2.2"/>
+<path d="M92 144 C110 150 130 148 148 140 C170 132 200 134 226 140 C238 143 246 140 252 142" fill="none" stroke="#cfcfcf" stroke-width="3"/>
+<ellipse cx="222" cy="128" rx="16" ry="13" fill="none" stroke="#d9d9d9" stroke-width="2.5"/>
+<path d="M252 142 C262 152 266 166 258 176 L252 182" fill="none" stroke="#d9d9d9" stroke-width="3"/>
+<path d="M200 178 C214 186 236 186 252 182 M206 196 L246 194" stroke="#cfcfcf" stroke-width="2.5" fill="none"/>
+${[0,1,2,3,4,5,6].map(i=>`<rect x="${212+i*5.5}" y="${186+(i%2)}" width="4.5" height="9" rx="1" fill="#f2f2f2"/>`).join('')}
+<path d="M150 190 C168 212 196 226 224 222 L238 210 C220 214 196 210 178 196" fill="none" stroke="#e0e0e0" stroke-width="4"/>
+${[0,1,2,3,4].map(i=>`<rect x="${122-i*2}" y="${170+i*16}" width="20" height="12" rx="3" fill="#bdbdbd" opacity=".85"/>`).join('')}
+<ellipse cx="160" cy="166" rx="10" ry="7" fill="#9e9e9e" opacity=".6"/>
+${Array.from({length:12},(_,i)=>{const yR=40+i*11,yL=yR+24;const hi=i===9;return `<line x1="60" y1="${yL}" x2="282" y2="${yR}" stroke="#fff" stroke-width="${hi?1.6:.8}" opacity="${hi?1:.75}"/><text x="288" y="${yR+3}" font-size="8" fill="#fff" font-family="Lexend,sans-serif">${i+1}</text>`}).join('')}
+<rect x="232" y="6" width="86" height="18" fill="#f8c9c9" stroke="#c00" stroke-width="1"/><text x="275" y="19" text-anchor="middle" font-size="10" font-family="Lexend,sans-serif" fill="#111">Querschnitt 10</text>
+<path d="M270 25 L258 132" stroke="#e11d2a" stroke-width="2.5"/><path d="M252 124 L258 136 L264 125Z" fill="#e11d2a"/></svg>`,'Röntgenaufnahme: Die Knochen erscheinen hell. Eingezeichnet sind die gewünschten Querschnitte.');
+/* axialer CT-Schnitt */
+function ctSlice(bleed,seed,w=300,label=true){
+  return `<svg viewBox="0 0 300 230"><rect width="300" height="230" fill="#000"/>
+  ${label?`<text x="8" y="14" font-size="7" fill="#ddd" font-family="monospace">0000260${bleed?'86':'14'}-10</text><text x="8" y="24" font-size="6" fill="#999" font-family="monospace">ST 10 · KV 120</text><text x="232" y="38" font-size="12" fill="#eee" font-family="Lexend,sans-serif">R</text>
+  <defs><linearGradient id="gb${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect x="252" y="26" width="7" height="120" fill="url(#gb${seed})" stroke="#666" stroke-width=".5"/>`:''}
+  <ellipse cx="135" cy="118" rx="70" ry="88" fill="#f4f4f4"/><ellipse cx="135" cy="118" rx="62" ry="80" fill="#c8c8c8"/><ellipse cx="135" cy="118" rx="58" ry="76" fill="#7d7d7d"/>
+  ${speckle(135,118,56,74,520,seed,'#9a9a9a',.7)}${speckle(135,118,56,74,260,seed+7,'#616161',.6)}
+  ${Array.from({length:22},(_,i)=>{const a=i/22*6.283;const x=135+Math.cos(a)*50,y=118+Math.sin(a)*67;return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(-Math.cos(a)*9).toFixed(1)} ${(-Math.sin(a)*4).toFixed(1)} ${(-Math.cos(a)*12+Math.sin(a)*4).toFixed(1)} ${(-Math.sin(a)*12-Math.cos(a)*3).toFixed(1)}" stroke="#555" stroke-width="1.3" fill="none"/>`}).join('')}
+  <path d="M131 86 C118 88 108 100 110 118 C112 128 118 134 124 136 C118 126 117 112 121 104 C124 98 128 95 133 94Z" fill="#141414"/><path d="M139 86 C152 88 162 100 160 118 C158 128 152 134 146 136 C152 126 153 112 149 104 C146 98 142 95 137 94Z" fill="#141414"/>
+  <path d="M120 150 q6 -6 10 2 M150 150 q-6 -6 -10 2" stroke="#1c1c1c" stroke-width="3" fill="none"/>
+  <circle cx="122" cy="146" r="2.6" fill="#fff"/><circle cx="148" cy="146" r="2.6" fill="#fff"/><rect x="133" y="124" width="4" height="12" fill="#2a2a2a"/>
+  ${bleed?`<ellipse cx="88" cy="122" rx="17" ry="25" fill="#d6d6d6"/><ellipse cx="88" cy="122" rx="17" ry="25" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>${speckle(88,122,15,23,40,seed+3,'#c2c2c2',.8)}`:''}
+  </svg>`}
+FIG.SLICES=()=>fx(`<div class="slices">${ctSlice(false,11)}${ctSlice(true,23)}</div>`,'Querschnitt 10 bei zwei Menschen. Unten: Hirnblutung (heller, eiförmiger Fleck).');
+FIG.SERIES=()=>{const one=(i)=>{const r=[12,19,16][i],cx=[166,168,166][i],cy=[66,70,74][i];return `<svg viewBox="0 0 230 190"><rect width="230" height="190" fill="#000"/><ellipse cx="115" cy="95" rx="78" ry="86" fill="#f2f2f2"/><ellipse cx="115" cy="95" rx="70" ry="78" fill="#7d7d7d"/>${speckle(115,95,68,76,420,31+i,'#9a9a9a',.7)}
+  <path d="M106 62 C92 70 88 88 96 104 C100 92 102 80 111 74Z" fill="#141414"/><path d="M124 62 C138 70 142 88 134 104 C130 92 128 80 119 74Z" fill="#141414"/><circle cx="100" cy="128" r="2.5" fill="#fff"/><circle cx="130" cy="128" r="2.5" fill="#fff"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*1.25}" fill="#dcdcdc"/></svg>`};return fx(`<div class="series">${[0,1,2].map(one).join('')}</div>`,'Bilder mehrerer paralleler Schichten: Die Blutung lässt sich über die Schichten verfolgen.')};
+/* Messung: Skizze und parallele Strahlen */
+FIG.SCANNER=()=>fx(`<svg viewBox="0 0 360 220" role="img" aria-label="Skizze: Strahlenquelle und Strahlenempfänger drehen sich um den Kopf"><rect width="360" height="220" fill="#fff"/>
+<g fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round">
+<ellipse cx="180" cy="120" rx="150" ry="34" stroke-dasharray="3 4"/>
+<path d="M150 60 C170 44 210 46 222 66 C230 80 226 96 232 104 L224 108 L226 118 L218 122 C216 134 206 140 194 138 L186 160 L150 168 L140 150 C126 140 124 110 130 90 C134 76 140 66 150 60Z"/>
+<path d="M146 92 C170 84 206 86 226 96" stroke-width="5" stroke="#8a8a8a"/>
+<path d="M150 168 C140 190 120 200 96 206 M186 160 C200 182 230 196 260 204"/>
+<path d="M60 128 L40 140 M60 128 a10 10 0 1 1 -4 -14"/><path d="M62 126 L300 104" stroke-width="2.2"/>
+<rect x="296" y="92" width="22" height="24" rx="3"/><path d="M318 104 L330 96 L330 70"/>
+<rect x="302" y="14" width="50" height="44" rx="4"/><rect x="310" y="20" width="34" height="30"/><circle cx="327" cy="35" r="11" stroke="#555"/>
+<path d="M200 166 l-14 8 m14 -8 l-4 14" stroke-width="1.4"/></g>
+<text x="40" y="160" font-size="12" font-family="Lexend,sans-serif">SQ</text><text x="292" y="86" font-size="12" font-family="Lexend,sans-serif">SE</text></svg>`,'');
+FIG.RAYS=()=>fx(`<svg viewBox="0 0 420 200" role="img" aria-label="Parallele Strahlen durch eine Körperschicht"><rect width="420" height="200" fill="#fff"/>
+<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#111"/></marker></defs>
+<g transform="translate(70 110)"><ellipse rx="52" ry="18" fill="#fff" stroke="#111" stroke-width="1.4"/><ellipse cy="6" rx="52" ry="18" fill="none" stroke="#111" stroke-width="1.2"/><text x="-28" y="5" font-size="11" font-family="Lexend,sans-serif" transform="rotate(-8)">Körperschicht</text>
+${[0,1,2,3,4,5].map(i=>`<line x1="${-52+i*14}" y1="${56}" x2="${-14+i*14}" y2="-70" stroke="#111" stroke-width="1" ${i>0&&i<5?'':''} stroke-dasharray="${''}" marker-end="url(#ah)"/>`).join('')}</g>
+<rect x="160" y="32" width="22" height="140" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="164" y="46" font-size="10" font-family="Lexend,sans-serif">SQ</text>
+<rect x="372" y="32" width="22" height="140" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="375" y="46" font-size="10" font-family="Lexend,sans-serif">SE</text>
+<circle cx="278" cy="102" r="46" fill="none" stroke="#111" stroke-width="1.2"/>
+${[0,1,2,3,4,5,6].map(i=>`<line x1="182" y1="${62+i*13}" x2="370" y2="${62+i*13}" stroke="#111" stroke-width="1.2" marker-end="url(#ah)"/>`).join('')}
+${[0,1,2,3,4,5,6].map(i=>`<line x1="182" y1="${55+i*13}" x2="368" y2="${38+i*13}" stroke="#111" stroke-width=".8" stroke-dasharray="1.5 3"/>`).join('')}
+<path d="M392 28 q14 -10 12 -24" fill="none" stroke="#111" stroke-width="1.2" marker-end="url(#ah)"/><path d="M162 176 q-14 10 -12 22" fill="none" stroke="#111" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="250" y="186" font-size="10" font-family="Lexend,sans-serif">SQ : Strahlenquelle</text><text x="250" y="198" font-size="10" font-family="Lexend,sans-serif">SE : Strahlenempfänger</text></svg>`,'Viele parallele Strahlen; danach wird die Apparatur in kleinen Schritten gedreht.');
+/* Modell 3×3 */
+const grid3=(x0,y0,s)=>[0,1,2].map(r=>[0,1,2].map(k=>`<rect x="${x0+k*s}" y="${y0+r*s}" width="${s}" height="${s}" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="${x0+k*s+5}" y="${y0+r*s+12}" font-size="10" font-family="Lexend,sans-serif">${r*3+k+1}</text>`).join('')).join('');
+const arrowDefs='<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#111"/></marker></defs>';
+const rayRow=(y,x0,x1,inp,out,gx0,gx1)=>`<line x1="${x0}" y1="${y}" x2="${gx0}" y2="${y}" stroke="#111" stroke-width="3"/><line x1="${gx0}" y1="${y}" x2="${gx1}" y2="${y}" stroke="#111" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="${gx1}" y1="${y}" x2="${x1}" y2="${y}" stroke="#111" stroke-width="1.2" marker-end="url(#ah2)"/><text x="${x0+10}" y="${y-5}" font-size="13" font-family="Lexend,sans-serif">${inp}</text><text x="${x1-18}" y="${y-5}" font-size="13" font-family="Lexend,sans-serif">${out}</text>`;
+FIG.CTGRID1=()=>fx(`<svg viewBox="0 0 380 140" role="img" aria-label="Neun Quadrate mit einem Strahl durch die Quadrate 1, 2 und 3">${arrowDefs}<rect width="380" height="140" fill="#fff"/>
+<rect x="6" y="6" width="30" height="120" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="10" y="22" font-size="11" font-family="Lexend,sans-serif">SQ</text>
+<rect x="226" y="6" width="30" height="120" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="230" y="22" font-size="11" font-family="Lexend,sans-serif">SE</text>
+${grid3(84,12,38)}${rayRow(31,36,224,20,2,84,198)}
+<text x="266" y="24" font-size="10" font-family="Lexend,sans-serif">SQ: Strahlenquelle</text><text x="266" y="38" font-size="10" font-family="Lexend,sans-serif">SE: Strahlenempfänger</text></svg>`,'');
+FIG.RAYS3=()=>fx(`<svg viewBox="0 0 330 160" role="img" aria-label="Drei parallele Strahlen durch die drei Zeilen">${arrowDefs}<rect width="330" height="160" fill="#fff"/>
+<rect x="4" y="6" width="34" height="148" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="9" y="24" font-size="13" font-family="Lexend,sans-serif">SQ</text>
+<rect x="290" y="6" width="34" height="148" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="295" y="24" font-size="13" font-family="Lexend,sans-serif">SE</text>
+${grid3(100,12,46)}${rayRow(35,38,288,20,2,100,238)}${rayRow(81,38,288,20,6,100,238)}${rayRow(127,38,288,20,2,100,238)}</svg>`,'');
+function rotFig(title,ang,ins,outs,y0){const s=34,x0=130;const rad=ang*Math.PI/180,ux=Math.cos(rad),uy=Math.sin(rad),nx=-uy,ny=ux;const cx=x0+1.5*s,cy=y0+1.5*s;
+  let g=`<text x="4" y="14" font-size="11" font-family="Lexend,sans-serif">${title}</text>`;
+  const box=(px,py,lbl)=>`<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${ang})"><rect x="-10" y="-52" width="20" height="104" fill="#fff" stroke="#111" stroke-width="1.2"/></g><text x="${(px+nx*-60).toFixed(1)}" y="${(py+ny*-60+4).toFixed(1)}" font-size="11" font-family="Lexend,sans-serif" text-anchor="middle">${lbl}</text>`;
+  g+=box(cx-ux*98,cy-uy*98,'SQ')+box(cx+ux*92,cy+uy*92,'SE')+grid3(x0,y0,s);
+  [-26,0,26].forEach((o,i)=>{const px=cx+nx*o,py=cy+ny*o;const ax=px-ux*88,ay=py-uy*88,mx=px-ux*58,my=py-uy*58,bx=px+ux*82,by=py+uy*82;
+    g+=`<line x1="${ax}" y1="${ay}" x2="${mx}" y2="${my}" stroke="#111" stroke-width="3"/><line x1="${mx}" y1="${my}" x2="${bx}" y2="${by}" stroke="#111" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#ah2)"/>
+    <text x="${(ax+nx*9).toFixed(1)}" y="${(ay+ny*9+4).toFixed(1)}" font-size="11" font-family="Lexend,sans-serif" text-anchor="middle">${ins[i]}</text><text x="${(bx-nx*9).toFixed(1)}" y="${(by-ny*9+4).toFixed(1)}" font-size="11" font-family="Lexend,sans-serif" text-anchor="middle">${outs[i]}</text>`});
+  return g}
+FIG.ROT=()=>fx(`<div class="rots"><svg viewBox="0 0 330 215">${arrowDefs}<rect width="330" height="215" fill="#fff"/>${rotFig('Nach einer ersten Drehung:',-28,[20,20,20],[3,5,8],52)}</svg><svg viewBox="0 0 330 240">${arrowDefs}<rect width="330" height="240" fill="#fff"/>${rotFig('Nach einer weiteren Drehung:',-45,[20,20,20],[8,7,6],72)}</svg></div>`,'Nach zwei Drehungen: 6 weitere Messungen.');
+FIG.RESULT=()=>fx(`<div class="res3">${CT_SOL.map(v=>`<span style="background:${gray(v)}"></span>`).join('')}</div>`,'Das berechnete Bild der Schicht (Grautöne zu 6, 7, 5, 5, 2, 7, 6, 7, 5).');
+FIG.PIXEL=()=>{let s='';const W=42,H=24;for(let r=0;r<H;r++)for(let c=0;c<W;c++){const dx=c-W/2,dy=r;let v=110+((c*37+r*61)%60)-30;
+  if(c<3||c>W-4)v=235;if(Math.abs(Math.abs(dx)-4-dy*0.35)<1.6&&dy<14)v=35;if(Math.abs(dx)<1.2&&dy>8&&dy<20)v=40;s+=`<rect x="${c*8}" y="${r*8}" width="8" height="8" fill="rgb(${v},${v},${v})"/>`}
+  return fx(`<svg viewBox="0 0 336 192" role="img" aria-label="Vergrösserter Ausschnitt eines CT-Bildes aus vielen Quadrätchen">${s}</svg>`,'Vergrössert: Ein CT-Bild besteht aus Tausenden von Quadrätchen.')};
 /* Grautonskala */
-FIG.GRAYSCALE=()=>`<div class="gscale">${Array.from({length:13},(_,i)=>`<div><span style="background:${gray(i)}"></span>${i}</div>`).join('')}</div>`;
+FIG.GRAYSCALE=()=>`<figure class="fig2"><div class="gscale">${Array.from({length:13},(_,i)=>`<div><span style="background:${gray(i)}"></span>${i}</div>`).join('')}</div><figcaption>Grautonskala</figcaption></figure>`;
 
 /* ===== Kapitel-Checks (ohne Nachschlagen) ===== */
 const sysQ=(A,b,v=['x','y'])=>SYS(A.map((r,i)=>fmtEq(r,b[i],v)));
@@ -1476,7 +1564,19 @@ const CHECKS={
    {l:'w',q:'Wie lang ist der Weg eines Strahls mit Steigung 1 durch eine Zelle der Seitenlänge 1 (Diagonale)?',num:[Math.SQRT2],vars:['Länge'],tol:0.006}]
 };
 const MEDAL=['','Bronze','Silber','Gold'];
-const medalSvg=(m,s=26)=>m?`<svg class="medal" viewBox="0 0 40 48" width="${s}" height="${s*1.2}" aria-label="${MEDAL[m]}-Medaille"><path d="M12 0h7l-4 16h-7zM21 0h7l3 16h-7z" fill="#1d4ed8"/><path d="M16 0h3l-2 16h-3zM24 0h3l2 16h-3z" fill="#e11d2a"/><circle cx="20" cy="30" r="15" fill="${['','#c27c3e','#b8c2cc','#f5b301'][m]}" stroke="${['','#8a5324','#7f8a95','#b07d00'][m]}" stroke-width="2.5"/><path d="M20 21l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#fff" opacity=".85"/></svg>`:'';
+let MEDN=0;
+const MEDC={1:['#f6d2ab','#c98447','#8c5223','#5e3410'],2:['#ffffff','#cfd6de','#8f9aa6','#5b6570'],3:['#fff4b8','#ffcc33','#d99a00','#8a5d00']};
+function medalSvg(m,s=26,num){if(!m)return '';const u='md'+(++MEDN);const [c0,c1,c2,c3]=MEDC[m];
+  return `<svg class="medal" viewBox="0 0 64 84" width="${s}" height="${Math.round(s*84/64)}" role="img" aria-label="${MEDAL[m]}-Medaille"><defs>
+  <radialGradient id="${u}a" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c0}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+  <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+  <path d="M14 0h14l8 30H22z" fill="#0e7490"/><path d="M36 0h14l-8 30H28z" fill="#14b8c4"/><path d="M19 0h4l7 30h-4zM41 0h4l-7 30h-4z" fill="#fff" opacity=".55"/>
+  <circle cx="32" cy="54" r="27" fill="${c3}" opacity=".35"/><circle cx="32" cy="52" r="27" fill="url(#${u}b)"/><circle cx="32" cy="52" r="22.5" fill="url(#${u}a)"/>
+  <circle cx="32" cy="52" r="22.5" fill="none" stroke="${c3}" stroke-opacity=".35" stroke-width="1"/>
+  <g fill="${c3}" fill-opacity=".55">${[...Array(7)].map((_,i)=>`<ellipse cx="${32-15*Math.cos((i*20+10)*Math.PI/180)}" cy="${52+15*Math.sin((i*20+10)*Math.PI/180)}" rx="3.2" ry="1.6" transform="rotate(${-(i*20+10)+90} ${32-15*Math.cos((i*20+10)*Math.PI/180)} ${52+15*Math.sin((i*20+10)*Math.PI/180)})"/><ellipse cx="${32+15*Math.cos((i*20+10)*Math.PI/180)}" cy="${52+15*Math.sin((i*20+10)*Math.PI/180)}" rx="3.2" ry="1.6" transform="rotate(${(i*20+10)-90} ${32+15*Math.cos((i*20+10)*Math.PI/180)} ${52+15*Math.sin((i*20+10)*Math.PI/180)})"/>`).join('')}</g>
+  ${num?`<text x="32" y="59" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="18" fill="${c3}">${num}</text>`:`<path d="M32 40l3.5 7.2 7.9 1.1-5.7 5.6 1.3 7.8L32 58l-7 3.7 1.3-7.8-5.7-5.6 7.9-1.1z" fill="${c3}" fill-opacity=".7"/>`}
+  <path d="M16 40 A20 20 0 0 1 30 31" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
+function medalEmpty(s=26,num){return `<svg class="medal" viewBox="0 0 64 84" width="${s}" height="${Math.round(s*84/64)}" aria-hidden="true"><circle cx="32" cy="52" r="24" fill="#fff" stroke="#9fc3d3" stroke-width="2" stroke-dasharray="4 4"/>${num?`<text x="32" y="59" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="18" fill="#9fc3d3">${num}</text>`:''}</svg>`}
 function canCheck(s){return !S.medal[s.id]||(S.since[s.id]||0)>=3}
 function runCheck(s,onEnd){
   const r=S.route[s.id]||s.lv[0];
@@ -1501,7 +1601,7 @@ function runCheck(s,onEnd){
   function finish(){
     const right=ans.filter(Boolean).length;const p=right/qs.length;const m=p===1?3:p>=0.8?2:p>=0.6?1:0;
     const old=S.medal[s.id]||0;if(m>old)S.medal[s.id]=m;S.since[s.id]=0;saveLocal();
-    ov.innerHTML=`<div class="ckbox ckres"><div class="ckhead"><span>Kapitel-Check · ${esc(s.short)}</span></div>${m?medalSvg(m,70):''}<h2>${right} von ${qs.length} richtig</h2><p class="lead">${m?`Du erhältst die <b>${MEDAL[m]}-Medaille</b>${m<old?' (deine bisherige '+MEDAL[old]+'-Medaille bleibt)':''}.`:'Diesmal reicht es noch nicht für eine Medaille. Schau dir das Kapitel noch einmal an und versuche es erneut.'}</p>
+    ov.innerHTML=`<div class="ckbox ckres"><div class="ckhead"><span>Kapitel-Check · ${esc(s.short)}</span></div><div class="medshow ${m?'m'+m:''}">${m?medalSvg(m,110,s.id):medalEmpty(110,s.id)}${m?`<div class="medlbl">${MEDAL[m]}</div>`:''}</div><h2>${right} von ${qs.length} richtig</h2><p class="lead">${m?`Du erhältst die <b>${MEDAL[m]}-Medaille</b>${m<old?' (deine bisherige '+MEDAL[old]+'-Medaille bleibt)':''}.`:'Diesmal reicht es noch nicht für eine Medaille. Schau dir das Kapitel noch einmal an und versuche es erneut.'}</p>
     <ol class="ckrev">${qs.map((qq,k)=>`<li class="${ans[k]?'ok':'no'}">${ans[k]?'✓':'✗'} ${T(qq.q).replace(/<div class="center sysline">/g,'<div class="center sysline small">')}${ans[k]?'':`<div class="sm">Richtig: ${qq.num?qq.vars.map((v,j)=>M(v+' = '+(Number.isInteger(qq.num[j])?qq.num[j]:Q.of(qq.num[j]).m()))).join(', '):T(qq.o[qq.ok])}</div>`}</li>`).join('')}</ol>
     <p class="sm">${m===3?'Perfekt!':'Eine bessere Medaille holen? Löse im <b>Trainingslager</b> 3 Aufgaben zu diesem Kapitel – dann ist ein neuer Versuch freigeschaltet.'}</p><div class="row"><button class="btn ckok">Fertig</button></div></div>`;
     $('.ckok',ov).onclick=()=>{close();onEnd&&onEnd()};
@@ -1683,14 +1783,14 @@ const STATIONS=[
  lz:{w:['Ich kann erklären, wie die Computertomographie funktioniert.','Ich kann erklären, wo Gleichungssysteme bei der Computertomographie zur Anwendung kommen.','Ich bin in der Lage für gegebene Strahlen und Zellen ein Gleichungssystem zu erstellen, mit dessen Hilfe sich ein computertomographisches Bild berechnen lässt.']},
  sec:[
  {t:'10.1 Einführung',lvl:'w',info:`Im ersten Kapitel haben wir die Computer-Tomographie bereits erwähnt und kurz geschildert, worum es dabei geht. In diesem Kapitel wollen wir uns diese medizinische Diagnosetechnik genauer ansehen und dabei einen Einblick in eine konkrete Anwendung von LGS bekommen.`,items:[
-  {k:'text',lvl:'w',body:`<p>Die Tomographie ist eine schmerzfreie Untersuchungsmethode. Sie liefert Bilder des Körperinnern ohne operativen Eingriff. Bei der Herstellung dieser Bilder spielen Computer eine wesentliche Rolle, denn die Bilder werden «berechnet». Im Prinzip besteht diese Rechnung darin, dass ein grosses LGS aufgelöst wird. Wie man auf das LGS kommt und wie am Schluss das Bild entsteht, das möchten wir in diesem Kapitel anschauen.</p>[[XRAY]]<p>Im Jahr 1895 hatte Wilhelm Conrad Röntgen in der unterfränkischen Universitätsstadt Würzburg die nach ihm benannten Strahlen entdeckt. Röntgenstrahlen sind unsichtbar und können einen Gegenstand durchdringen. Wie Lichtstrahlen schwärzen sie Fotopapier. Deswegen kann mit Hilfe von Röntgenstrahlen das Innere eines Körpers sichtbar gemacht werden.</p><p>Die Strahlen werden durch den Körper geschickt und anschliessend auf einem Fotopapier aufgefangen. Je nachdem wo sie hindurchgegangen sind, werden die Strahlen in unterschiedlichem Mass abgeschwächt. Durchqueren sie zum Beispiel einen Knochen, so werden sie stark abgeschwächt. Sie können dann das Fotopapier nur noch wenig schwärzen. Der Knochen erscheint auf dem Röntgenbild hell (vgl. Abbildung).</p><p>Röntgenbilder sind kompliziert, weil sich die Bilder der Knochen und inneren Organe überlagern. Ärzte haben jedoch eine gute Kenntnis der Anatomie. Sie wissen genau, wo die inneren Organe liegen. Sie wissen auch, wie diese Organe auf einem Röntgenbild normalerweise aussehen. Deshalb können sie aus den Röntgenbildern trotzdem viel herauslesen.</p><p>Blutungen und Tumore (Gewebewucherungen oder -verdichtungen) können jedoch überall auftreten und ungewohnte Formen annehmen. Das erschwert die Deutung des Röntgenbildes. Wo genau liegt der Tumor? Welche Gewebeteile sind betroffen? Diese Fragen können mit herkömmlichen Röntgenbildern oft nur ungenau beantwortet werden. Für einen gezielten operativen Eingriff sind jedoch möglichst präzise Angaben über Lage und Form nötig. Das gilt besonders bei Krankheiten im Kopf.</p><p>Hier hilft nun die 1973 entstandene Technik der Computer-Tomographie weiter (das Wort kommt von den griechischen Worten "tomé" = Schnitt und "grapheïn" = einritzen/ zeichnen/ schreiben). Die Computer-Tomographie, abgekürzt CT wurde von Godfrey N. Hounsfield und Allan M. Cormack entwickelt. Mit der CT können Querschnitte durch einen Körper bildlich dargestellt werden. Dadurch wird vermieden, dass sich Organe im Bild überlagern.</p>[[HEAD]]<p>Zur Vorbereitung einer CT wird ein herkömmliches Röntgenbild gemacht. Auf ihm gibt der Arzt die Querschnitte an, von denen er ein CT-Bild haben möchte. Auf der Röntgenaufnahme (Abbildung oben) ist ein Querschnitt durch eine feine Linie markiert. Wir sehen, dass mehrere Bilder hergestellt werden sollen. Betrachte noch einmal den Querschnitt mit der Nummer 10. Er verläuft mitten durch den Schädel, von der Stirn leicht schräg nach unten zum Hinterkopf.</p><p>Die nebenstehenden CT-Bilder zeigen diesen Querschnitt bei zwei Menschen.</p>[[SLICES]]<p>Hier siehst du alles schön untereinander. Der Schädelknochen zeigt sich als breites weisses Oval. Er umschliesst das Hirn, dessen Gewebestruktur deutlich hervortritt. Im Innern erkennst du dunkle Flecken. Zwei davon haben die Form eines Bumerangs. Das sind Hohlräume, die mit Flüssigkeit gefüllt sind. Im unteren Bild fällt dir sicher der grosse, eiförmige hellgraue Fleck auf, der im oberen Bild nicht zu finden ist. Dieser Mensch hat eine Hirnblutung erlitten. Im Bereich dieses Fleckes befindet sich geronnenes Blut, das aus den Adern ausgetreten ist. Es erscheint heller, weil es etwas undurchlässiger für Röntgenstrahlen ist als das Hirngewebe.</p><p>Einen Nachteil haben CT-Bilder allerdings. Jedes gibt nur Auskunft über eine dünne Schicht. Man behilft sich, indem man Bilder mehrerer paralleler Schichten herstellt. Dann werden die verschiedenen Bilder miteinander verglichen. So kann die Form eines Blutgerinnsels oder eines Tumors über die Schichten hinweg gut verfolgt werden.</p><p>Vielleicht denkst du, dass CT-Bilder eigentlich auch wie Röntgenbilder aussehen. Tatsächlich beruht auch die CT auf Röntgenstrahlen. CT-Bilder werden jedoch ganz anders hergestellt als Röntgenbilder. Sie werden aufgrund von Messungen berechnet. Diese Berechnung schauen wir uns nun im Detail an.</p>`}]},
+  {k:'text',lvl:'w',body:`<p>Die Tomographie ist eine schmerzfreie Untersuchungsmethode. Sie liefert Bilder des Körperinnern ohne operativen Eingriff. Bei der Herstellung dieser Bilder spielen Computer eine wesentliche Rolle, denn die Bilder werden «berechnet». Im Prinzip besteht diese Rechnung darin, dass ein grosses LGS aufgelöst wird. Wie man auf das LGS kommt und wie am Schluss das Bild entsteht, das möchten wir in diesem Kapitel anschauen.</p><p>Im Jahr 1895 hatte Wilhelm Conrad Röntgen in der unterfränkischen Universitätsstadt Würzburg die nach ihm benannten Strahlen entdeckt. Röntgenstrahlen sind unsichtbar und können einen Gegenstand durchdringen. Wie Lichtstrahlen schwärzen sie Fotopapier. Deswegen kann mit Hilfe von Röntgenstrahlen das Innere eines Körpers sichtbar gemacht werden.</p><p>Die Strahlen werden durch den Körper geschickt und anschliessend auf einem Fotopapier aufgefangen. Je nachdem wo sie hindurchgegangen sind, werden die Strahlen in unterschiedlichem Mass abgeschwächt. Durchqueren sie zum Beispiel einen Knochen, so werden sie stark abgeschwächt. Sie können dann das Fotopapier nur noch wenig schwärzen. Der Knochen erscheint auf dem Röntgenbild hell (vgl. Abbildung).</p>[[HEAD]]<p>Röntgenbilder sind kompliziert, weil sich die Bilder der Knochen und inneren Organe überlagern. Ärzte haben jedoch eine gute Kenntnis der Anatomie. Sie wissen genau, wo die inneren Organe liegen. Sie wissen auch, wie diese Organe auf einem Röntgenbild normalerweise aussehen. Deshalb können sie aus den Röntgenbildern trotzdem viel herauslesen.</p><p>Blutungen und Tumore (Gewebewucherungen oder -verdichtungen) können jedoch überall auftreten und ungewohnte Formen annehmen. Das erschwert die Deutung des Röntgenbildes. Wo genau liegt der Tumor? Welche Gewebeteile sind betroffen? Diese Fragen können mit herkömmlichen Röntgenbildern oft nur ungenau beantwortet werden. Für einen gezielten operativen Eingriff sind jedoch möglichst präzise Angaben über Lage und Form nötig. Das gilt besonders bei Krankheiten im Kopf.</p><p>Hier hilft nun die 1973 entstandene Technik der Computer-Tomographie weiter (das Wort kommt von den griechischen Worten "tomé" = Schnitt und "grapheïn" = einritzen/ zeichnen/ schreiben). Die Computer-Tomographie, abgekürzt CT wurde von Godfrey N. Hounsfield und Allan M. Cormack entwickelt. Mit der CT können Querschnitte durch einen Körper bildlich dargestellt werden. Dadurch wird vermieden, dass sich Organe im Bild überlagern.</p><p>Zur Vorbereitung einer CT wird ein herkömmliches Röntgenbild gemacht. Auf ihm gibt der Arzt die Querschnitte an, von denen er ein CT-Bild haben möchte. Auf der Röntgenaufnahme (Abbildung oben) ist ein Querschnitt durch eine feine Linie markiert. Wir sehen, dass mehrere Bilder hergestellt werden sollen. Betrachte noch einmal den Querschnitt mit der Nummer 10. Er verläuft mitten durch den Schädel, von der Stirn leicht schräg nach unten zum Hinterkopf.</p><p>Die nebenstehenden CT-Bilder zeigen diesen Querschnitt bei zwei Menschen.</p>[[SLICES]]<p>Hier siehst du alles schön untereinander. Der Schädelknochen zeigt sich als breites weisses Oval. Er umschliesst das Hirn, dessen Gewebestruktur deutlich hervortritt. Im Innern erkennst du dunkle Flecken. Zwei davon haben die Form eines Bumerangs. Das sind Hohlräume, die mit Flüssigkeit gefüllt sind. Im unteren Bild fällt dir sicher der grosse, eiförmige hellgraue Fleck auf, der im oberen Bild nicht zu finden ist. Dieser Mensch hat eine Hirnblutung erlitten. Im Bereich dieses Fleckes befindet sich geronnenes Blut, das aus den Adern ausgetreten ist. Es erscheint heller, weil es etwas undurchlässiger für Röntgenstrahlen ist als das Hirngewebe.</p><p>Einen Nachteil haben CT-Bilder allerdings. Jedes gibt nur Auskunft über eine dünne Schicht. Man behilft sich, indem man Bilder mehrerer paralleler Schichten herstellt. Dann werden die verschiedenen Bilder miteinander verglichen. So kann die Form eines Blutgerinnsels oder eines Tumors über die Schichten hinweg gut verfolgt werden.</p>[[SERIES]]<p>Vielleicht denkst du, dass CT-Bilder eigentlich auch wie Röntgenbilder aussehen. Tatsächlich beruht auch die CT auf Röntgenstrahlen. CT-Bilder werden jedoch ganz anders hergestellt als Röntgenbilder. Sie werden aufgrund von Messungen berechnet. Diese Berechnung schauen wir uns nun im Detail an.</p>`}]},
  {t:'10.2 Durchführung der Messungen',lvl:'w',info:'',items:[
-  {k:'text',lvl:'w',body:`<p>Zuerst muss der liegende Patient in die Maschine geschoben werden, welche die Messungen durchführt. Durch die Position des Patienten wird die Schicht festgelegt, die dargestellt werden soll. Jetzt tritt die Apparatur in Aktion, welche die eigentlichen Messungen macht. Eine Strahlenquelle sendet einen Röntgenstrahl aus. Er durchquert die gewählte Schicht des Körpers und tritt wieder aus dem Körper aus. Nun trifft er auf einen Strahlenempfänger. Dieser Empfänger misst, wie stark der Röntgenstrahl jetzt noch ist.</p><p>In Wirklichkeit schickt der Apparat aber nicht nur einen Strahl, sondern eine ganze Reihe von parallelen Strahlen aus. Er misst für jeden Strahl, wie stark er abgeschwächt wird. Das genügt aber noch nicht! Es müssen noch mehr Messungen gemacht werden. Deshalb wird der Apparat in kleinen Schritten gedreht. Jedesmal wird der Vorgang wiederholt: Viele parallele Strahlen werden durch die Schicht gesendet und gemessen. So kommt schliesslich eine grosse Zahl von Messungen zusammen.</p>`,w:'ctscan'}]},
+  {k:'text',lvl:'w',body:`<p>Zuerst muss der liegende Patient in die Maschine geschoben werden, welche die Messungen durchführt. Durch die Position des Patienten wird die Schicht festgelegt, die dargestellt werden soll. Jetzt tritt die Apparatur in Aktion, welche die eigentlichen Messungen macht. Eine Strahlenquelle sendet einen Röntgenstrahl aus. Er durchquert die gewählte Schicht des Körpers und tritt wieder aus dem Körper aus. Nun trifft er auf einen Strahlenempfänger. Dieser Empfänger misst, wie stark der Röntgenstrahl jetzt noch ist.</p>[[SCANNER]]<p>In Wirklichkeit schickt der Apparat aber nicht nur einen Strahl, sondern eine ganze Reihe von parallelen Strahlen aus. Er misst für jeden Strahl, wie stark er abgeschwächt wird. Das genügt aber noch nicht! Es müssen noch mehr Messungen gemacht werden. Deshalb wird der Apparat in kleinen Schritten gedreht. Jedesmal wird der Vorgang wiederholt: Viele parallele Strahlen werden durch die Schicht gesendet und gemessen. So kommt schliesslich eine grosse Zahl von Messungen zusammen.</p>[[RAYS]]`}]},
  {t:'10.3 Die Berechnung aus den Messungen',lvl:'w',info:'',items:[
-  {k:'text',lvl:'w',body:`<p>Wir wollen das Prinzip an einem einfachen Modell erläutern. Dazu unterteilen wir die betrachtete Schicht zwischen Strahlenquelle und Strahlenempfänger in neun Quadrate und zeichnen einen Röntgenstrahl ein (vgl. Abbildung).</p>[[CTGRID1]]<p>Nehmen wir an, dass der Strahl beim Verlassen der Quelle eine Stärke von 20 Einheiten hatte. Er durchquert die Quadrate 1, 2 und 3. Beim Durchgang durch Quadrat 1 wird er um einen gewissen Betrag abgeschwächt, sagen wir um $x_1$ Einheiten. In Quadrat 2 wird er weiter um $x_2$ Einheiten abgeschwächt und in Quadrat 3 nochmals um $x_3$ Einheiten. Nun tritt er aus der Schicht heraus. Die Stärke, die der Strahl jetzt noch hat, wird vom Strahlenempfänger gemessen. Angenommen sie beträgt noch 2 Einheiten, dann können wir diese sukzessive Abschwächung von 20 auf 2 Einheiten mit einer Gleichung beschreiben:</p><div class="center">$20 - x_1 - x_2 - x_3 = 2$</div><p>respektive umgeformt</p><div class="center">$x_1 + x_2 + x_3 = 18$.</div><p>Der Wert der rechten Seite ist durch Messung bestimmt worden. Die Grössen $x_1$, $x_2$ und $x_3$ sind unbekannt. Wir haben eine lineare Gleichung mit drei Unbekannten vor uns!</p><p>Nun wird ja nicht nur eine Messung durchgeführt. Zuerst einmal werden weitere, parallele Strahlen durch die Schicht geschickt und gemessen. Der zweite Strahl durchquert die Quadrate 4, 5, und 6 und wird von 20 auf 6 Einheiten abgeschwächt. Der dritte Strahl geht durch die Quadrate 7, 8 und 9. Er wird von 20 auf 2 Einheiten abgeschwächt. Daraus ergeben sich die folgenden Gleichungen</p><ul><li>für den 2. Strahl: $x_4 + x_5 + x_6 = 14$</li><li>für den 3. Strahl: $x_7 + x_8 + x_9 = 18$</li></ul><p>Aus den drei Messungen erhalten wir also drei lineare Gleichungen mit allerdings 9 Unbekannten. Wir können diese Gleichungen zu einem 3×9 System zusammenstellen.</p>§x_1 + x_2 + x_3=18;x_4 + x_5 + x_6=14;x_7 + x_8 + x_9=18§<p>Aus diesem LGS lassen sich die neun Unbekannten nicht eindeutig bestimmen. Wir brauchen weitere Gleichungen. Zur Bestimmung von 9 Unbekannten braucht es normalerweise 9 Gleichungen. Deshalb wird die Messapparatur in zwei Schritten leicht gedreht. Damit können 6 weitere Messungen durchgeführt werden.</p><p>Indem wir für jede zusätzliche Messung die entsprechende Gleichung aufstellen erhalten wir das folgende 9×9 System.</p>§x_1 + x_2 + x_3=18;x_4 + x_5 + x_6=14;x_7 + x_8 + x_9=18;x_2 + x_3 + x_4=17;x_5 + x_6 + x_7=15;x_8 + x_9=12;x_2 + x_4=12;x_3 + x_5 + x_7=13;x_6 + x_8=14§<p>Dieses System hat nun genau eine Lösung. Sie lautet $(6,7,5,5,2,7,6,7,5)$. Was bedeutet diese Lösung? Das erste Quadrat schwächt den Strahl um 6 Einheiten ab, das zweite um 7, das dritte um 5 und so weiter. Diese Zahlen werden jetzt mit Hilfe einer Grautonskala umgesetzt.</p>[[GRAYSCALE]]<p>Das erste Quadrat wird also mit dem Grauton Nummer 6 eingefärbt, das zweite mit dem Ton Nummer 7 usw. Jedes Bildquadrat wird mit dem entsprechenden Grauton eingefärbt. So entsteht das CT-Bild dieser Schicht – probiere es im CT-Labor unten selbst aus.</p>`},
+  {k:'text',lvl:'w',body:`<p>Wir wollen das Prinzip an einem einfachen Modell erläutern. Dazu unterteilen wir die betrachtete Schicht zwischen Strahlenquelle und Strahlenempfänger in neun Quadrate und zeichnen einen Röntgenstrahl ein (vgl. Abbildung).</p>[[CTGRID1]]<p>Nehmen wir an, dass der Strahl beim Verlassen der Quelle eine Stärke von 20 Einheiten hatte. Er durchquert die Quadrate 1, 2 und 3. Beim Durchgang durch Quadrat 1 wird er um einen gewissen Betrag abgeschwächt, sagen wir um $x_1$ Einheiten. In Quadrat 2 wird er weiter um $x_2$ Einheiten abgeschwächt und in Quadrat 3 nochmals um $x_3$ Einheiten. Nun tritt er aus der Schicht heraus. Die Stärke, die der Strahl jetzt noch hat, wird vom Strahlenempfänger gemessen. Angenommen sie beträgt noch 2 Einheiten, dann können wir diese sukzessive Abschwächung von 20 auf 2 Einheiten mit einer Gleichung beschreiben:</p><div class="center">$20 - x_1 - x_2 - x_3 = 2$</div><p>respektive umgeformt</p><div class="center">$x_1 + x_2 + x_3 = 18$.</div><p>Der Wert der rechten Seite ist durch Messung bestimmt worden. Die Grössen $x_1$, $x_2$ und $x_3$ sind unbekannt. Wir haben eine lineare Gleichung mit drei Unbekannten vor uns!</p><p>Nun wird ja nicht nur eine Messung durchgeführt. Zuerst einmal werden weitere, parallele Strahlen durch die Schicht geschickt und gemessen. Der zweite Strahl durchquert die Quadrate 4, 5, und 6 und wird von 20 auf 6 Einheiten abgeschwächt. Der dritte Strahl geht durch die Quadrate 7, 8 und 9. Er wird von 20 auf 2 Einheiten abgeschwächt.</p>[[RAYS3]]<p>Daraus ergeben sich die folgenden Gleichungen</p><ul><li>für den 2. Strahl: $x_4 + x_5 + x_6 = 14$</li><li>für den 3. Strahl: $x_7 + x_8 + x_9 = 18$</li></ul><p>Aus den drei Messungen erhalten wir also drei lineare Gleichungen mit allerdings 9 Unbekannten. Wir können diese Gleichungen zu einem 3×9 System zusammenstellen.</p>§x_1 + x_2 + x_3=18;x_4 + x_5 + x_6=14;x_7 + x_8 + x_9=18§<p>Aus diesem LGS lassen sich die neun Unbekannten nicht eindeutig bestimmen. Wir brauchen weitere Gleichungen. Zur Bestimmung von 9 Unbekannten braucht es normalerweise 9 Gleichungen. Deshalb wird die Messapparatur in zwei Schritten leicht gedreht. Damit können 6 weitere Messungen durchgeführt werden.</p>[[ROT]]<p>Indem wir für jede zusätzliche Messung die entsprechende Gleichung aufstellen erhalten wir das folgende 9×9 System.</p>§x_1 + x_2 + x_3=18;x_4 + x_5 + x_6=14;x_7 + x_8 + x_9=18;x_2 + x_3 + x_4=17;x_5 + x_6 + x_7=15;x_8 + x_9=12;x_2 + x_4=12;x_3 + x_5 + x_7=13;x_6 + x_8=14§<p>Dieses System hat nun genau eine Lösung. Sie lautet $(6,7,5,5,2,7,6,7,5)$. Was bedeutet diese Lösung? Das erste Quadrat schwächt den Strahl um 6 Einheiten ab, das zweite um 7, das dritte um 5 und so weiter. Diese Zahlen werden jetzt mit Hilfe einer Grautonskala umgesetzt.</p>[[GRAYSCALE]]<p>Das erste Quadrat wird also mit dem Grauton Nummer 6 eingefärbt, das zweite mit dem Ton Nummer 7 usw. Jedes Bildquadrat wird mit dem entsprechenden Grauton eingefärbt. So entsteht das CT-Bild dieser Schicht – probiere es im CT-Labor unten selbst aus.</p>[[RESULT]]`},
   {id:'10.3.L',lvl:'w',task:1,mode:'direct',k:'aufgabe',title:'CT-Labor: Dein erstes CT-Bild',body:``,w:'ctlab'},
-  {k:'text',lvl:'w',body:`<p>Das rechnerische Verfahren muss noch in vielfältiger Weise verfeinert werden, wenn medizinisch aussagekräftige Bilder entstehen sollen. Aber das Prinzip der CT kennst du nun! Betrachte nun noch einmal eines unserer CT-Bilder. Wie jedes CT-Bild besteht es aus Tausenden von Quadrätchen, die in unterschiedlichen Grautönen gefärbt sind. Wie du weisst, gibt der Grauton an, wie stark ein Röntgenstrahl an der entsprechenden Stelle im Körper abgeschwächt wird. Wenn er stark abgeschwächt wird, so erscheint das Quadrätchen hell; wird er nicht oder nur wenig abgeschwächt, so ist das Quadrätchen dunkel. Weil verschiedene Gewebearten Röntgenstrahlen unterschiedlich stark abschwächen, ergeben sich Helligkeitsunterschiede. Deshalb können wir unterschiedliche Gewebearten im CT-Bild unterscheiden. Ein Beispiel: Die Flüssigkeit in den bumerangförmigen Hohlräumen schwächt Röntgenstrahlen weniger stark ab, als Hirngewebe. Sie bekommt im CT-Bild also einen dunkleren Farbton.</p><p>Es hat viel Arbeit erfordert, bis diese Technik in Gebrauch genommen werden konnte. Aber dann entwickelte sie sich zum Segen für Patienten. Hounsfield und Cormack erhielten 1979 den Nobelpreis für ihre Entdeckung.</p><p>Der Patient wird bei der Untersuchung einer ziemlich grossen Strahlendosis ausgesetzt. Sie ist um ein Mehrfaches grösser als bei der Herstellung eines herkömmlichen Röntgenbildes. Seit einigen Jahren gibt es eine Methode, die diesen Nachteil nicht kennt. Sie leistet das gleiche, kommt aber ohne Röntgenstrahlen aus. Dieses Untersuchungsverfahren heisst «Kernspin-Tomographie» und spielt eine zunehmend grössere Rolle. Richard Ernst, Professor für physikalische Chemie an der ETH Zürich, hat 1991 für seinen Beitrag zur Entdeckung dieses Verfahrens ebenfalls den Nobelpreis erhalten.</p>`},
-  {k:'zusatz',lvl:'w',title:'Weitere Infos',body:`Weitere Infos und Grafiken findest du auch hier: <a href="https://www.matheprisma.de">CT und LGS | MathePrisma</a>`},
+  {k:'text',lvl:'w',body:`<p>Das rechnerische Verfahren muss noch in vielfältiger Weise verfeinert werden, wenn medizinisch aussagekräftige Bilder entstehen sollen. Aber das Prinzip der CT kennst du nun! Betrachte nun noch einmal eines unserer CT-Bilder. Wie jedes CT-Bild besteht es aus Tausenden von Quadrätchen, die in unterschiedlichen Grautönen gefärbt sind.</p>[[PIXEL]]<p> Wie du weisst, gibt der Grauton an, wie stark ein Röntgenstrahl an der entsprechenden Stelle im Körper abgeschwächt wird. Wenn er stark abgeschwächt wird, so erscheint das Quadrätchen hell; wird er nicht oder nur wenig abgeschwächt, so ist das Quadrätchen dunkel. Weil verschiedene Gewebearten Röntgenstrahlen unterschiedlich stark abschwächen, ergeben sich Helligkeitsunterschiede. Deshalb können wir unterschiedliche Gewebearten im CT-Bild unterscheiden. Ein Beispiel: Die Flüssigkeit in den bumerangförmigen Hohlräumen schwächt Röntgenstrahlen weniger stark ab, als Hirngewebe. Sie bekommt im CT-Bild also einen dunkleren Farbton.</p><p>Es hat viel Arbeit erfordert, bis diese Technik in Gebrauch genommen werden konnte. Aber dann entwickelte sie sich zum Segen für Patienten. Hounsfield und Cormack erhielten 1979 den Nobelpreis für ihre Entdeckung.</p><p>Der Patient wird bei der Untersuchung einer ziemlich grossen Strahlendosis ausgesetzt. Sie ist um ein Mehrfaches grösser als bei der Herstellung eines herkömmlichen Röntgenbildes. Seit einigen Jahren gibt es eine Methode, die diesen Nachteil nicht kennt. Sie leistet das gleiche, kommt aber ohne Röntgenstrahlen aus. Dieses Untersuchungsverfahren heisst «Kernspin-Tomographie» und spielt eine zunehmend grössere Rolle. Richard Ernst, Professor für physikalische Chemie an der ETH Zürich, hat 1991 für seinen Beitrag zur Entdeckung dieses Verfahrens ebenfalls den Nobelpreis erhalten.</p>`},
+  {k:'zusatz',lvl:'w',title:'Weitere Infos',body:`Weitere Infos und Grafiken findest du auch hier: <a href="https://www.matheprisma.uni-wuppertal.de/Module/CT/pages/node3.htm" target="_blank" rel="noopener">CT und LGS | MathePrisma</a> – zur Vertiefung für Interessierte.`},
   {id:'10.3.P',lvl:'w',task:1,mode:'direct',k:'aufgabe',title:'CT-Rätsel: Rekonstruiere das verborgene Bild',body:``,w:'ctpuzzle'},
   {id:'10.3.1',lvl:'w',task:1,mode:'paper',k:'aufgabe',title:'Aufgabe 10.3.1',body:`Gegeben sind 9 quadratische Zellen in der nebenstehenden Anordnung.<p>a) Welche Zellen trifft der Strahl mit der Gleichung $f(x) = x + 1$?<br>b) Wie gross sind die Weglängen in den getroffenen Zellen?<br>c) Welche Zellen trifft der Strahl mit der Gleichung $g(x) = [1|2]x + 1$?<br>d) Wie gross sind die Weglängen in den getroffenen Zellen?<br>e) Welche Zellen trifft der Strahl mit der Gleichung $h(x) = [2|3]x + 1$?<br>f) Wie gross sind die Weglängen in den getroffenen Zellen?</p>`,w:'raygrid',c:{parts:[
    {lbl:'a/b)',f:'f(x) = x + 1',m:1,q:1,cells:[4,8],len:[Math.SQRT2,Math.SQRT2]},
@@ -1715,7 +1815,7 @@ const nextStation=()=>STATIONS.find(s=>s.lv.includes('b')&&!lvlDone(s,'b'));
 const st=id=>STATIONS.find(s=>s.id===id);
 
 function go(hash){if(location.hash!==hash)location.hash=hash;else route()}
-function navState(){const t=$('#navtrain');t.hidden=!anyUnlocked();$('.pcount',t).textContent=S.pearls||0}
+function navState(){const t=$('#navtrain');t.hidden=!anyUnlocked();$('.pcount',t).textContent=S.pearls||0;$('.nrank',t).innerHTML=rankBadge(rankIdx(S.pearls||0),22)}
 function route(){
   const hs=location.hash.slice(1)||'karte';const v=$('#view');v.innerHTML='';window.scrollTo(0,0);$('#jump').hidden=true;navState();
   $$('.nav a').forEach(a=>{const href=a.getAttribute('href').slice(1);a.classList.toggle('act',href===hs||(href==='karte'&&hs.startsWith('station')))});
@@ -1754,14 +1854,15 @@ function mapSvg(){
   ${palm(95,500,1.1)}${palm(122,520,.85,-1)}${palm(345,600,.9)}${palm(560,385,.95,-1)}${palm(980,610,1)}${palm(1105,520,.9,-1)}${palm(355,200,.8)}${palm(800,170,.8,-1)}${palm(1170,235,.7)}${palm(240,360,.8,-1)}
   <g transform="translate(250 230)"><path d="M0 18 L44 18 L36 30 L8 30Z" fill="#8b5a2b"/><path d="M22 18 L22 -22" stroke="#5b3a1a" stroke-width="2.5"/><path d="M24 -20 L44 14 L24 14Z" fill="#fff"/><path d="M20 -16 L4 14 L20 14Z" fill="#ffe08a"/></g>
   <path d="${trail}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".55"/>
-  <path d="${trail}" fill="none" stroke="#b07a3c" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round"/>
+  <path d="${trail}" fill="none" stroke="#1f5fd1" stroke-width="6" stroke-dasharray="1 13" stroke-linecap="round"/>
   ${sea(3,4,'#e11d2a','2 12')}${sea(4,6,'#e11d2a','2 12')}${sea(4,5,'#fff','2 12')}${sea(5,6,'#fff','2 12')}${sea(9,10,'#fff','2 12')}
   <g transform="translate(70 90)"><circle r="40" fill="#fff" opacity=".55"/><path d="M0 -36 L7 0 L0 36 L-7 0Z" fill="#0b3a5b"/><path d="M-36 0 L0 -6 L36 0 L0 6Z" fill="#0b3a5b" opacity=".5"/><path d="M0 -36 L7 0 L-7 0Z" fill="#e11d2a"/><text y="-44" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="15" fill="#0b3a5b">N</text></g>`;
+  g+=mapRewards();
   STATIONS.forEach(s=>{const [x,y]=POS[s.id];const isNext=nx===s;const opt=!s.lv.includes('b');
     g+=`<a href="#station-${s.id}" class="mst" aria-label="Kapitel ${s.id}: ${esc(s.name)}"><g transform="translate(${x},${y})">
     ${isNext?'<circle r="64" fill="none" stroke="#f5b301" stroke-width="5" class="pulse"/>':''}
     <g transform="translate(-52,-52)"><g class="med">${ART(s.id,104)}</g></g>
-    ${S.medal[s.id]?`<g transform="translate(-62,-66)">${medalSvg(S.medal[s.id],28)}</g>`:''}
+    ${S.medal[s.id]?`<g transform="translate(-82,-86)">${medalSvg(S.medal[s.id],42,s.id)}</g>`:''}
     ${unlocked(s)?'<g transform="translate(40,-42)"><circle r="14" fill="#16a34a" stroke="#fff" stroke-width="3"/><path d="M-6 0l4 4 8-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>':''}
     <g transform="translate(0,70)"><rect class="pill" x="-96" y="-19" width="192" height="40" rx="20" fill="#fff" stroke="${opt?(s.lv[0]==='r'?'#e11d2a':'#0b3a5b'):'#fff'}" stroke-width="${opt?3:0}" ${opt?'stroke-dasharray="7 5"':''} filter="url(#mSh)"/>
     <text x="0" y="7" text-anchor="middle" class="mname">${s.id} · ${esc(s.short)}</text></g>
@@ -1775,7 +1876,7 @@ function viewMap(v){
   const dn=all.filter(i=>S.done[i.id]).length;const nx=nextStation();const md=Object.values(S.medal).filter(Boolean).length;
   v.append(h(`<section class="hero"><div class="wrap"><div class="hgrid"><div><span class="eyebrow">Lineare Gleichungssysteme · 1. Klasse MAR</span><h1>Die Gleichungs-Expedition</h1><p class="lead">Zehn Kapitel, 4000 Jahre Mathematik. Folge dem Hauptweg über die Insel – oder setze mit dem Boot zu den Zusatzinseln über.</p>
   <div class="legend"><span class="lg"><i class="lgm"></i>Hauptweg</span><span class="lg"><i class="lgr"></i>Seeweg Fortgeschritten</span><span class="lg"><i class="lgw"></i>Seeweg Experten</span></div></div>
-  <div class="pass">${ringSvg(all.length?dn/all.length:0)}<div><b>Dein Expeditionspass</b><div class="sm">${dn} von ${all.length} Aufgaben · ${md} Medaille${md===1?'':'n'}${anyUnlocked()?` · ${S.pearls||0} Perlen`:''}</div><div class="row">${nx?`<a class="btn gold" href="#station-${nx.id}">Weiter: ${esc(nx.short)} →</a>`:''}<button class="btn ghost" data-save>Speicher-Code</button></div></div></div></div>
+  <div class="pass">${ringSvg(all.length?dn/all.length:0)}<div><b>Dein Expeditionspass</b><div class="sm">${dn} von ${all.length} Aufgaben${anyUnlocked()?` · Rang ${RANKS[rankIdx(S.pearls||0)][1]} (${S.pearls||0} Perlen)`:''}</div><div class="vitrine" title="Medaillen aus den Kapitel-Checks">${STATIONS.map(z=>S.medal[z.id]?medalSvg(S.medal[z.id],24,z.id):medalEmpty(24,z.id)).join('')}</div><div class="row">${nx?`<a class="btn gold" href="#station-${nx.id}">Weiter: ${esc(nx.short)} →</a>`:''}<button class="btn ghost" data-save>Speicher-Code</button></div></div></div></div>
   <div class="mapw">${mapSvg()}</div></div></section>`));
   const list=h('<section class="band"><div class="wrap"><h2>Alle Kapitel</h2><div class="slist"></div></div></section>');
   STATIONS.forEach(s=>{const p=stDone(s);const r=S.route[s.id];const opt=!s.lv.includes('b');
@@ -1787,9 +1888,9 @@ function viewMap(v){
 
 /* ----- Kapitel ----- */
 const INSTR={
-  paper:'<b>So geht’s:</b> ① «Bild kopieren» und in dein OneNote einfügen ② dort lösen ③ Ergebnis hier eintragen und prüfen.',
-  direct:'<b>So geht’s:</b> Löse diese Aufgabe direkt hier.',
-  plot:'<b>So geht’s:</b> Zeichne die Geraden hier und tippe auf den Schnittpunkt. Danach «Bild kopieren» – das ist dein Printscreen für OneNote.',
+  paper:'<div><b>So geht’s:</b> ① «Bild kopieren» und in dein OneNote einfügen ② dort lösen ③ Ergebnis hier eintragen und prüfen.</div>',
+  direct:'<div><b>So geht’s:</b> Löse diese Aufgabe direkt hier.</div>',
+  plot:'<div><b>So geht’s:</b> Zeichne die Geraden hier und tippe auf den Schnittpunkt. Danach «Bild kopieren» – das ist dein Printscreen für OneNote.</div>',
   onenote:id=>`${ONLOGO}<div><b>Abgabe in OneNote:</b> ① «Bild kopieren» und auf der OneNote-Seite «Aufgabe ${esc(id)}» einfügen ② dort lösen ③ im Feedback-Kanban einreichen – deine Lehrperson gibt dir Rückmeldung ④ hier abhaken.</div>`};
 function viewStation(v,s){
   if(!S.route[s.id]&&s.lv.length===1){S.route[s.id]=s.lv[0];saveLocal()}
@@ -1809,7 +1910,7 @@ function viewStation(v,s){
   const side=$('.side',outer),body=$('.main',outer);
   const visItems=()=>s.sec.flatMap(x=>x.items).filter(i=>LORD[i.lvl]<=LORD[S.route[s.id]]);
   function drawSide(){const secs=s.sec.map((x,i)=>({x,i})).filter(z=>z.x.items.some(it=>LORD[it.lvl]<=LORD[rr]));
-    side.innerHTML=`<div class="sidelv"><span class="lv lv-${rr}">${LV[rr]}</span>${s.lv.length>1?'<button class="lnk" data-lvtop>Niveau ändern</button>':''}</div><h4>Abschnitte</h4><nav>${secs.map(z=>`<a href="#station-${s.id}" data-sec="${z.i}"><span class="dotlv d-${z.x.lvl}"></span>${esc(z.x.t)}</a>`).join('')}</nav><div class="tks"><h4>Aufgaben</h4>${visItems().filter(i=>i.task).map(i=>`<a class="tk ${S.done[i.id]?'dn':''}" href="#station-${s.id}" data-t="${esc(i.id)}">${esc(i.title.replace(/\$/g,''))}</a>`).join('')}</div><div class="smedal">${S.medal[s.id]?medalSvg(S.medal[s.id],26)+' '+MEDAL[S.medal[s.id]]+'-Medaille':'<span class="sm">Noch keine Medaille</span>'}</div>`;
+    side.innerHTML=`<div class="sidelv"><span class="lv lv-${rr}">${LV[rr]}</span>${s.lv.length>1?'<button class="lnk" data-lvtop>Niveau ändern</button>':''}</div><h4>Abschnitte</h4><nav>${secs.map(z=>`<a href="#station-${s.id}" data-sec="${z.i}"><span class="dotlv d-${z.x.lvl}"></span>${esc(z.x.t)}</a>`).join('')}</nav><div class="tks"><h4>Aufgaben</h4>${visItems().filter(i=>i.task).map(i=>`<a class="tk ${S.done[i.id]?'dn':''}" href="#station-${s.id}" data-t="${esc(i.id)}">${esc(i.title.replace(/\$/g,''))}</a>`).join('')}</div><div class="smedal">${S.medal[s.id]?medalSvg(S.medal[s.id],34,s.id)+' '+MEDAL[S.medal[s.id]]+'-Medaille':medalEmpty(34,s.id)+'<span class="sm">Noch keine Medaille</span>'}</div>`;
     const lt=$('[data-lvtop]',side);if(lt)lt.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     $$('[data-sec]',side).forEach(a=>a.onclick=e=>{e.preventDefault();$('#sec-'+a.dataset.sec).scrollIntoView({behavior:'smooth'})});
     $$('[data-t]',side).forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById('t-'+a.dataset.t);if(t)t.scrollIntoView({behavior:'smooth'})})}
@@ -1825,7 +1926,7 @@ function viewStation(v,s){
     body.append(sec)});
   const ck=h('<div class="sec" id="sec-check"></div>');body.append(ck);
   function ckArea(){const ready=lvlDone(s,baseLvl(s));const m=S.medal[s.id]||0;
-    ck.innerHTML=`<div class="ckcard"><div class="ckm">${m?medalSvg(m,54):'<svg viewBox="0 0 40 48" width="54" height="65"><circle cx="20" cy="30" r="15" fill="none" stroke="#b6c8d6" stroke-width="2.5" stroke-dasharray="4 4"/></svg>'}</div><div><h3>Kapitel-Check</h3><p class="sm">6 Fragen ohne Nachschlagen – das Kapitel ist währenddessen ausgeblendet. Bronze ab 60 %, Silber ab 80 %, Gold bei 100 %.</p>
+    ck.innerHTML=`<div class="ckcard"><div class="ckm ${m?'m'+m:''}">${m?medalSvg(m,72,s.id):medalEmpty(72,s.id)}${m?`<span class="medlbl">${MEDAL[m]}</span>`:''}</div><div><h3>Kapitel-Check</h3><p class="sm">6 Fragen ohne Nachschlagen – das Kapitel ist währenddessen ausgeblendet. Bronze ab 60 %, Silber ab 80 %, Gold bei 100 %.</p>
     <div class="row">${!ready?`<span class="sm">Schalte den Check frei, indem du alle Aufgaben auf Niveau ${LV[baseLvl(s)]} löst.</span>`:canCheck(s)?`<button class="btn gold ckgo">${m?'Neuer Versuch':'Check starten'}</button>`:`<span class="sm">Für einen neuen Versuch: 3 Trainingsaufgaben zu diesem Kapitel lösen (${S.since[s.id]||0}/3). <a href="#training">Zum Trainingslager</a></span>`}</div></div></div>`;
     const b=$('.ckgo',ck);if(b)b.onclick=()=>runCheck(s,()=>{refresh();if(S.medal[s.id])toast(MEDAL[S.medal[s.id]]+'-Medaille gespeichert.')})}
   body.append(h(`<div class="sec"><h2>Lernziele dieses Kapitels</h2><div class="lzs">${s.lv.filter(l=>LORD[l]<=LORD[rr]).map(l=>`<div class="lzc lzc-${l}"><span class="lv lv-${l} ${lvlDone(s,l)?'dn':''}">${LV[l]}</span><ul>${s.lz[l].map(z=>`<li class="${lvlDone(s,l)?'ok':''}">${esc(z)}</li>`).join('')}</ul></div>`).join('')}</div></div>`));
@@ -1885,18 +1986,45 @@ function viewLog(v){
 /* ----- Training ----- */
 const TOPICS={1:{n:'Lösung prüfen',w:'gencheck',l:'b'},2:{n:'Schnittpunkt-Jagd',w:'graph2',c:{gen:1},l:'b'},3:{n:'Einsetzungsverfahren',w:'stepper',c:{n:2},l:'b'},4:{n:'Additionsverfahren',w:'addlab',c:{},l:'r'},5:{n:'Gaussverfahren',w:'gauss',c:{},l:'w'},
   6:{n:'Sonderfälle erkennen',w:'genclassify',l:'b'},7:{n:'3×3 Systeme',w:'stepper',c:{n:3},l:'b'},8:{n:'Grundform & TR',w:'gengrund',l:'b'},9:{n:'Textaufgaben',w:'genmodel',l:'b'},10:{n:'CT-Rätsel',w:'ctpuzzle',l:'w'}};
-const RANKS=[[0,'Muschel'],[10,'Seestern'],[25,'Perle'],[50,'Kompass'],[100,'Steuerrad'],[200,'Goldene Krone']];
-const rankOf=p=>{let r=RANKS[0],nx=null;RANKS.forEach((z,i)=>{if(p>=z[0]){r=z;nx=RANKS[i+1]||null}});return{r,nx}};
+const RANKS=[[0,'Muschel','Startrang'],[10,'Seestern','Seesterne und Muscheln am Strand deiner Karte'],[25,'Perle','eine Schatzkiste auf deiner Karte'],[50,'Kompass','ein zweites Segelboot und ein goldener Kompass'],[100,'Steuerrad','ein grosses Expeditionsschiff vor deiner Insel'],[200,'Goldene Krone','eine goldene Flagge und ein Feuerwerk über der Insel']];
+const rankIdx=p=>{let k=0;RANKS.forEach((z,i)=>{if(p>=z[0])k=i});return k};
+const rankOf=p=>{const k=rankIdx(p);return{r:RANKS[k],k,nx:RANKS[k+1]||null}};
+const RICON=[
+ '<path d="M32 46 L14 26 C16 14 26 10 32 10 C38 10 48 14 50 26Z" fill="#fff"/><path d="M32 46 L22 16 M32 46 L32 11 M32 46 L42 16 M32 46 L16 24 M32 46 L48 24" stroke="#0e7490" stroke-width="1.6"/><rect x="27" y="44" width="10" height="5" rx="2" fill="#fff"/>',
+ '<path d="M32 9 L37 25 L54 25 L40 35 L45 52 L32 42 L19 52 L24 35 L10 25 L27 25Z" fill="#ffb4a2" stroke="#fff" stroke-width="2"/><circle cx="32" cy="30" r="2" fill="#fff"/><circle cx="40" cy="28" r="1.4" fill="#fff"/><circle cx="24" cy="28" r="1.4" fill="#fff"/><circle cx="36" cy="38" r="1.4" fill="#fff"/><circle cx="28" cy="38" r="1.4" fill="#fff"/>',
+ '<path d="M12 36 C12 22 52 22 52 36 C52 44 12 44 12 36Z" fill="#fff" opacity=".85"/><circle cx="32" cy="30" r="9" fill="url(#pearlg)"/>',
+ '<circle cx="32" cy="30" r="20" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M32 12 L36 30 L32 48 L28 30Z" fill="#fff"/><path d="M32 12 L36 30 L28 30Z" fill="#ffb4a2"/><path d="M14 30 L32 27 L50 30 L32 33Z" fill="#fff" opacity=".7"/>',
+ '<circle cx="32" cy="30" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="30" r="4" fill="#fff"/><g stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M32 8v8M32 44v8M10 30h8M46 30h8M16.4 14.4l5.6 5.6M42 40l5.6 5.6M47.6 14.4L42 20M22 40l-5.6 5.6"/></g>',
+ '<path d="M12 42 L10 18 L22 28 L32 12 L42 28 L54 18 L52 42Z" fill="#ffd34d" stroke="#fff" stroke-width="2"/><rect x="12" y="42" width="40" height="7" rx="2" fill="#ffd34d" stroke="#fff" stroke-width="2"/><circle cx="32" cy="34" r="3.5" fill="#e11d2a"/><circle cx="21" cy="36" r="2.5" fill="#1f5fd1"/><circle cx="43" cy="36" r="2.5" fill="#1f5fd1"/>'];
+function rankBadge(k,size=64,earned=true){const bg=earned?['#0e7490','#14b8c4','#2dd4bf','#0891b2','#0f766e','#b45309'][k]:'#b8c7d1';
+  return `<svg class="rbadge ${earned?'':'lock'}" viewBox="0 0 64 74" width="${size}" height="${Math.round(size*74/64)}" role="img" aria-label="Abzeichen ${RANKS[k][1]}"><defs><radialGradient id="pearlg" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfc6e6"/></radialGradient></defs>
+  <path d="M32 2 L58 14 V40 C58 56 44 66 32 72 C20 66 6 56 6 40 V14Z" fill="${bg}" stroke="#fff" stroke-width="3"/><path d="M32 2 L58 14 V24 C40 18 24 18 6 24 V14Z" fill="#fff" opacity=".15"/>
+  <g transform="translate(0 4)">${earned?RICON[k]:'<rect x="24" y="26" width="16" height="14" rx="3" fill="#fff"/><path d="M27 26v-4a5 5 0 0 1 10 0v4" stroke="#fff" stroke-width="3" fill="none"/>'}</g></svg>`}
+const ACH=[{n:'5er-Serie',d:'5 Aufgaben in Folge',ok:()=>(S.bstreak||0)>=5,ic:'5'},{n:'10er-Serie',d:'10 Aufgaben in Folge',ok:()=>(S.bstreak||0)>=10,ic:'10'},
+ {n:'Allrounder',d:'in jedem freigeschalteten Thema (mind. 4) eine Aufgabe',ok:()=>{const u=STATIONS.filter(unlocked);return u.length>=4&&u.every(z=>(S.tc[z.id]||0)>0)},ic:'∀'},
+ {n:'Themen-Meister',d:'10 Aufgaben in einem Thema',ok:()=>Object.values(S.tc).some(v=>v>=10),ic:'★'},{n:'Ausdauer',d:'50 Trainingsaufgaben insgesamt',ok:()=>Object.values(S.tc).reduce((a,b)=>a+b,0)>=50,ic:'50'},
+ {n:'Gold-Sammler',d:'3 Gold-Medaillen in Kapitel-Checks',ok:()=>Object.values(S.medal).filter(v=>v===3).length>=3,ic:'Au'}];
+const achBadge=(a,on)=>`<div class="ach ${on?'on':''}" title="${esc(a.d)}"><span>${esc(a.ic)}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`;
 const PEARL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><radialGradient id="pg" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e9e3f5"/><stop offset="1" stop-color="#b9b0d0"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#pg)" stroke="#a79fc0"/></svg>';
+function mapRewards(){const k=rankIdx(S.pearls||0);let g='';
+  if(k>=1)g+=`<g>${[[96,600],[160,612],[1000,636],[620,632]].map(([x,y],i)=>`<path transform="translate(${x} ${y}) scale(.9) rotate(${i*20})" d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>`).join('')}${[[130,628],[580,640],[900,630]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M-7 4 C-7 -6 7 -6 7 4Z" fill="#fde68a" stroke="#fff"/>`).join('')}</g>`;
+  if(k>=2)g+=`<g transform="translate(300 600)"><rect x="-18" y="-10" width="36" height="20" rx="3" fill="#8b5a2b" stroke="#5b3a1a" stroke-width="2"/><path d="M-18 -10 Q0 -26 18 -10Z" fill="#a16207" stroke="#5b3a1a" stroke-width="2"/><rect x="-3" y="-8" width="6" height="8" fill="#ffd34d"/><circle cx="8" cy="-16" r="3" fill="#fff"/><circle cx="-6" cy="-18" r="2" fill="#ffd34d"/></g>`;
+  if(k>=3)g+=`<g transform="translate(560 85)"><path d="M0 18 L52 18 L42 32 L10 32Z" fill="#0e7490"/><path d="M26 18 L26 -26" stroke="#5b3a1a" stroke-width="2.5"/><path d="M28 -24 L50 14 L28 14Z" fill="#fff"/><path d="M24 -20 L6 14 L24 14Z" fill="#ffd34d"/></g><circle cx="70" cy="90" r="44" fill="none" stroke="#ffd34d" stroke-width="4"/>`;
+  if(k>=4)g+=`<g transform="translate(1000 105) scale(.8)"><path d="M-70 0 L70 0 L52 26 L-52 26Z" fill="#7c2d12"/><path d="M-60 6 H60" stroke="#ffd34d" stroke-width="2"/><path d="M0 0 V-80 M-30 0 V-60 M30 0 V-60" stroke="#5b3a1a" stroke-width="3"/><path d="M2 -78 Q30 -50 2 -22Z M-28 -58 Q-6 -40 -28 -16Z M32 -58 Q54 -40 32 -16Z" fill="#fff"/><path d="M0 -80 L18 -74 L0 -68Z" fill="#14b8c4"/></g>`;
+  if(k>=5)g+=`<g transform="translate(610 330)"><path d="M0 0 V-60" stroke="#5b3a1a" stroke-width="3"/><path d="M0 -60 L34 -50 L0 -40Z" fill="#ffd34d" stroke="#b45309"/><path d="M8 -54 l4 -6 4 6 4 -6 4 6" stroke="#b45309" stroke-width="1.5" fill="none"/></g>${[[300,90,'#fb7185'],[520,60,'#ffd34d'],[900,90,'#a78bfa']].map(([x,y,c])=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2.5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M${(Math.cos(a*Math.PI/180)*6).toFixed(1)} ${(Math.sin(a*Math.PI/180)*6).toFixed(1)} L${(Math.cos(a*Math.PI/180)*16).toFixed(1)} ${(Math.sin(a*Math.PI/180)*16).toFixed(1)}"/>`).join('')}</g>`).join('')}`;
+  return g}
 let TSEL={topics:new Set(),lvl:'b'};
 function viewTraining(v){
   v.append(h(`<section class="pagehead"><div class="wrap"><span class="eyebrow">Freies Üben</span><h1>Trainingslager</h1><p class="lead">Immer neue Aufgaben zu den Kapiteln, die du schon geschafft hast.</p></div></section>`));
   const wrap=h('<section class="band"><div class="wrap tlayout"></div></section>');v.append(wrap);const W_=$('.tlayout',wrap);
   const avail=STATIONS.filter(unlocked);
   if(!avail.length){W_.innerHTML='<p class="lead">Das Trainingslager öffnet sich, sobald du dein erstes Kapitel auf Niveau Grundlagen abgeschlossen hast.</p>';return}
-  const drawRank=()=>{const {r,nx}=rankOf(S.pearls||0);const p=nx?((S.pearls-r[0])/(nx[0]-r[0])):1;
-    return `<div class="rank"><div class="rk1">${PEARL}<b>${S.pearls||0}</b> Perlen</div><div class="rk2">Rang: <b>${r[1]}</b>${nx?` · noch ${nx[0]-S.pearls} bis «${nx[1]}»`:''}</div><div class="mini"><div style="width:${p*100}%"></div></div>
-    <ul class="sm"><li>Jede gelöste Aufgabe: 1 Perle. 5 in Folge ohne Überspringen: 2 Bonusperlen.</li><li>3 Trainingsaufgaben zu einem Kapitel schalten einen neuen Versuch im Kapitel-Check frei – hol dir Silber oder Gold!</li></ul>${S.streak?`<div class="sm">Serie: ${S.streak} in Folge</div>`:''}</div>`};
+  const drawRank=()=>{const {r,k,nx}=rankOf(S.pearls||0);const p=nx?((S.pearls-r[0])/(nx[0]-r[0])):1;
+    return `<div class="rank"><div class="rkhead">${rankBadge(k,92)}<div><div class="sm">Dein Rang</div><div class="rkname">${r[1]}</div><div class="rk1">${PEARL}<b>${S.pearls||0}</b> Perlen</div></div></div>
+    ${nx?`<div class="mini big"><div style="width:${p*100}%"></div></div><p class="sm">Noch <b>${nx[0]-S.pearls}</b> Perlen bis <b>${nx[1]}</b> – das bringt dir ${nx[2]}.</p>`:'<p class="sm">Höchster Rang erreicht – deine Insel feiert!</p>'}
+    <div class="ws">Rang-Abzeichen</div><div class="rshelf">${RANKS.map((z,i)=>`<div class="rs ${i<=k?'on':''}">${rankBadge(i,48,i<=k)}<small>${z[1]}</small></div>`).join('')}</div>
+    <div class="ws">Spezial-Abzeichen</div><div class="achs">${ACH.map(a=>achBadge(a,a.ok())).join('')}</div>
+    <ul class="sm rules"><li>Jede gelöste Aufgabe: 1 Perle. 5 in Folge: 2 Bonusperlen.</li><li>Falsch gewählt oder übersprungen: Die Serie beginnt von vorne.</li><li>Jeder neue Rang schmückt deine Inselkarte.</li><li>3 Trainingsaufgaben zu einem Kapitel schalten einen neuen Versuch im Kapitel-Check frei.</li></ul>${S.streak?`<div class="streak">Serie: ${S.streak} in Folge</div>`:''}</div>`};
   const sel=h(`<div class="tsel"><div class="ws">1 · Themen wählen</div><div class="chips"></div><div class="ws">2 · Niveau</div><div class="seg2"></div><button class="btn gold tgo">Training starten</button></div>`);
   const run=h('<div class="trun" id="trun"></div>');
   W_.append(h(`<div class="trank">${drawRank()}</div>`),sel,run);
@@ -1914,15 +2042,18 @@ function viewTraining(v){
     const cd=card(it,null,null);run.append(cd);
     const bar=h('<div class="row"><button class="btn ghost sm2 skip">Überspringen</button></div>');run.append(bar);
     $('.skip',bar).onclick=()=>{S.streak=0;saveLocal();next();toTop()};
-    const ctxDone=()=>{S.pearls=(S.pearls||0)+1;S.streak=(S.streak||0)+1;let bonus=0;if(S.streak%5===0){bonus=2;S.pearls+=2}
+    const ctxDone=()=>{const k0=rankIdx(S.pearls||0);S.pearls=(S.pearls||0)+1;S.streak=(S.streak||0)+1;S.bstreak=Math.max(S.bstreak||0,S.streak);let bonus=0;if(S.streak%5===0){bonus=2;S.pearls+=2}
       S.tc[id]=(S.tc[id]||0)+1;S.since[id]=Math.min(3,(S.since[id]||0)+1);saveLocal();navState();
       $('.trank',W_).innerHTML=drawRank();drawSel();
+      const k1=rankIdx(S.pearls);if(k1>k0)setTimeout(()=>openModal(`<div class="cele" style="text-align:center">${rankBadge(k1,120)}<h2>Neuer Rang: ${RANKS[k1][1]}!</h2><p>Freigeschaltet: ${RANKS[k1][2]}.</p><div class="row" style="justify-content:center"><a class="btn gold" href="#karte" data-close>Karte ansehen</a><button class="btn ghost" data-close>Weiter trainieren</button></div></div>`),400);
       toast(`+1 Perle${bonus?' und 2 Bonusperlen für 5 in Folge':''}!`);
       bar.innerHTML='';const nb=h('<button class="btn gold">Nächste Aufgabe ↑</button>');nb.onclick=()=>{next();toTop()};bar.append(nb);
       if(S.since[id]===3&&S.medal[id]!==3)bar.append(h(`<span class="sm">Neuer Versuch im <a href="#station-${id}">Kapitel-Check ${id}</a> ist frei!</span>`))};
     // Widget neu mit Trainings-Kontext starten
     const wm=$('.wm',cd);wm.innerHTML='';let fired=false;
-    W[tp.w](wm,it.c,{id:null,isDone:()=>false,done:()=>{if(fired)return;fired=true;ctxDone()},undo(){}});
+    const ctxFail=msg=>{S.streak=0;saveLocal();wm.classList.add('locked');const box=h(`<div class="failbox"><b>Leider falsch.</b> ${msg} <span class="sm">Diese Aufgabe zählt nicht – weiter mit einer neuen.</span></div>`);wm.append(box);
+      $('.trank',W_).innerHTML=drawRank();bar.innerHTML='';const nb=h('<button class="btn gold">Neue Aufgabe ↑</button>');nb.onclick=()=>{next();toTop()};bar.append(nb);box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+    W[tp.w](wm,it.c,{id:null,isDone:()=>false,done:()=>{if(fired)return;fired=true;ctxDone()},fail:m=>{if(fired)return;fired=true;ctxFail(m)},undo(){}});
   }
   const toTop=()=>setTimeout(()=>run.scrollIntoView({behavior:'smooth',block:'start'}),60);
   $('.tgo',sel).onclick=()=>{next();toTop()};
