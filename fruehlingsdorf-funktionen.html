@@ -168,6 +168,11 @@ body{background:#cfe6bd}
 .tick{color:#2f7a3a!important;font-weight:800;margin:6px 0}.small{font-size:.85em;opacity:.8}.solution{background:#fff8d9;border-radius:8px;padding:8px 10px}
 @media (prefers-color-scheme:dark){.speech{background:#1d3a28}.solution{background:#3a3a1d;color:#fff}.tick{color:#9be08a!important}}
 
+
+/* Wer spricht? Kleines Bild der Person (Ausschnitt aus dem Spielbild) */
+.spk{display:flex;align-items:center;gap:12px;margin:0 0 8px}.spk .eyebrow{margin:0!important}
+.av{width:58px;height:58px;flex:0 0 58px;border-radius:50%;border:3px solid #4fa54f;background:#e4f3d7 center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){.av{border-color:#9be08a;background-color:#244632}}
 </style>
 </head>
 <body>
@@ -983,6 +988,7 @@ function sideKid(c,x,y,dir,s,o){
   c.fillStyle='#f6d3b0';c.beginPath();c.arc(o.hx,o.hy,3,0,7);c.fill();
   c.restore();c.restore();
 }
+const _sideKidAv=sideKid;sideKid=function(c,x,y,dir,s,o){const t=o.tilt||0,lx=dir*1,ly=-30;s.__hx=x+lx*Math.cos(t)-ly*Math.sin(t);s.__hy=y+lx*Math.sin(t)+ly*Math.cos(t);return _sideKidAv.apply(this,arguments)};
 function drawSwing2(c){
   const x=78,y=432,H=76,L=52,t=performance.now()/1000,A=[[x-10,y-6],[x+10,y+6]];
   c.fillStyle='rgba(50,70,50,.2)';c.beginPath();c.ellipse(x,y+3,58,11,0,0,7);c.fill();
@@ -2101,8 +2107,51 @@ function applyProgress(snap){
 setInterval(()=>{const t=targetP();if(Math.abs(p-t)>.002){p+=(t-p)*.03;sl.value=p*100}},50);
 
 /* ---------- Fenster ---------- */
-function openModal(body){document.body.classList.add('modal-open');modal.innerHTML=body;shade.hidden=false;window.gameModalOpen=true;stick=null;Object.keys(keys).forEach(k=>keys[k]=false);setTimeout(()=>modal.querySelector('button,input')?.focus(),20)}
-function closeModal(){document.body.classList.remove('modal-open');shade.hidden=true;window.gameModalOpen=false;activeTask=null;attempts=0;dlg=null;window.__near=null;Object.keys(keys).forEach(k=>keys[k]=false)}
+/* Wer spricht? Kopf der Person als kleines Bild (Ausschnitt aus dem Spielbild) */
+const AVC={};
+/* Kopfmitte einer folk-Figur: Fuesse (x,y), Blickrichtung dir, Neigung lean, Massstab sc, Kopfhoehe hy */
+function headAt(x,y,dir,lean,sc,hy){const lx=1,ly=hy+12,c=Math.cos(lean||0),s=Math.sin(lean||0);return{x:x+dir*sc*(lx*c-ly*s),y:y+sc*(-12+lx*s+ly*c)}}
+const sideOf=v=>v==='left'?-1:1;
+function folkHead(o,sc,sit,lean){const v=o.view||'front',side=v==='left'||v==='right',d=sideOf(v),hy=sit?-33:-36;if(!side)return{x:o.x,y:o.y+sc*hy};return headAt(o.x,o.y,d,lean||0,sc,hy)}
+const AV_PT={
+ bread:()=>({x:978,y:514-39.6}),flower:()=>({x:822,y:514-39.6}),veg:()=>({x:745,y:577-39.6}),honey:()=>({x:1055,y:577-39.6}),
+ tag:()=>({x:fight[0].x,y:fight[0].y-36.7}),
+ tipi:()=>{const k=igK[0];return Object.assign(headAt(k.x,k.y,k.dir,.108,1.1,-36),{h:heightAt(k.x,k.y)})},
+ ang:()=>{const a=skaters[0];return Object.assign(folkHead(a,1.1,true),{h:heightAt(a.x,a.y)})},
+ hut:()=>({x:HB.x,y:HB.y-11-36.3}),
+ hike:()=>{const a=skiers[0];return Object.assign(folkHead(a,1.1,false),{h:heightAt(a.x,a.y)})},
+ picnic:()=>{const a=picnic[0];return Object.assign(folkHead(a,1.1,true),{h:heightAt(a.x,a.y)})},
+ bird:()=>bh.st==='in'||bh.st==='open'||bh.st==='close'?null:Object.assign(folkHead(bh,1.1,false)),
+ cafe:()=>Object.assign(folkHead(shv,1.1,true)),
+ imker:()=>Object.assign(folkHead(chp,1.1,false),{h:heightAt(chp.x,chp.y)}),
+ dog:()=>Object.assign(headAt(wk.x,wk.y,wk.dir,0,1.1,-36)),
+ swing:()=>{const k=swKids[0];return k.__hx==null?{x:78,y:375,R:32}:{x:k.__hx,y:k.__hy}},
+ wip:()=>{const k=wipKids[0];return k.__hx==null?{x:82,y:470,R:32}:{x:k.__hx,y:k.__hy}},
+ ball:()=>{const a=angels[0];return{x:a.x,y:a.y-1.1*(36+(a.jump||0))}},
+ garden:()=>{const d=dec,w=d.st==='work',lean=w?(d.act<2?.55:.12):0;return headAt(LX,LB,-1,lean,1.1,-36)},
+ tea:()=>mug.st==='in'||mug.st==='open'||mug.st==='close'?null:headAt(mug.x,mug.y,mug.dir,0,1.1,-36),
+ bench:()=>({x:BN.x,y:BN.y-11-36.3}),
+ well:()=>wm.st==='in'||wm.st==='open'||wm.st==='close'?null:Object.assign(folkHead(wm,1.1,false)),
+ talk1:()=>headAt(talk[0].x,talk[0].y,talk[0].dir,0,1.1,-36),talk2:()=>headAt(talk[1].x,talk[1].y,talk[1].dir,0,1.1,-36),
+ mk1:()=>headAt(watchers[1].x,watchers[1].y,watchers[1].dir,0,1.1,-36),mk2:()=>headAt(watchers[3].x,watchers[3].y,watchers[3].dir,0,1.1,-36),
+ den:()=>({x:DEN.x,y:DEN.y-12,R:34})
+};
+function speakerId(name){if(name==='Beim Waldrand')return 'den';for(const id in CH)if(CH[id].name===name)return id;return null}
+function decorateSpeaker(body){
+ const m=body.match(/^<p class="eyebrow">([^<]+)<\/p>/);if(!m)return body;const id=speakerId(m[1]);if(!id||!AV_PT[id])return body;
+ const av=`<span class="av" data-av="${id}" aria-hidden="true"${AVC[id]?` style="background-image:url(${AVC[id]})"`:''}></span>`;
+ return body.replace(m[0],`<div class="spk">${av}<p class="eyebrow">${m[1]}</p></div>`)
+}
+function grabAvatar(id){
+ let q;try{q=AV_PT[id]&&AV_PT[id]()}catch(e){q=null}if(!q||!isFinite(q.x)||!isFinite(q.y))return;
+ const R=q.R||25,ax=q.x,hy=q.y-(q.h||0);
+ const sx=(ax-camX)*S,sy=(hy-camY)*S,sr=R*S;
+ if(sx-sr<0||sy-sr<0||sx+sr>cv.width||sy+sr>cv.height)return;
+ try{const a=document.createElement('canvas');a.width=a.height=116;a.getContext('2d').drawImage(cv,sx-sr,sy-sr,2*sr,2*sr,0,0,116,116);AVC[id]=a.toDataURL()}catch(e){}
+}
+function fillAvatars(){window.__noP=false;const el=modal.querySelector('[data-av]');if(!el)return;const id=el.dataset.av;grabAvatar(id);if(AVC[id])el.style.backgroundImage=`url(${AVC[id]})`;else el.remove()}
+function openModal(body){body=decorateSpeaker(body);document.body.classList.add('modal-open');modal.innerHTML=body;if(modal.querySelector('[data-av]'))window.__noP=true;requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.__noP)fillAvatars()})));shade.hidden=false;window.gameModalOpen=true;stick=null;Object.keys(keys).forEach(k=>keys[k]=false);setTimeout(()=>modal.querySelector('button,input')?.focus(),20)}
+function closeModal(){document.body.classList.remove('modal-open');shade.hidden=true;window.gameModalOpen=false;window.__noP=false;activeTask=null;attempts=0;dlg=null;window.__near=null;Object.keys(keys).forEach(k=>keys[k]=false)}
 function btn(label,action,secondary=false){return `<button type="button" class="gBtn${secondary?' secondary':''}" data-act="${action}">${label}</button>`}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
 function parseNumber(v){v=String(v).trim().replace(/[−–]/g,'-').replace(',','.');return /^[-+]?\d+(\.\d+)?$/.test(v)?Number(v):NaN}
@@ -2433,7 +2482,7 @@ function frame(now){
   ctx.drawImage(ground,-OX,0);
   drawCloudShade();
   lights.length=0;fishStep(dt);picnicStep(dt);aniUpdate(dt);coffeeStep(dt);chopStep(dt);skiStep(dt);ballStep(dt);marketStep(dt);wellStep(dt);critStep(dt);finStep(dt);
-  const list=objs.concat([{y:P.y,d:c=>{c.save();c.translate(0,-heightAt(P.x,P.y));drawPlayer(c);c.restore()}}]).sort((a,b)=>a.y-b.y);
+  const list=objs.concat([{y:P.y,d:c=>{if(window.__noP)return;c.save();c.translate(0,-heightAt(P.x,P.y));drawPlayer(c);c.restore()}}]).sort((a,b)=>a.y-b.y);
   for(const o of list)o.d(ctx);smokeStep(dt);birdStep(dt);yardStep(dt);walkStep(dt);mugStep(dt);decStep(dt);talkStep(dt);bhStep(dt);sfxTick(dt);hutStep(dt);igStep(dt);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';
   ctx.fillStyle=`rgb(${lerp(255,62,p)|0},${lerp(255,80,p)|0},${lerp(255,140,p)|0})`;ctx.fillRect(0,0,cv.width,cv.height);
