@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigo-Duell</title>
+<style>
+:root{
+  /* Palette */
+  --blue:#4CB5F5; --grey:#B7B8B6; --green:#34675C; --lime:#B3C100;
+  /* abgeleitete Töne */
+  --blueD:#1c86c8; --blueL:#e4f3fd; --blueT:rgba(76,181,245,.16);
+  --bg:#eaf6fe; --panel:#ffffff; --panel2:#f2f3f1; --line:#d9dad8;
+  --text:#1e3f38; --muted:#6f7c80; --ok:#5e8f00; --bad:#d9534f;
+  --p0:var(--lime); --p0bg:rgba(179,193,0,.22); --p0t:#7d8800; --p0ink:#24473f;
+  --p1:var(--green); --p1bg:rgba(52,103,92,.18); --p1t:var(--green); --p1ink:#ffffff;
+  --shadow:0 10px 30px rgba(28,134,200,.13);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--text);line-height:1.45;min-height:100vh;
+  background:radial-gradient(1000px 520px at 10% -10%,rgba(76,181,245,.45),transparent 70%),
+             radial-gradient(900px 520px at 110% 110%,rgba(76,181,245,.30),transparent 70%),var(--bg)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:.7em 1.4em;font-weight:700;background:var(--blue);color:#0f3a52;transition:transform .1s,box-shadow .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(28,134,200,.35)}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:#fff;color:var(--blueD);border:1.5px solid var(--grey)}
+button.link{background:none;color:var(--muted);text-decoration:underline;padding:.3em;box-shadow:none!important;transform:none!important;font-weight:600}
+input,select{font:inherit;color:var(--text);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.6em .8em;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(76,181,245,.25)}
+label{display:block;font-size:.9rem;color:var(--muted);margin:.6em 0 .25em}
+h1,h2,h3{margin:.2em 0 .4em;line-height:1.15;color:var(--blueD)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.msg{min-height:1.4em;color:var(--bad);font-weight:600}
+/* Start */
+.start{max-width:620px;margin:6vh auto 0;border-top:8px solid var(--blue)}
+.logo{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;color:var(--green)}
+.logo span{color:var(--blue)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.cols section{background:var(--blueL);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;border:1px dashed var(--grey)}
+.cols section button{margin-top:auto}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;text-align:center;font-size:1.3rem}
+details{margin-top:16px;background:var(--panel2);border-radius:16px;padding:10px 14px;border-left:4px solid var(--grey)}
+summary{cursor:pointer;font-weight:650;color:var(--blueD)}
+details ul{padding-left:1.2em;margin:.5em 0}
+details li{margin:.3em 0}
+/* Lobby */
+.bigcode{font-size:3.4rem;font-weight:800;letter-spacing:.25em;color:var(--blueD);text-align:center;margin:.2em 0}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:10px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sharerow{display:flex;gap:8px}
+.sharerow input{font-size:.85rem}
+/* Game */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;background:var(--blue);border-radius:18px;padding:10px 16px;box-shadow:var(--shadow)}
+.topbar .t{font-weight:800;font-size:1.25rem;color:#fff;text-shadow:0 1px 2px rgba(15,58,82,.35)}
+.pill{font-size:.8rem;padding:.25em .8em;border-radius:99px;background:rgba(255,255,255,.92);border:1px solid var(--grey);color:var(--muted)}
+.pill.on{color:var(--ok)}
+.pill.off{color:var(--bad)}
+.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:16px}
+.pcard{border-radius:18px;padding:10px 14px;background:var(--panel);border:2px solid var(--line);transition:all .2s;box-shadow:var(--shadow)}
+.pcard.p0{border-left:8px solid var(--p0)} .pcard.p1{border-right:8px solid var(--p1)}
+.pcard.p0.active{border-color:var(--p0);box-shadow:0 0 0 5px var(--p0bg)}
+.pcard.p1.active{border-color:var(--p1);box-shadow:0 0 0 5px var(--p1bg)}
+.pcard .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard.p0 .nm{color:var(--p0t)} .pcard.p1 .nm{color:var(--p1t)}
+.pcard .pts{font-size:2rem;font-weight:800;line-height:1.1;color:var(--text)}
+.pcard .traps{font-size:.8rem;color:var(--muted)}
+.pcard.p1{text-align:right}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;text-align:center;background:#fff;border-radius:18px;padding:6px 12px;box-shadow:var(--shadow)}
+.mid b{color:var(--blueD);font-size:1.1rem}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;width:min(94vw,500px);margin:0 auto;padding:12px;background:#fff;border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.tile{aspect-ratio:1;border-radius:14px;background:var(--blueT);border:2px solid transparent;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(13px,3.4vw,20px);color:var(--blueD);position:relative;transition:transform .12s,border-color .12s,box-shadow .12s;user-select:none;letter-spacing:-.05em}
+.tile.p0{background:var(--p0);color:var(--p0ink)}
+.tile.p1{background:var(--p1);color:var(--p1ink)}
+.tile.can{cursor:pointer}
+.tile.can:hover{transform:translateY(-3px) scale(1.04);border-color:var(--blue);box-shadow:0 8px 18px rgba(28,134,200,.3)}
+.tile.can.atk:hover::after{content:"⚔";position:absolute;top:2px;right:6px;font-size:.7em}
+.tile .lock{position:absolute;bottom:2px;right:4px;font-size:.65em}
+.tile.pend{animation:pulse 1s ease-in-out infinite;border-color:var(--blue)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(76,181,245,.5)}}
+.hint{text-align:center;margin:14px auto 0;max-width:520px;font-weight:600;min-height:1.5em;color:var(--muted)}
+.hint.mine{color:var(--blueD)}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(15,58,82,.35);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:10}
+.modal{background:var(--panel);border-radius:24px;width:min(640px,100%);padding:20px 22px;box-shadow:0 24px 60px rgba(15,58,82,.28);border-top:8px solid var(--blue)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px dashed var(--grey)}
+.badge{font-size:.8rem;font-weight:700;padding:.2em .7em;border-radius:99px;background:var(--panel2);border:1px solid var(--grey)}
+.badge.atk{color:var(--bad);border-color:rgba(217,83,79,.45)}
+.badge.trap{color:var(--blueD);border-color:var(--blue);background:var(--blueL)}
+.stars{color:var(--blue);letter-spacing:-.05em}
+.timer{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:12px 0 4px}
+.timer>div{height:100%;background:var(--blue);transition:width .2s linear}
+.timer.low>div{background:var(--bad)}
+.ttext{font-size:.85rem;color:var(--muted);text-align:right}
+.prompt{font-size:1.08rem;margin:10px 0}
+.given{background:var(--blueL);border-radius:10px;padding:.45em .8em;display:inline-block;margin-bottom:6px;font-size:.95rem;color:var(--blueD);font-weight:600}
+.fig{display:flex;justify-content:center;margin:6px 0}
+.fig svg{width:100%;max-width:410px;height:auto}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.choice{background:#fff;color:var(--text);border:2px solid var(--line);border-radius:16px;font-weight:600;font-size:1.05rem;padding:.8em}
+.choice:hover:not(:disabled){border-color:var(--blue);box-shadow:none}
+.choice.sel{border-color:var(--blue);background:var(--blueL)}
+.choice:disabled{opacity:1}
+.ansrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{font-size:1.15rem;font-weight:600}
+.unit{color:var(--muted);font-weight:600;min-width:2em}
+.watch{margin-top:12px;color:var(--muted);font-style:italic}
+.res{font-size:1.6rem;font-weight:800;margin:.2em 0}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.solution{background:var(--blueL);border-left:5px solid var(--blue);border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.7}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .1em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+.btnrow{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.final{text-align:center}
+.final .big{font-size:2.2rem;font-weight:800;margin:.2em 0;color:var(--blueD)}
+/* SVG */
+svg .tri{fill:rgba(76,181,245,.14);stroke:var(--blueD);stroke-width:2.5;stroke-linejoin:round}
+svg .ra{fill:none;stroke:var(--blueD);stroke-width:1.6}
+svg .dot{fill:var(--blueD)}
+svg .arc{fill:rgba(76,181,245,.35);stroke:var(--blueD);stroke-width:1.6}
+svg text{font-family:inherit;font-size:15px;dominant-baseline:middle;text-anchor:middle}
+svg .v{fill:var(--muted);font-weight:700}
+svg .p{fill:#8a9395;font-style:italic}
+svg .k{fill:var(--text);font-weight:700}
+svg .u{fill:#d4552f;font-weight:800}
+svg .ang{fill:var(--blueD);font-weight:700}
+@media (max-width:600px){
+  .cols{grid-template-columns:1fr}
+  .pcard .pts{font-size:1.5rem}
+  .choices{grid-template-columns:1fr}
+  .bigcode{font-size:2.6rem}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay"></div>
+
+<!-- PeerJS: stellt die direkte Browser-zu-Browser-Verbindung (WebRTC) her -->
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+'use strict';
+
+/* =====================================================================
+   1) EINSTELLUNGEN
+   ===================================================================== */
+const CONFIG = {
+  title: 'Trigo-Duell',
+  subtitle: 'Erobere das Spielfeld mit Sinus, Kosinus und Tangens',
+  boardSize: 5,                       // 5 × 5 Felder
+  stars: [9, 10, 6],                  // Anzahl Felder mit 1, 2, 3 Sternen
+  traps: 2,                           // Fallen pro Spieler und Spiel
+  timeLimits: {1: 60, 2: 90, 3: 150}, // Sekunden pro Aufgabe je Schwierigkeit
+  trapSeconds: 8,                     // Bedenkzeit für "Falle stellen?"
+  autoNextSeconds: 30,                // Ergebnis-Anzeige schließt sich danach selbst
+  defaultTurns: 8,                    // Züge pro Spieler
+  peerPrefix: 'trigo-duell-v1-',      // muss für alle Mitspieler gleich sein
+};
+
+/* =====================================================================
+   2) HILFSFUNKTIONEN
+   ===================================================================== */
+const R = {
+  int: (a, b) => Math.floor(Math.random() * (b - a + 1)) + a,
+  half: (a, b) => R.int(a * 2, b * 2) / 2,          // Werte in 0,5er-Schritten
+  pick: arr => arr[Math.floor(Math.random() * arr.length)],
+  shuffle: arr => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; },
+  weighted: list => { const tot = list.reduce((s, [w]) => s + w, 0); let r = Math.random() * tot; for (const [w, v] of list) { if ((r -= w) < 0) return v; } return list[list.length - 1][1]; },
+};
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const fix = (x, d = 1) => x.toFixed(d).replace('.', ',');                 // feste Nachkommastellen
+const num = x => String(Math.round(x * 100) / 100).replace('.', ',');     // gegebene Werte, schlicht
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const frac = (z, n) => `<span class="frac"><span>${z}</span><span>${n}</span></span>`;
+const lenTol = x => Math.max(0.1, Math.abs(x) * 0.015);
+
+function parseNum(s) {
+  const m = String(s).replace(/\s/g, '').replace(',', '.').match(/-?\d*\.?\d+/);
+  return m ? parseFloat(m[0]) : null;
+}
+function normText(s) {
+  return String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+}
+function checkAnswer(q, given) {
+  if (given === null || given === undefined || given === '') return false;
+  if (q.type === 'mc') return Number(given) === q.answer;
+  if (q.type === 'number') { const v = parseNum(given); return v !== null && Math.abs(v - q.answer) <= q.tol; }
+  if (q.type === 'text') { const g = normText(given); return q.answer.some(a => normText(a) === g); }
+  return false;
+}
+
+/* =====================================================================
+   3) DREIECK ZEICHNEN (SVG)
+   Rechter Winkel bei C, a = BC, b = AC, c = AB (Hypotenuse), α bei A, β bei B.
+   ===================================================================== */
+function triSVG(T, o = {}) {
+  const W = 410, H = 240, PX = 104, PY = 40;
+  const labels = o.labels || {a: 'a', b: 'b', c: 'c'};
+  const unknown = o.unknown || [];
+  const angles = o.angles || [];
+  let pts = {C: [0, 0], A: [T.b, 0], B: [0, T.a]};
+  if (Math.random() < 0.5) for (const k in pts) pts[k][0] *= -1;      // spiegeln
+  const rotP = (p, t) => [p[0] * Math.cos(t) - p[1] * Math.sin(t), p[0] * Math.sin(t) + p[1] * Math.cos(t)];
+  const mode = o.orient === 'wild' ? R.pick(['std', 'hyp', 'any', 'any']) : R.pick(['std', 'std', 'std', 'hyp']);
+  let rot = 0;
+  if (mode === 'std') rot = rad(R.pick([0, 90, 180, 270]));
+  if (mode === 'any') rot = Math.random() * 2 * Math.PI;
+  if (mode === 'hyp') {
+    rot = -Math.atan2(pts.B[1] - pts.A[1], pts.B[0] - pts.A[0]);
+    if (rotP(pts.C, rot)[1] < rotP(pts.A, rot)[1]) rot += Math.PI;
+  }
+  for (const k in pts) pts[k] = rotP(pts[k], rot);
+  const xs = Object.values(pts).map(p => p[0]), ys = Object.values(pts).map(p => p[1]);
+  const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+  const s = Math.min((W - 2 * PX) / w, (H - 2 * PY) / h);
+  const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+  for (const k in pts) pts[k] = [(pts[k][0] - minX) * s + ox, H - ((pts[k][1] - minY) * s + oy)];
+  const {A, B, C} = pts;
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], add = (p, q) => [p[0] + q[0], p[1] + q[1]], mul = (p, k) => [p[0] * k, p[1] * k];
+  const unit = p => { const l = Math.hypot(p[0], p[1]) || 1; return [p[0] / l, p[1] / l]; };
+  const G = mul(add(add(A, B), C), 1 / 3);
+  const f = n => n.toFixed(1);
+  const clampL = (L, txt) => { const hw = txt.length * 4.4 + 3; return [Math.min(W - hw, Math.max(hw, L[0])), Math.min(H - 10, Math.max(10, L[1]))]; };
+  let out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // Winkelbögen
+  const arcAt = (V, P1, P2, text, cls) => {
+    const u1 = unit(sub(P1, V)), u2 = unit(sub(P2, V));
+    const ang = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+    const r = ang < rad(30) ? 46 : ang < rad(45) ? 36 : 28;
+    const S = add(V, mul(u1, r)), E = add(V, mul(u2, r));
+    const sweep = (u1[0] * u2[1] - u1[1] * u2[0]) > 0 ? 1 : 0;
+    const L = clampL(add(V, mul(unit(add(u1, u2)), r + 10 + text.length * 3.2)), text);
+    return `<path class="arc" d="M${f(V[0])},${f(V[1])} L${f(S[0])},${f(S[1])} A${r},${r} 0 0 ${sweep} ${f(E[0])},${f(E[1])} Z"/>` +
+           `<text class="${cls}" x="${f(L[0])}" y="${f(L[1])}">${text}</text>`;
+  };
+  out += `<polygon class="tri" points="${[A, B, C].map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`;
+  const angText = {};
+  for (const k of angles) {
+    const g = k === 'alpha' ? 'α' : 'β';
+    angText[k] = unknown.includes(k) ? [g + ' = ?', 'u'] : [g, 'ang'];
+  }
+  if (angText.alpha) out += arcAt(A, C, B, ...angText.alpha);
+  if (angText.beta) out += arcAt(B, C, A, ...angText.beta);
+  // rechter Winkel
+  const ua = unit(sub(A, C)), ub = unit(sub(B, C)), q = 14;
+  const q1 = add(C, mul(ua, q)), q2 = add(q1, mul(ub, q)), q3 = add(C, mul(ub, q));
+  out += `<path class="ra" d="M${f(q1[0])},${f(q1[1])} L${f(q2[0])},${f(q2[1])} L${f(q3[0])},${f(q3[1])}"/>`;
+  out += `<circle cx="${f((q1[0] + q2[0] + q3[0] + C[0]) / 4)}" cy="${f((q1[1] + q2[1] + q3[1] + C[1]) / 4)}" r="1.8" class="dot"/>`;
+  // Eckpunkte
+  for (const [name, V] of [['A', A], ['B', B], ['C', C]]) {
+    const L = add(V, mul(unit(sub(V, G)), 17));
+    out += `<text class="v" x="${f(L[0])}" y="${f(L[1])}">${name}</text>`;
+  }
+  // Seiten
+  const sides = {a: [B, C, A], b: [A, C, B], c: [A, B, C]};
+  for (const k of ['a', 'b', 'c']) {
+    const [P1, P2, Opp] = sides[k];
+    const M = mul(add(P1, P2), 0.5);
+    const d = unit(sub(P2, P1));
+    let n = [-d[1], d[0]];
+    if (n[0] * (M[0] - Opp[0]) + n[1] * (M[1] - Opp[1]) < 0) n = mul(n, -1);
+    const txt = labels[k] ?? k;
+    const off = 12 + Math.abs(n[0]) * txt.length * 3.9 + Math.abs(n[1]) * 4;
+    const L = clampL(add(M, mul(n, off)), txt);
+    const cls = unknown.includes(k) ? 'u' : (txt.includes('=') ? 'k' : 'p');
+    out += `<text class="${cls}" x="${f(L[0])}" y="${f(L[1])}">${esc(txt)}</text>`;
+  }
+  return out + '</svg>';
+}
+
+/* =====================================================================
+   4) THEMA: Sinus, Kosinus, Tangens im rechtwinkligen Dreieck
+   Für ein anderes Thema wird nur dieses TOPIC-Objekt ausgetauscht.
+   generate(stufe) liefert eine Aufgabe:
+     { type: 'mc' | 'number' | 'text',
+       prompt, svg?, choices? (mc), answer (mc: Index | number: Wert | text: Liste),
+       tol? (number), unit?, answerText, solution }
+   ===================================================================== */
+const ROLE_NAMES = {gegen: 'Gegenkathete', an: 'Ankathete', hyp: 'Hypotenuse'};
+const ROLE_VARIANTS = {gegen: ['Gegenkathete', 'Gegenkatete'], an: ['Ankathete', 'Ankatete'], hyp: ['Hypotenuse', 'Hypothenuse']};
+const ROLES = {alpha: {gegen: 'a', an: 'b', hyp: 'c'}, beta: {gegen: 'b', an: 'a', hyp: 'c'}};
+const GREEK = {alpha: 'α', beta: 'β'};
+const FN_DEF = {sin: ['gegen', 'hyp'], cos: ['an', 'hyp'], tan: ['gegen', 'an']};
+const FORMULAS = {
+  'hyp>gegen': {fn: 'sin', op: '·'}, 'hyp>an': {fn: 'cos', op: '·'}, 'an>gegen': {fn: 'tan', op: '·'},
+  'an>hyp': {fn: 'cos', op: ':'}, 'gegen>an': {fn: 'tan', op: ':'}, 'gegen>hyp': {fn: 'sin', op: ':'},
+};
+
+function buildTri(angleKey, theta, knownRole, K) {
+  const t = rad(theta); let g, an, h;
+  if (knownRole === 'hyp') { h = K; g = K * Math.sin(t); an = K * Math.cos(t); }
+  else if (knownRole === 'an') { an = K; g = K * Math.tan(t); h = K / Math.cos(t); }
+  else { g = K; an = K / Math.tan(t); h = K / Math.sin(t); }
+  const r = ROLES[angleKey], s = {};
+  s[r.gegen] = g; s[r.an] = an; s.c = h;
+  return {a: s.a, b: s.b, c: s.c, role: {gegen: g, an, hyp: h}, sideOf: r};
+}
+function randomShape() {
+  let a, b;
+  do { a = R.int(3, 10); b = R.int(3, 10); } while (a / b < 0.45 || a / b > 2.2);
+  return {a, b, c: Math.hypot(a, b)};
+}
+function defLine(fn, angleKey) {
+  const [z, n] = FN_DEF[fn], r = ROLES[angleKey];
+  return `${fn}(${GREEK[angleKey]}) = ${frac(ROLE_NAMES[z], ROLE_NAMES[n])} = ${frac(r[z], r[n])}`;
+}
+
+// ---------- Stufe 1 ----------
+function taskSideName() {
+  const angleKey = R.pick(['alpha', 'beta']), role = R.pick(['gegen', 'an', 'gegen', 'an', 'hyp']);
+  const T = randomShape(), G = GREEK[angleKey], correct = ROLES[angleKey][role];
+  const choices = ['a', 'b', 'c'];
+  return {
+    type: 'mc', prompt: `Welche Seite ist die <b>${ROLE_NAMES[role]}</b> zum Winkel <b>${G}</b>?`,
+    svg: triSVG(T, {angles: [angleKey], orient: 'wild'}),
+    choices, answer: choices.indexOf(correct), answerText: correct,
+    solution: `Die <b>Hypotenuse</b> liegt dem rechten Winkel gegenüber (hier c).<br>Die <b>Gegenkathete</b> liegt ${G} gegenüber, die <b>Ankathete</b> liegt an ${G} an.<br>⇒ Gesucht ist <b>${correct}</b>.`,
+  };
+}
+function taskRoleText() {
+  const angleKey = R.pick(['alpha', 'beta']), side = R.pick(['a', 'b', 'a', 'b', 'c']);
+  const r = ROLES[angleKey], role = Object.keys(r).find(k => r[k] === side), G = GREEK[angleKey];
+  return {
+    type: 'text', prompt: `Ergänze den Fachbegriff:<br>Die Seite <b>${side}</b> ist bezogen auf den Winkel <b>${G}</b> die …`,
+    svg: triSVG(randomShape(), {angles: [angleKey], orient: 'wild'}), placeholder: 'Fachbegriff',
+    answer: ROLE_VARIANTS[role], answerText: ROLE_NAMES[role],
+    solution: `${side} liegt ${role === 'hyp' ? 'dem rechten Winkel gegenüber' : role === 'gegen' ? `dem Winkel ${G} gegenüber` : `am Winkel ${G} an`} ⇒ <b>${ROLE_NAMES[role]}</b>.` +
+      (role === 'hyp' ? '<br><span class="muted">Achtung Schreibweise: Hypotenuse, ohne h nach dem t.</span>' : ''),
+  };
+}
+function taskRatio() {
+  const angleKey = R.pick(['alpha', 'beta']), fn = R.pick(['sin', 'cos', 'tan']), G = GREEK[angleKey];
+  const r = ROLES[angleKey], [z, n] = FN_DEF[fn], correct = r[z] + '/' + r[n];
+  const pool = ['a/c', 'b/c', 'a/b', 'b/a', 'c/a', 'c/b'].filter(x => x !== correct);
+  const opts = R.shuffle([correct, ...R.shuffle(pool).slice(0, 3)]);
+  return {
+    type: 'mc', prompt: `Welcher Quotient ist gleich <b>${fn}(${G})</b>?`,
+    svg: triSVG(randomShape(), {angles: [angleKey], orient: 'wild'}),
+    choices: opts.map(x => frac(...x.split('/'))), answer: opts.indexOf(correct), answerText: frac(r[z], r[n]),
+    solution: defLine(fn, angleKey),
+  };
+}
+function taskOtherAngle() {
+  const alpha = R.int(18, 72), askBeta = Math.random() < 0.5;
+  const [gk, uk] = askBeta ? ['alpha', 'beta'] : ['beta', 'alpha'];
+  const gv = askBeta ? alpha : 90 - alpha, ans = 90 - gv;
+  const T = buildTri('alpha', alpha, 'hyp', 10);
+  return {
+    type: 'number', prompt: `<span class="given">Gegeben: γ = 90°, ${GREEK[gk]} = ${gv}°</span><br>Wie groß ist <b>${GREEK[uk]}</b>?`,
+    svg: triSVG(T, {angles: ['alpha', 'beta'], unknown: [uk]}), unit: '°',
+    answer: ans, tol: 0.01, answerText: ans + '°',
+    solution: `Winkelsumme im Dreieck: 180°<br>${GREEK[uk]} = 180° − 90° − ${gv}° = <b>${ans}°</b>`,
+  };
+}
+function taskRatioValue() {
+  const [p, q, hyp] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15], [20, 21, 29]]);
+  const swap = Math.random() < 0.5, a = swap ? q : p, b = swap ? p : q;
+  const angleKey = R.pick(['alpha', 'beta']), fn = R.pick(['sin', 'cos', 'tan']), G = GREEK[angleKey];
+  const vals = {a, b, c: hyp}, r = ROLES[angleKey], [z, n] = FN_DEF[fn];
+  const v = vals[r[z]] / vals[r[n]];
+  return {
+    type: 'number', prompt: `Berechne <b>${fn}(${G})</b>. Runde auf zwei Nachkommastellen.`,
+    svg: triSVG({a, b, c: hyp}, {labels: {a: `a = ${a}`, b: `b = ${b}`, c: `c = ${hyp}`}, angles: [angleKey]}),
+    answer: v, tol: 0.011, answerText: fix(v, 2),
+    solution: `${defLine(fn, angleKey)} = ${frac(vals[r[z]], vals[r[n]])} ≈ <b>${fix(v, 2)}</b>`,
+  };
+}
+
+// ---------- Stufe 2 und 3: Seiten und Winkel berechnen ----------
+function taskSide(cases) {
+  const [known, unknownRole] = R.pick(cases).split('>');
+  const angleKey = R.pick(['alpha', 'beta']), theta = R.int(22, 68), K = R.half(3, 14);
+  const T = buildTri(angleKey, theta, known, K), G = GREEK[angleKey];
+  const sK = T.sideOf[known], sU = T.sideOf[unknownRole], F = FORMULAS[known + '>' + unknownRole];
+  const ans = T.role[unknownRole];
+  const labels = {a: 'a', b: 'b', c: 'c'}; labels[sK] = `${sK} = ${num(K)} cm`; labels[sU] = `${sU} = ?`;
+  return {
+    type: 'number',
+    prompt: `<span class="given">Gegeben: γ = 90°, ${G} = ${theta}°, ${sK} = ${num(K)} cm</span><br>Berechne die Seite <b>${sU}</b>. Runde auf eine Nachkommastelle.`,
+    svg: triSVG(T, {labels, angles: [angleKey], unknown: [sU]}), unit: 'cm',
+    answer: ans, tol: lenTol(ans), answerText: fix(ans, 1) + ' cm',
+    solution: `Bezogen auf ${G}: ${sU} ist ${ROLE_NAMES[unknownRole]}, ${sK} ist ${ROLE_NAMES[known]} ⇒ ${F.fn}<br>` +
+      `${defLine(F.fn, angleKey)}<br>⇒ ${sU} = ${num(K)} ${F.op} ${F.fn}(${theta}°) ≈ <b>${fix(ans, 1)} cm</b>`,
+  };
+}
+function taskAngle() {
+  const angleKey = R.pick(['alpha', 'beta']), G = GREEK[angleKey], kind = R.pick(['legs', 'sin', 'cos']);
+  let g, an, h, fn, v1, v2;
+  if (kind === 'legs') {
+    do { g = R.half(2, 12); an = R.half(2, 12); } while (g / an < 0.3 || g / an > 3.3);
+    h = Math.hypot(g, an); fn = 'tan'; v1 = g; v2 = an;
+  } else {
+    h = R.int(6, 15); const leg = R.half(2, h - 1.5); const other = Math.sqrt(h * h - leg * leg);
+    if (kind === 'sin') { g = leg; an = other; fn = 'sin'; v1 = g; v2 = h; }
+    else { an = leg; g = other; fn = 'cos'; v1 = an; v2 = h; }
+  }
+  const r = ROLES[angleKey], s = {}; s[r.gegen] = g; s[r.an] = an; s.c = h;
+  const [z, n] = FN_DEF[fn];
+  const labels = {a: 'a', b: 'b', c: 'c'};
+  labels[r[z]] = `${r[z]} = ${num(v1)} cm`; labels[r[n]] = `${r[n]} = ${num(v2)} cm`;
+  const theta = deg(fn === 'tan' ? Math.atan(v1 / v2) : fn === 'sin' ? Math.asin(v1 / v2) : Math.acos(v1 / v2));
+  return {
+    type: 'number',
+    prompt: `<span class="given">Gegeben: γ = 90°, ${r[z]} = ${num(v1)} cm, ${r[n]} = ${num(v2)} cm</span><br>Berechne den Winkel <b>${G}</b>. Runde auf eine Nachkommastelle.`,
+    svg: triSVG({a: s.a, b: s.b, c: s.c}, {labels, angles: [angleKey], unknown: [angleKey]}), unit: '°',
+    answer: theta, tol: 0.5, answerText: fix(theta, 1) + '°',
+    solution: `${defLine(fn, angleKey)} = ${frac(num(v1), num(v2))}<br>⇒ ${G} = ${fn}⁻¹(${num(v1)} : ${num(v2)}) ≈ <b>${fix(theta, 1)}°</b>`,
+  };
+}
+function taskFormula() {
+  const key = R.pick(Object.keys(FORMULAS)), [known, unknownRole] = key.split('>');
+  const angleKey = R.pick(['alpha', 'beta']), theta = R.int(22, 68), K = R.half(3, 14);
+  const T = buildTri(angleKey, theta, known, K), G = GREEK[angleKey];
+  const sK = T.sideOf[known], sU = T.sideOf[unknownRole], F = FORMULAS[key];
+  const all = [];
+  for (const fn of ['sin', 'cos', 'tan']) for (const op of ['·', ':']) all.push(`${num(K)} ${op} ${fn}(${theta}°)`);
+  const correct = `${num(K)} ${F.op} ${F.fn}(${theta}°)`;
+  const opts = R.shuffle([correct, ...R.shuffle(all.filter(x => x !== correct)).slice(0, 3)]);
+  const labels = {a: 'a', b: 'b', c: 'c'}; labels[sK] = `${sK} = ${num(K)} cm`; labels[sU] = `${sU} = ?`;
+  return {
+    type: 'mc',
+    prompt: `<span class="given">Gegeben: γ = 90°, ${G} = ${theta}°, ${sK} = ${num(K)} cm</span><br>Mit welcher Rechnung erhältst du <b>${sU}</b>?`,
+    svg: triSVG(T, {labels, angles: [angleKey], unknown: [sU]}),
+    choices: opts, answer: opts.indexOf(correct), answerText: correct,
+    solution: `${sU} ist ${ROLE_NAMES[unknownRole]}, ${sK} ist ${ROLE_NAMES[known]} (bezogen auf ${G}) ⇒ ${F.fn}<br>${defLine(F.fn, angleKey)}<br>⇒ ${sU} = <b>${correct}</b> ≈ ${fix(T.role[unknownRole], 2)} cm`,
+  };
+}
+function taskTwoStep() {
+  const kind = R.pick(['area', 'perimeter']), angleKey = R.pick(['alpha', 'beta']), G = GREEK[angleKey];
+  const theta = R.int(25, 65), known = R.pick(['hyp', 'an', 'gegen']), K = R.half(4, 12);
+  const T = buildTri(angleKey, theta, known, K), sK = T.sideOf[known];
+  const needed = kind === 'area' ? ['gegen', 'an'] : ['gegen', 'an', 'hyp'];
+  const steps = needed.filter(r => r !== known).map(r => {
+    const F = FORMULAS[known + '>' + r];
+    return `${T.sideOf[r]} = ${num(K)} ${F.op} ${F.fn}(${theta}°) ≈ ${fix(T.role[r], 2)} cm`;
+  });
+  const labels = {a: 'a', b: 'b', c: 'c'}; labels[sK] = `${sK} = ${num(K)} cm`;
+  let ans, last, unit;
+  if (kind === 'area') { ans = T.a * T.b / 2; unit = 'cm²'; last = `A = ½ · a · b ≈ ½ · ${fix(T.a, 2)} · ${fix(T.b, 2)} ≈ <b>${fix(ans, 1)} cm²</b>`; }
+  else { ans = T.a + T.b + T.c; unit = 'cm'; last = `u = a + b + c ≈ ${fix(T.a, 2)} + ${fix(T.b, 2)} + ${fix(T.c, 2)} ≈ <b>${fix(ans, 1)} cm</b>`; }
+  return {
+    type: 'number',
+    prompt: `<span class="given">Gegeben: γ = 90°, ${G} = ${theta}°, ${sK} = ${num(K)} cm</span><br>Berechne den <b>${kind === 'area' ? 'Flächeninhalt' : 'Umfang'}</b> des Dreiecks. Runde auf eine Nachkommastelle.`,
+    svg: triSVG(T, {labels, angles: [angleKey]}), unit,
+    answer: ans, tol: Math.max(0.15, ans * 0.02), answerText: fix(ans, 1) + ' ' + unit,
+    solution: `Zuerst die fehlenden Seiten:<br>${steps.join('<br>')}<br>${last}`,
+  };
+}
+function taskWord() {
+  const t = R.pick(['leiterH', 'leiterA', 'steigung', 'turm', 'schatten', 'rampe', 'drachen', 'rutsche']);
+  let prompt, ans, unit, sol, tol;
+  if (t === 'leiterH' || t === 'leiterA') {
+    const L = R.half(4, 8), th = R.int(60, 78);
+    if (t === 'leiterH') {
+      ans = L * Math.sin(rad(th)); unit = 'm';
+      prompt = `Eine ${num(L)} m lange Leiter lehnt an einer Hauswand. Sie bildet mit dem Boden einen Winkel von ${th}°.<br>In welcher <b>Höhe</b> berührt sie die Wand?`;
+      sol = `Leiter = Hypotenuse, Höhe = Gegenkathete des Winkels am Boden ⇒ sin<br>h = ${num(L)} · sin(${th}°) ≈ <b>${fix(ans, 2)} m</b>`;
+    } else {
+      ans = L * Math.cos(rad(th)); unit = 'm';
+      prompt = `Eine ${num(L)} m lange Leiter lehnt an einer Hauswand. Sie bildet mit dem Boden einen Winkel von ${th}°.<br>Wie weit steht der <b>Fuß der Leiter</b> von der Wand entfernt?`;
+      sol = `Leiter = Hypotenuse, Abstand = Ankathete des Winkels am Boden ⇒ cos<br>d = ${num(L)} · cos(${th}°) ≈ <b>${fix(ans, 2)} m</b>`;
+    }
+    tol = lenTol(ans);
+  } else if (t === 'steigung') {
+    const p = R.int(5, 28); ans = deg(Math.atan(p / 100)); unit = '°'; tol = 0.3;
+    prompt = `Ein Verkehrsschild zeigt eine Steigung von <b>${p} %</b>.<br>Wie groß ist der <b>Steigungswinkel</b>? Runde auf eine Nachkommastelle.`;
+    sol = `${p} % heißt: ${p} m Höhenunterschied auf 100 m waagrechter Strecke.<br>tan(α) = ${frac('Gegenkathete', 'Ankathete')} = ${frac(p, 100)}<br>⇒ α = tan⁻¹(${num(p / 100)}) ≈ <b>${fix(ans, 1)}°</b>`;
+  } else if (t === 'turm') {
+    const d = R.int(25, 80), th = R.int(20, 55); ans = d * Math.tan(rad(th)) + 1.6; unit = 'm'; tol = lenTol(ans);
+    prompt = `Du stehst ${d} m von einem Turm entfernt und siehst die Turmspitze unter einem Höhenwinkel von ${th}°. Deine Augen sind 1,6 m über dem Boden.<br>Wie <b>hoch</b> ist der Turm?`;
+    sol = `Waagrechter Abstand = Ankathete, Höhe über Augenhöhe = Gegenkathete ⇒ tan<br>x = ${d} · tan(${th}°) ≈ ${fix(ans - 1.6, 2)} m<br>Turmhöhe = x + 1,6 m ≈ <b>${fix(ans, 1)} m</b>`;
+  } else if (t === 'schatten') {
+    const h = R.int(15, 40) / 10, s = R.int(15, 60) / 10; ans = deg(Math.atan(h / s)); unit = '°'; tol = 0.5;
+    prompt = `Ein ${num(h)} m hoher Pfahl wirft einen ${num(s)} m langen Schatten.<br>Unter welchem <b>Winkel</b> treffen die Sonnenstrahlen auf den Boden? Runde auf eine Nachkommastelle.`;
+    sol = `Pfahl = Gegenkathete, Schatten = Ankathete ⇒ tan<br>tan(α) = ${frac(num(h), num(s))} ⇒ α ≈ <b>${fix(ans, 1)}°</b>`;
+  } else if (t === 'rampe') {
+    const h = R.int(3, 9) / 10, th = R.int(4, 7); ans = h / Math.sin(rad(th)); unit = 'm'; tol = lenTol(ans);
+    prompt = `Eine Rollstuhlrampe soll einen Höhenunterschied von ${num(h)} m überwinden. Ihr Neigungswinkel darf höchstens ${th}° betragen.<br>Wie <b>lang</b> muss die schräge Rampe mindestens sein?`;
+    sol = `Höhe = Gegenkathete, Rampe = Hypotenuse ⇒ sin<br>sin(${th}°) = ${frac(num(h), 'L')} ⇒ L = ${num(h)} : sin(${th}°) ≈ <b>${fix(ans, 2)} m</b>`;
+  } else if (t === 'drachen') {
+    const L = R.int(30, 80), th = R.int(35, 70); ans = L * Math.sin(rad(th)) + 1.5; unit = 'm'; tol = lenTol(ans);
+    prompt = `Die Schnur eines Drachens ist ${L} m lang und straff gespannt. Sie bildet mit der Waagrechten einen Winkel von ${th}°. Die Hand hält die Schnur 1,5 m über dem Boden.<br>In welcher <b>Höhe</b> fliegt der Drachen?`;
+    sol = `Schnur = Hypotenuse, Höhe über der Hand = Gegenkathete ⇒ sin<br>x = ${L} · sin(${th}°) ≈ ${fix(ans - 1.5, 2)} m<br>Höhe = x + 1,5 m ≈ <b>${fix(ans, 1)} m</b>`;
+  } else {
+    const h = R.int(15, 30) / 10, L = R.int(Math.ceil(h * 10) + 10, 60) / 10; ans = deg(Math.asin(h / L)); unit = '°'; tol = 0.5;
+    prompt = `Eine Rutsche überwindet ${num(h)} m Höhe. Die Rutschfläche ist ${num(L)} m lang.<br>Wie groß ist der <b>Neigungswinkel</b> der Rutsche? Runde auf eine Nachkommastelle.`;
+    sol = `Höhe = Gegenkathete, Rutschfläche = Hypotenuse ⇒ sin<br>sin(α) = ${frac(num(h), num(L))} ⇒ α ≈ <b>${fix(ans, 1)}°</b>`;
+  }
+  return {type: 'number', prompt, unit, answer: ans, tol, answerText: (unit === '°' ? fix(ans, 1) : fix(ans, 2)) + (unit === '°' ? '°' : ' ' + unit), solution: sol};
+}
+
+const TOPIC = {
+  name: 'Trigonometrie im rechtwinkligen Dreieck',
+  generate(level) {
+    if (level === 1) return R.weighted([[3, taskSideName], [2, taskRoleText], [3, taskRatio], [1, taskOtherAngle], [2, taskRatioValue]])();
+    if (level === 2) return R.weighted([[4, () => taskSide(['hyp>gegen', 'hyp>an', 'an>gegen'])], [3, taskAngle], [2, taskFormula]])();
+    return R.weighted([[3, () => taskSide(['an>hyp', 'gegen>an', 'gegen>hyp'])], [2, taskTwoStep], [4, taskWord]])();
+  },
+};
+/* Für ein Thema mit festen Fragen ginge z. B.:
+   const TOPIC = { generate: level => R.pick(FRAGEN[level]) };
+   mit FRAGEN = {1: [ {type:'mc', prompt:'…', choices:['…','…'], answer:0, answerText:'…', solution:'…'}, … ], 2: […], 3: […]} */
+
+/* =====================================================================
+   5) SPIEL-LOGIK (läuft nur beim Gastgeber bzw. im lokalen Modus)
+   ===================================================================== */
+class Engine {
+  constructor(names, turnsPerPlayer, emit) {
+    this.names = names; this.turnsPerPlayer = turnsPerPlayer; this.emit = emit;
+    this.starter = Math.random() < 0.5 ? 0 : 1; this.timers = []; this.reset();
+  }
+  clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
+  timer(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  reset() {
+    this.clearTimers();
+    const n = CONFIG.boardSize ** 2, st = [];
+    CONFIG.stars.forEach((cnt, i) => { for (let j = 0; j < cnt; j++) st.push(i + 1); });
+    while (st.length < n) st.push(2);
+    this.s = {
+      board: R.shuffle(st).slice(0, n).map(stars => ({stars, owner: null, lock: -1})),
+      players: this.names.map(name => ({name, traps: CONFIG.traps})),
+      turn: 0, maxTurns: this.turnsPerPlayer * 2, current: this.starter,
+      phase: 'pick', pending: null, result: null, qid: 0,
+    };
+    this.starter = 1 - this.starter; this.secret = null; this.changed();
+  }
+  score(p) { return this.s.board.reduce((t, f) => t + (f.owner === p ? f.stars : 0), 0); }
+  canPick(p, i) {
+    const s = this.s, f = s.board[i];
+    if (s.phase !== 'pick' || p !== s.current || !f) return false;
+    if (f.owner === null) return true;
+    return f.owner !== p && f.lock !== s.turn;
+  }
+  act(p, a) {
+    const s = this.s;
+    if (a.type === 'pick' && this.canPick(p, a.field)) this.pick(a.field);
+    else if (a.type === 'trap' && s.phase === 'trap' && p === 1 - s.current) this.trapDecision(!!a.yes);
+    else if (a.type === 'answer' && s.phase === 'question' && p === s.current) this.resolve(String(a.value ?? '').slice(0, 60));
+    else if (a.type === 'next' && s.phase === 'result') this.nextTurn();
+    else if (a.type === 'rematch' && s.phase === 'end') this.reset();
+  }
+  pick(i) {
+    const s = this.s, f = s.board[i], attack = f.owner !== null;
+    s.pending = {field: i, attack, trap: false, difficulty: attack ? Math.min(f.stars + 1, 3) : f.stars};
+    if (!attack && s.players[1 - s.current].traps > 0) {
+      s.phase = 'trap'; s.pending.deadline = Date.now() + CONFIG.trapSeconds * 1000; s.pending.total = CONFIG.trapSeconds * 1000;
+      this.timer(() => this.trapDecision(false), CONFIG.trapSeconds * 1000 + 400);
+      this.changed();
+    } else this.startQuestion();
+  }
+  trapDecision(yes) {
+    const s = this.s; if (s.phase !== 'trap') return;
+    this.clearTimers();
+    if (yes) {
+      s.players[1 - s.current].traps--; s.pending.trap = true;
+      const f = s.board[s.pending.field]; f.stars = Math.min(f.stars + 1, 3); s.pending.difficulty = f.stars;
+    }
+    this.startQuestion();
+  }
+  startQuestion() {
+    const s = this.s, d = s.pending.difficulty, q = TOPIC.generate(d), tl = CONFIG.timeLimits[d] * 1000;
+    this.secret = q; s.qid++; s.phase = 'question';
+    s.pending.question = {type: q.type, prompt: q.prompt, svg: q.svg || '', choices: q.choices || null, unit: q.unit || '', placeholder: q.placeholder || ''};
+    s.pending.deadline = Date.now() + tl; s.pending.total = tl;
+    this.timer(() => this.resolve(null), tl + 1500);
+    this.changed();
+  }
+  resolve(value) {
+    const s = this.s; if (s.phase !== 'question') return;
+    this.clearTimers();
+    const q = this.secret, me = s.current, f = s.board[s.pending.field];
+    const correct = value !== null && checkAnswer(q, value);
+    let outcome;
+    if (correct) { outcome = s.pending.attack ? 'stolen' : 'won'; f.owner = me; f.lock = s.turn + 1; }
+    else if (s.pending.trap) { outcome = 'trapped'; f.owner = 1 - me; f.lock = -1; }
+    else outcome = value === null ? 'timeout' : 'wrong';
+    let given = value === null ? '–' : q.type === 'mc' ? (q.choices[Number(value)] ?? '–') : esc(value);
+    s.result = {correct, outcome, given, answerText: q.answerText, solution: q.solution, stars: f.stars,
+      deadline: Date.now() + CONFIG.autoNextSeconds * 1000, total: CONFIG.autoNextSeconds * 1000};
+    s.phase = 'result';
+    this.timer(() => this.nextTurn(), CONFIG.autoNextSeconds * 1000);
+    this.changed();
+  }
+  nextTurn() {
+    const s = this.s; if (s.phase !== 'result') return;
+    this.clearTimers(); s.pending = null; s.result = null;
+    s.turn++;
+    while (s.turn < s.maxTurns) {
+      s.current = 1 - s.current; s.phase = 'pick';
+      if (s.board.some((_, i) => this.canPick(s.current, i))) break;
+      s.turn++;                                     // kein Zug möglich → aussetzen
+    }
+    if (s.turn >= s.maxTurns) s.phase = 'end';
+    this.changed();
+  }
+  publicState() {
+    const st = JSON.parse(JSON.stringify(this.s)), now = Date.now();
+    st.scores = [this.score(0), this.score(1)];
+    for (const k of ['pending', 'result']) if (st[k] && st[k].deadline) { st[k].remaining = st[k].deadline - now; delete st[k].deadline; }
+    return st;
+  }
+  changed() { this.emit(this.publicState()); }
+}
+
+/* =====================================================================
+   6) NETZWERK (PeerJS / WebRTC)
+   ===================================================================== */
+const App = {mode: null, me: 0, state: null, engine: null, peer: null, conn: null, code: '', name: '', connected: false, draft: {}};
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const genCode = () => Array.from({length: 4}, () => R.pick(CODE_CHARS)).join('');
+
+function peerOptions() {
+  const p = new URLSearchParams(location.search), o = {debug: 1};
+  if (p.get('peerhost')) { o.host = p.get('peerhost'); o.port = Number(p.get('peerport') || 443); o.path = p.get('peerpath') || '/'; o.secure = p.get('peersecure') === '1'; }
+  return o;
+}
+function peerAvailable() {
+  if (typeof Peer === 'undefined') { setMsg('Die Netzwerk-Bibliothek konnte nicht geladen werden. Prüfe die Internetverbindung.'); return false; }
+  return true;
+}
+function setMsg(t) { const el = document.getElementById('startMsg'); if (el) el.textContent = t; }
+
+function hostRoom(turns, attempt = 0) {
+  if (!peerAvailable()) return;
+  App.mode = 'host'; App.me = 0; App.code = genCode(); App.turns = turns;
+  const peer = new Peer(CONFIG.peerPrefix + App.code, peerOptions());
+  App.peer = peer;
+  peer.on('open', () => renderLobby());
+  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1000); });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id' && attempt < 5) { peer.destroy(); hostRoom(turns, attempt + 1); return; }
+    if (App.engine) return;                     // laufendes Spiel: Fehler beim Vermittler ignorieren
+    renderStart(); setMsg('Raum konnte nicht erstellt werden (' + err.type + ').');
+  });
+  peer.on('connection', conn => {
+    if (App.conn && App.connected) { conn.on('open', () => { conn.send({t: 'full'}); setTimeout(() => conn.close(), 300); }); return; }
+    conn.on('open', () => { App.conn = conn; App.connected = true; });
+    conn.on('data', msg => {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.t === 'hello') {
+        const guestName = String(msg.name || 'Gast').slice(0, 16);
+        if (!App.engine) App.engine = new Engine([App.name, guestName], App.turns, onEngineState);
+        else onEngineState(App.engine.publicState());
+      } else if (msg.t === 'act' && App.engine && msg.a) App.engine.act(1, msg.a);
+    });
+    conn.on('close', () => { if (App.conn === conn) { App.connected = false; App.conn = null; if (App.state) renderGame(); } });
+  });
+}
+function onEngineState(st) {
+  if (App.mode === 'host' && App.conn && App.connected) { try { App.conn.send({t: 'state', s: st}); } catch (e) {} }
+  receiveState(st);
+}
+function joinRoom(code) {
+  if (!peerAvailable()) return;
+  App.mode = 'guest'; App.me = 1; App.code = code;
+  setMsg(''); renderConnecting();
+  const start = () => {
+    const peer = App.peer, conn = peer.connect(CONFIG.peerPrefix + code, {reliable: true, serialization: 'json'});
+    App.conn = conn;
+    const to = setTimeout(() => { if (!App.connected) failJoin('Keine Verbindung möglich. Möglicherweise blockiert das Netzwerk direkte Verbindungen (z. B. Schul-WLAN). Versucht es evtl. über einen Handy-Hotspot.'); }, 15000);
+    conn.on('open', () => { clearTimeout(to); App.connected = true; conn.send({t: 'hello', name: App.name}); });
+    conn.on('data', msg => {
+      if (msg && msg.t === 'state') receiveState(msg.s);
+      if (msg && msg.t === 'full') failJoin('Dieser Raum ist schon voll.');
+    });
+    conn.on('close', () => { App.connected = false; if (App.state) renderGame(); });
+  };
+  if (App.peer && !App.peer.destroyed && App.peer.open) { start(); return; }
+  const peer = new Peer(undefined, peerOptions()); App.peer = peer;
+  peer.on('open', start);
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') failJoin(`Kein Raum mit dem Code „${code}“ gefunden.`);
+    else if (!App.connected) failJoin('Verbindungsfehler (' + err.type + ').');
+  });
+}
+function failJoin(text) {
+  if (App.state) { renderGame(); return; }
+  try { App.peer && App.peer.destroy(); } catch (e) {} App.peer = null;
+  renderStart(); setMsg(text);
+}
+function startLocal(n1, n2, turns) {
+  App.mode = 'local'; App.me = 'both';
+  App.engine = new Engine([n1, n2], turns, receiveState);
+}
+function send(a) {
+  if (App.mode === 'guest') { if (App.conn && App.connected) App.conn.send({t: 'act', a}); return; }
+  let actor = App.me;
+  if (App.mode === 'local') actor = a.type === 'trap' ? 1 - App.state.current : App.state.current;
+  App.engine.act(actor, a);
+}
+function leave() {
+  try { App.engine && App.engine.clearTimers(); } catch (e) {}
+  try { App.peer && App.peer.destroy(); } catch (e) {}
+  Object.assign(App, {mode: null, state: null, engine: null, peer: null, conn: null, connected: false});
+  history.replaceState(null, '', location.pathname + location.search);
+  renderStart();
+}
+
+/* =====================================================================
+   7) OBERFLÄCHE
+   ===================================================================== */
+const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
+const starsHTML = n => '★'.repeat(n);
+
+function rulesHTML() {
+  return `<details><summary>Spielregeln</summary><ul>
+    <li>Ihr seid abwechselnd am Zug. Wer dran ist, wählt ein Feld. Die <b>Sterne</b> zeigen, wie schwer die Aufgabe ist und wie viele <b>Punkte</b> das Feld wert ist.</li>
+    <li><b>Freies Feld:</b> Aufgabe richtig gelöst → das Feld gehört dir.</li>
+    <li><b>Falle:</b> Bevor die Aufgabe erscheint, darf der Gegner eine Falle stellen (${CONFIG.traps}× pro Spiel). Dann wird das Feld einen Stern schwerer und wertvoller. Löst du falsch, bekommt der Gegner das Feld!</li>
+    <li><b>Angriff:</b> Du kannst auch ein Feld des Gegners wählen. Die Aufgabe ist dann einen Stern schwerer. Löst du sie, gehört das Feld dir. Ein gerade erobertes Feld ist für einen Zug geschützt 🛡.</li>
+    <li>Nach der vereinbarten Zahl von Zügen gewinnt, wer mehr Sterne besitzt.</li>
+    <li>Taschenrechner erlaubt, Grad-Modus (DEG) einstellen! Dezimalzahlen mit Komma oder Punkt.</li>
+  </ul></details>`;
+}
+
+function renderStart() {
+  $ov.innerHTML = '';
+  let saved = ''; try { saved = localStorage.getItem('trigoName') || ''; } catch (e) {}
+  const hashCode = (location.hash || '').replace('#', '').toUpperCase().slice(0, 4);
+  $app.innerHTML = `<div class="wrap"><div class="card start">
+    <div class="logo">Trigo<span>-Duell</span></div>
+    <div class="muted">${CONFIG.subtitle}</div>
+    <label for="name">Dein Name</label><input id="name" maxlength="16" placeholder="z. B. Mia" value="${esc(saved)}">
+    <div class="cols">
+      <section><h3>Neues Spiel</h3>
+        <label for="turns">Züge pro Spieler</label>
+        <select id="turns">${[6, 8, 10].map(t => `<option ${t === CONFIG.defaultTurns ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <button id="btnHost">Raum erstellen</button></section>
+      <section><h3>Mitspielen</h3>
+        <label for="code">Raum-Code</label><input id="code" maxlength="4" placeholder="CODE" value="${esc(hashCode)}" autocomplete="off">
+        <button id="btnJoin">Beitreten</button></section>
+    </div>
+    <p id="startMsg" class="msg"></p>
+    <div style="text-align:center"><button class="link" id="btnLocal">Zu zweit an einem Gerät spielen</button></div>
+    <div id="localBox" hidden class="cols" style="grid-template-columns:1fr auto;align-items:end">
+      <div><label for="name2">Name Spieler 2</label><input id="name2" maxlength="16" placeholder="z. B. Ben"></div>
+      <button id="btnLocalGo">Los</button></div>
+    ${rulesHTML()}
+  </div></div>`;
+  const getName = () => {
+    const n = document.getElementById('name').value.trim();
+    if (!n) { setMsg('Bitte gib zuerst deinen Namen ein.'); document.getElementById('name').focus(); return null; }
+    try { localStorage.setItem('trigoName', n); } catch (e) {}
+    App.name = n; return n;
+  };
+  const turns = () => Number(document.getElementById('turns').value);
+  document.getElementById('btnHost').onclick = () => { if (getName()) hostRoom(turns()); };
+  const join = () => {
+    const c = document.getElementById('code').value.trim().toUpperCase();
+    if (!getName()) return;
+    if (c.length !== 4) { setMsg('Der Raum-Code hat 4 Zeichen.'); return; }
+    joinRoom(c);
+  };
+  document.getElementById('btnJoin').onclick = join;
+  document.getElementById('code').onkeydown = e => { if (e.key === 'Enter') join(); };
+  document.getElementById('btnLocal').onclick = () => { document.getElementById('localBox').hidden = false; document.getElementById('name2').focus(); };
+  document.getElementById('btnLocalGo').onclick = () => {
+    if (!getName()) return;
+    startLocal(App.name, document.getElementById('name2').value.trim() || 'Spieler 2', turns());
+  };
+  if (hashCode && !saved) document.getElementById('name').focus();
+}
+
+function renderLobby() {
+  const link = location.origin + location.pathname + location.search + '#' + App.code;
+  $app.innerHTML = `<div class="wrap"><div class="card start" style="text-align:center">
+    <div class="muted">Dein Raum-Code</div>
+    <div class="bigcode" id="roomCode">${App.code}</div>
+    <p>Dein Gegner öffnet dieselbe Seite und gibt diesen Code ein.<br><span class="muted">Oder du schickst ihm direkt den Link:</span></p>
+    <div class="sharerow"><input readonly value="${esc(link)}" id="shareLink"><button class="ghost" id="btnCopy">Kopieren</button></div>
+    <div class="spinner"></div><div class="muted">Warte auf Mitspieler …</div>
+    <p><button class="link" id="btnCancel">Abbrechen</button></p>
+  </div></div>`;
+  document.getElementById('btnCopy').onclick = async () => {
+    const inp = document.getElementById('shareLink');
+    try { await navigator.clipboard.writeText(inp.value); document.getElementById('btnCopy').textContent = 'Kopiert ✓'; }
+    catch (e) { inp.select(); }
+  };
+  document.getElementById('btnCancel').onclick = leave;
+}
+function renderConnecting() {
+  $app.innerHTML = `<div class="wrap"><div class="card start" style="text-align:center">
+    <div class="spinner"></div><p>Verbinde mit Raum <b>${esc(App.code)}</b> …</p>
+    <button class="link" id="btnCancel">Abbrechen</button></div></div>`;
+  document.getElementById('btnCancel').onclick = leave;
+}
+
+function receiveState(st) {
+  App.recvAt = Date.now(); App.state = st;
+  for (const k of ['pending', 'result']) if (st[k] && st[k].remaining !== undefined) st[k].end = App.recvAt + st[k].remaining;
+  renderGame();
+}
+function isMe(p) { return App.mode === 'local' || App.me === p; }
+function nameTag(p) { const n = esc(App.state.players[p].name); return App.mode !== 'local' && App.me === p ? n + ' (du)' : n; }
+
+function renderGame() {
+  const s = App.state; if (!s) return;
+  const n = CONFIG.boardSize, cur = s.current;
+  const status = App.mode === 'local' ? '<span class="pill">lokal</span>' :
+    `<span class="pill ${App.connected ? 'on' : 'off'}">${App.connected ? '● verbunden' : '● getrennt'}</span>`;
+  const myTurn = isMe(cur) && s.phase === 'pick';
+  const pc = p => `<div class="pcard p${p} ${s.phase !== 'end' && cur === p ? 'active' : ''}">
+      <div class="nm">${nameTag(p)}</div><div class="pts">${s.scores[p]} <span style="font-size:.9rem" class="stars">★</span></div>
+      <div class="traps">Fallen: ${'🪤'.repeat(s.players[p].traps) || '–'}</div></div>`;
+  const tiles = s.board.map((f, i) => {
+    const can = myTurn && f.owner !== cur && (f.owner === null || f.lock !== s.turn);
+    const cls = ['tile', f.owner !== null ? 'p' + f.owner : '', can ? 'can' : '', can && f.owner !== null ? 'atk' : '',
+      s.pending && s.pending.field === i ? 'pend' : ''].join(' ');
+    const title = f.owner === null ? `${f.stars} Stern(e)` : `gehört ${esc(s.players[f.owner].name)}` + (can ? ' – angreifen (Aufgabe +1 Stern)' : '');
+    return `<div class="${cls}" data-i="${i}" title="${title}">${starsHTML(f.stars)}${f.owner !== null && f.lock === s.turn ? '<span class="lock">🛡</span>' : ''}</div>`;
+  }).join('');
+  let hint = '';
+  if (s.phase === 'pick') hint = myTurn ? `${App.mode === 'local' ? nameTag(cur) + ', du' : 'Du'} bist dran: Wähle ein freies Feld oder greife ein gegnerisches an.` : `${nameTag(cur)} wählt ein Feld …`;
+  $app.innerHTML = `<div class="wrap">
+    <div class="topbar"><div class="t">${CONFIG.title}</div><div>${App.code && App.mode !== 'local' ? `<span class="pill">Raum ${esc(App.code)}</span> ` : ''}${status}</div></div>
+    <div class="scores">${pc(0)}<div class="mid">Zug<b>${Math.min(s.turn + 1, s.maxTurns)} / ${s.maxTurns}</b></div>${pc(1)}</div>
+    <div class="board" style="--n:${n}">${tiles}</div>
+    <div class="hint ${myTurn ? 'mine' : ''}">${hint}</div>
+    ${!App.connected && App.mode !== 'local' ? `<div class="hint" style="color:var(--bad)">Verbindung zum Gegner unterbrochen. ${App.mode === 'guest' ? '<button class="ghost" id="btnRe">Neu verbinden</button>' : 'Warte, bis er wieder beitritt (gleicher Code).'}</div>` : ''}
+    <div style="text-align:center;margin-top:18px"><button class="link" id="btnLeave">Spiel verlassen</button></div>
+  </div>`;
+  $app.querySelectorAll('.tile.can').forEach(t => t.onclick = () => send({type: 'pick', field: Number(t.dataset.i)}));
+  document.getElementById('btnLeave').onclick = () => { if (confirm('Spiel wirklich verlassen?')) leave(); };
+  const re = document.getElementById('btnRe'); if (re) re.onclick = () => joinRoom(App.code);
+  renderModal();
+}
+
+function timerHTML(end, total) {
+  return `<div class="timer" data-end="${end}" data-total="${total}"><div style="width:100%"></div></div><div class="ttext" data-end-text="${end}"></div>`;
+}
+function renderModal() {
+  const s = App.state, p = s.pending, cur = s.current, opp = 1 - cur;
+  const keepDraft = $ov.querySelector('#ans') ? $ov.querySelector('#ans').value : null;
+  if (s.phase === 'pick') { $ov.innerHTML = ''; return; }
+  let html = '';
+  if (s.phase === 'trap') {
+    const f = s.board[p.field];
+    if (isMe(opp)) {
+      html = `<h2>🪤 Falle stellen?</h2>
+        <p>${nameTag(cur)} will ein <span class="stars">${starsHTML(f.stars)}</span>-Feld erobern.</p>
+        <p>Mit einer Falle wird die Aufgabe <b>${f.stars < 3 ? 'einen Stern schwerer' : 'nicht leichter'}</b>. Löst ${esc(s.players[cur].name)} sie <b>falsch</b>, gehört das Feld <b>${App.mode === 'local' ? esc(s.players[opp].name) : 'dir'}</b>. Löst ${esc(s.players[cur].name)} sie richtig, ist das Feld danach mehr wert.</p>
+        <p class="muted">${App.mode === 'local' ? esc(s.players[opp].name) + ' entscheidet. ' : ''}Übrige Fallen: ${s.players[opp].traps}</p>
+        ${timerHTML(p.end, p.total)}
+        <div class="btnrow"><button class="ghost" id="trapNo">Keine Falle</button><button id="trapYes">Falle stellen</button></div>`;
+    } else {
+      html = `<h2>Einen Moment …</h2><p>${nameTag(opp)} überlegt, ob eine Falle gestellt wird.</p>${timerHTML(p.end, p.total)}`;
+    }
+  } else if (s.phase === 'question') {
+    const q = p.question, active = isMe(cur);
+    let answer = '';
+    if (active) {
+      if (q.type === 'mc') answer = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" data-c="${i}">${c}</button>`).join('')}</div>`;
+      else answer = `<div class="ansrow"><input id="ans" autocomplete="off" ${q.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(q.placeholder || 'Antwort')}"><span class="unit">${esc(q.unit)}</span></div>`;
+      answer += `<div class="btnrow"><button id="btnAns" ${q.type === 'mc' ? 'disabled' : ''}>Antwort abgeben</button></div>`;
+    } else {
+      if (q.type === 'mc') answer = `<div class="choices">${q.choices.map(c => `<button class="choice" disabled>${c}</button>`).join('')}</div>`;
+      answer += `<div class="watch">${nameTag(cur)} rechnet … rechne ruhig mit!</div>`;
+    }
+    html = `<div class="mhead"><div><b>${nameTag(cur)}</b> · <span class="stars">${starsHTML(p.difficulty)}</span></div>
+        <div>${p.attack ? '<span class="badge atk">⚔ Angriff</span>' : ''} ${p.trap ? '<span class="badge trap">🪤 Falle!</span>' : ''}</div></div>
+      ${timerHTML(p.end, p.total)}
+      <div class="prompt">${q.prompt}</div>${q.svg ? `<div class="fig">${q.svg}</div>` : ''}${answer}`;
+  } else if (s.phase === 'result') {
+    const r = s.result, nm = esc(s.players[cur].name);
+    const head = {
+      won: [`✔ Richtig! Feld erobert`, 'ok', `${nm} bekommt ${starsHTML(r.stars)}.`],
+      stolen: [`⚔ Richtig! Feld erobert`, 'ok', `${nm} schnappt sich das Feld (${starsHTML(r.stars)}).`],
+      trapped: [`🪤 In die Falle getappt!`, 'bad', `Das Feld (${starsHTML(r.stars)}) geht an ${esc(s.players[opp].name)}.`],
+      wrong: [`✘ Leider falsch`, 'bad', 'Das Feld bleibt, wie es ist.'],
+      timeout: [`⏰ Zeit abgelaufen`, 'bad', 'Das Feld bleibt, wie es ist.'],
+    }[r.outcome];
+    const q = p.question;
+    html = `<div class="mhead"><div><b>${nameTag(cur)}</b> · <span class="stars">${starsHTML(p.difficulty)}</span></div></div>
+      <div class="res ${head[1]}">${head[0]}</div><div>${head[2]}</div>
+      <details style="margin-top:10px"><summary>Aufgabe anzeigen</summary><div class="prompt">${q.prompt}</div>${q.svg ? `<div class="fig">${q.svg}</div>` : ''}</details>
+      <p>Antwort: <b>${r.given}</b> ${r.correct ? '' : `&nbsp;·&nbsp; Richtig wäre: <b>${r.answerText}</b>`}</p>
+      <div class="solution">${r.solution}</div>
+      ${timerHTML(r.end, r.total)}
+      <div class="btnrow"><button id="btnNext">Weiter</button></div>`;
+  } else if (s.phase === 'end') {
+    const [a, b] = s.scores, w = a === b ? -1 : a > b ? 0 : 1;
+    const title = w < 0 ? 'Unentschieden!' : (App.mode !== 'local' && w === App.me ? '🏆 Du hast gewonnen!' : `🏆 ${esc(s.players[w].name)} gewinnt!`);
+    html = `<div class="final"><div class="muted">Spielende</div><div class="big">${title}</div>
+      <p style="font-size:1.3rem"><span style="color:var(--p0t)">${nameTag(0)}: <b>${a}</b></span> &nbsp;–&nbsp; <span style="color:var(--p1t)">${nameTag(1)}: <b>${b}</b></span></p>
+      <div class="btnrow" style="justify-content:center"><button class="ghost" id="btnHome">Zum Start</button><button id="btnRematch">Revanche</button></div></div>`;
+  }
+  $ov.innerHTML = `<div class="overlay"><div class="modal">${html}</div></div>`;
+  // Ereignisse
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on('trapYes', () => send({type: 'trap', yes: true}));
+  on('trapNo', () => send({type: 'trap', yes: false}));
+  on('btnNext', () => send({type: 'next'}));
+  on('btnRematch', () => send({type: 'rematch'}));
+  on('btnHome', leave);
+  let sel = null;
+  $ov.querySelectorAll('.choice[data-c]').forEach(b => b.onclick = () => {
+    $ov.querySelectorAll('.choice').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); sel = b.dataset.c; document.getElementById('btnAns').disabled = false;
+  });
+  const inp = document.getElementById('ans');
+  if (inp) {
+    if (keepDraft !== null && App.draft.qid === s.qid) inp.value = keepDraft;
+    App.draft.qid = s.qid;
+    setTimeout(() => inp.focus(), 50);
+    inp.onkeydown = e => { if (e.key === 'Enter') document.getElementById('btnAns').click(); };
+  }
+  on('btnAns', () => {
+    const v = inp ? inp.value.trim() : sel;
+    if (v === null || v === '') { if (inp) inp.focus(); return; }
+    document.getElementById('btnAns').disabled = true;
+    send({type: 'answer', value: v});
+  });
+  tick();
+}
+
+function tick() {
+  const now = Date.now();
+  $ov.querySelectorAll('.timer[data-end]').forEach(t => {
+    const end = Number(t.dataset.end), total = Number(t.dataset.total), left = Math.max(0, end - now);
+    t.firstElementChild.style.width = (100 * left / total) + '%';
+    t.classList.toggle('low', left < Math.min(10000, total * 0.25));
+  });
+  $ov.querySelectorAll('[data-end-text]').forEach(el => {
+    const left = Math.max(0, Math.ceil((Number(el.dataset.endText) - now) / 1000));
+    el.textContent = left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} min` : `${left} s`;
+  });
+}
+setInterval(tick, 250);
+
+renderStart();
+</script>
+</body>
+</html>
