@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ähnliche Dreiecke</title>
+<style>
+:root{
+  --snow:#eef4f9; --paper:#ffffff; --night:#12263f; --slate:#4a6079; --frost:#cbd9e6; --mist:#dfe9f2;
+  --c0:#1a73b5; --c1:#1d7a5a; --c2:#b5264b;
+  --c0s:#dcecf8; --c1s:#d9efe6; --c2s:#f8dfe6;
+  --r:14px; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+body,.shot{background:var(--snow);color:var(--night);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+.wrap{width:100%;max-width:1020px;margin:0 auto;padding:0 20px}
+header{background:var(--paper);border-bottom:1px solid var(--frost);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
+nav{display:flex;gap:4px;margin-left:auto}
+.snap{font:inherit;font-size:14px;color:var(--slate);background:none;border:0;border-radius:8px;min-height:44px;padding:6px 8px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.snap:hover{background:var(--mist);color:var(--night)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--night);color:#fff;padding:12px 20px;border-radius:10px;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}
+dialog{border:0;border-radius:var(--r);padding:22px;max-width:min(720px,calc(100vw - 32px));color:var(--night)}
+dialog::backdrop{background:rgba(18,38,63,.55)}
+dialog img{display:block;max-width:100%;max-height:55vh;margin:0 auto 16px;border:1px solid var(--frost)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.shot{padding:24px;position:absolute;left:0;top:0}
+.shot .btn,.shot .ctl,.shot [data-go]{display:none}
+.shot .btn[aria-pressed=true]{display:inline-block}
+.job{background:var(--night);color:#fff;border-radius:var(--r);padding:18px 22px;margin:16px 0;scroll-margin-top:110px}
+.job h2{margin:0 0 4px}.job p{margin:0;color:#dce8f4}.job .row{margin-top:14px}
+.panel{background:var(--paper);border:1px solid var(--frost);border-radius:var(--r);overflow:hidden}
+.panel .figs{border:0;border-radius:0}
+.ratio{border-top:1px solid var(--frost);padding:14px 16px 16px}
+.ratio h2{font-size:18px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{border-radius:10px;padding:10px 12px 11px;text-align:center;line-height:1.3;font-variant-numeric:tabular-nums}
+.tile b{display:block;font-size:30px;line-height:1.2}
+.tile span{display:block;font-weight:600}
+.b0{background:var(--c0s)}.b1{background:var(--c1s)}.b2{background:var(--c2s)}
+.ctl{border-top:1px solid var(--frost);padding:16px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;background:#f7fafd}
+.ctl[hidden],.ctl [hidden]{display:none}
+.ctl label{flex:1 1 220px;font-weight:600}
+.btn.mirror{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:10px 24px;border:2px solid var(--c0);color:#0f5488;font-size:18px}
+.btn.mirror:hover{background:var(--c0s);border-color:var(--c0)}
+nav button{font:inherit;font-size:16px;color:var(--slate);background:none;border:0;border-bottom:3px solid transparent;padding:16px 12px 13px;min-height:56px;cursor:pointer}
+nav button b{font-weight:700;margin-right:5px}
+nav button:hover{color:var(--night)}
+nav button[aria-current=step]{color:var(--night);border-color:var(--c0);font-weight:600}
+main{flex:1;padding:34px 0 48px}
+section[hidden]{display:none}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;margin:0 0 8px}
+p{margin:0 0 12px;max-width:66ch}
+.lead{color:var(--slate);margin-bottom:22px}
+.figs{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--frost);border-radius:var(--r);overflow:hidden}
+.figs>div{display:flex;flex-direction:column;min-width:0}
+.figs>div+div{border-left:1px solid var(--mist)}
+.cap{padding:12px 16px 0;font-size:15px;font-weight:600;color:var(--slate)}
+.figs svg{display:block;width:100%;margin:auto 0}
+.one{grid-template-columns:1fr}
+.one svg{max-width:640px;margin:0 auto}
+.note{font-size:14px;color:var(--slate);margin:8px 0 0}
+/* Dreieck */
+.face{fill:#f5f9fc}
+.edge{stroke:var(--night);stroke-width:3.5;stroke-linecap:round}
+.arc{fill:#e3ebf3;stroke:var(--slate);stroke-width:1.5}
+.lab{font-size:17px;font-weight:700;fill:var(--night);text-anchor:middle;dominant-baseline:central}
+.ang{font-size:14px;font-weight:600;fill:var(--night);text-anchor:middle;dominant-baseline:central}
+.tick{stroke:var(--night);stroke-width:2.5;stroke-linecap:round}
+.k0 .edge,.k0 .tick,.arc.k0{stroke:var(--c0)} .k1 .edge,.k1 .tick,.arc.k1{stroke:var(--c1)} .k2 .edge,.k2 .tick,.arc.k2{stroke:var(--c2)}
+.k0 .edge,.k1 .edge,.k2 .edge{stroke-width:5.5}
+.k0 .lab,.ang.k0{fill:var(--c0)} .k1 .lab,.ang.k1{fill:var(--c1)} .k2 .lab,.ang.k2{fill:var(--c2)}
+.arc.k0{fill:var(--c0s)} .arc.k1{fill:var(--c1s)} .arc.k2{fill:var(--c2s)}
+.sel .edge{stroke-width:8}
+.arc.beam{fill:#ffd98a;stroke:#8a5a00;stroke-width:2}
+.beamline{stroke:#8a5a00;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.hit{stroke:transparent;stroke-width:36;stroke-linecap:round;cursor:pointer;pointer-events:stroke}
+g.tap:hover .edge{stroke-width:7}
+g.tap:focus{outline:none} g.tap:focus-visible .hit{stroke:rgba(26,115,181,.22)}
+.bad .edge{stroke:var(--night);stroke-dasharray:2 11;stroke-width:7}
+/* Bedienung */
+.btn{font:inherit;font-weight:600;min-height:46px;padding:9px 20px;border-radius:10px;border:1.5px solid var(--frost);background:var(--paper);color:var(--night);cursor:pointer}
+.btn:hover{border-color:var(--slate)}
+.btn.main{background:var(--night);border-color:var(--night);color:#fff}
+.btn.main:hover{background:#1f3c60}
+.btn[aria-pressed=true]{background:var(--c0s);border-color:var(--c0)}
+.btn.main[data-go]{background:var(--c0);border-color:var(--c0)}
+.btn.main[data-go]:hover{background:#135c93}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #6db1e4;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{width:100%;height:34px;margin:4px 0 0;accent-color:var(--c0);cursor:pointer}
+input[type=text]{font:inherit;font-weight:700;font-size:19px;width:118px;min-height:46px;padding:6px 12px;border:1.5px solid var(--slate);border-radius:10px;background:#fff;color:var(--night)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:10px 8px;text-align:left;border-bottom:1px solid var(--frost)}
+th{font-size:15px;color:var(--slate);font-weight:600}
+td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.t0{color:var(--c0);font-weight:700}.t1{color:var(--c1);font-weight:700}.t2{color:var(--c2);font-weight:700}
+.msg{min-height:54px;padding:13px 16px;border-radius:10px;background:var(--mist);margin:16px 0;max-width:none}
+.msg.ok{background:var(--c1s)} .msg.no{background:#fdeecb}
+.msg p:last-child{margin:0}
+.merk{background:var(--night);color:#fff;border-radius:var(--r);padding:20px 24px;margin-top:26px}
+.merk h2{margin-bottom:6px}.merk p{margin:0;color:#dce8f4}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px 1px}.frac>span:last-child{padding:1px 5px 0}
+.steps{list-style:none;margin:24px 0 0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:0 14px;padding:16px 0;border-top:1px solid var(--frost)}
+.steps>li::before{content:counter(s);width:34px;height:34px;border-radius:50%;border:2px solid var(--frost);display:grid;place-items:center;font-weight:700;color:var(--slate)}
+.steps>li.now::before{background:var(--night);border-color:var(--night);color:#fff}
+.steps>li.done::before{background:var(--c1);border-color:var(--c1);color:#fff;content:"✓"}
+.steps>li.later{color:var(--slate)} .steps h2{margin:3px 0 4px}
+.steps>li.later h2{font-weight:500}
+.calc{font-size:19px;font-weight:600}
+.prog{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.prog svg{width:28px;height:25px;display:block}
+.prog path{fill:var(--paper);stroke:#9fb4c8;stroke-width:2;stroke-linejoin:round}
+.prog .cur path{stroke:var(--night);stroke-width:3}
+.prog .p2 path{fill:var(--c1);stroke:var(--c1)} .prog .p1 path{fill:#a9d8c5;stroke:var(--c1)} .prog .p0 path{fill:#cbd9e6;stroke:#8199b0}
+.tips{margin:14px 0 0;padding:0;list-style:none}.tips li{padding:9px 0 9px 14px;border-left:3px solid #e2b04a;margin-bottom:8px}
+.sol{margin:0;padding-left:22px}.sol li{margin:5px 0}
+.score{font-size:54px;font-weight:700;line-height:1;letter-spacing:-.03em;margin:8px 0 10px}
+.answer{margin-top:18px}
+footer{line-height:0;overflow:hidden}footer svg{width:100%;height:110px;display:block}
+@media(min-width:761px) and (max-width:920px){.snap span{display:none}}
+@media(max-width:760px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  header .wrap{flex-wrap:wrap;gap:0;justify-content:space-between;padding:4px 8px 0}
+  .brand{padding:0 8px;font-size:16px}
+  nav{order:3;width:100%;margin:0;justify-content:space-between;gap:0}
+  .tiles{gap:8px}.tile{padding:8px 4px}.tile b{font-size:25px}.btn.mirror{width:100%;justify-content:center}
+  nav button{flex:1;font-size:14px;padding:8px 2px 8px;min-height:44px;white-space:nowrap}
+  nav button b{margin-right:3px}
+  main{padding:22px 0 36px}
+  .figs{grid-template-columns:1fr}
+  .figs>div+div{border-left:0;border-top:1px solid var(--mist)}
+  footer svg{height:64px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 23 12 2l9 21z" fill="#1a73b5"/><path d="M17 23l6.500-12.400L29 23z" fill="#12263f"/></svg>Ähnliche Dreiecke</div>
+  <nav aria-label="Lernschritte">
+    <button data-go="0"><b>1</b>Entdecken</button><button data-go="1"><b>2</b>Zuordnen</button><button data-go="2"><b>3</b>Berechnen</button><button data-go="3"><b>4</b>Quiz</button>
+  </nav>
+  <button class="snap" id="snap" title="Aktuelle Ansicht als Bild in die Zwischenablage kopieren"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 4.500h4L7 2h6l1.500 2.500h4v12h-17z"/><circle cx="10" cy="10" r="3.300"/></svg><span>Bild kopieren</span></button>
+</div></header>
+<main><div class="wrap">
+
+<section id="s0">
+  <h1>Was bleibt gleich, wenn ein Dreieck wächst?</h1>
+  <div class="job" id="e-job"></div>
+  <div class="panel">
+    <div class="figs"><div><div class="cap">Original</div><div id="e-l"></div></div><div><div class="cap">Bild</div><div id="e-r"></div></div></div>
+    <div class="ratio"><h2>Seitenverhältnisse Bild : Original</h2><div class="tiles" id="e-t"></div></div>
+    <div class="ctl" id="e-ctl">
+      <button class="btn mirror" id="e-m"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M12 3v16H1z" fill="currentColor"/><path d="M18 3v16h11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 0v22" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>Spiegeln</button>
+      <label id="e-rl">Drehen<input type="range" id="e-rot" min="-180" max="180" step="1" value="0"></label>
+      <label id="e-kl">Grösse<input type="range" id="e-k" min="0.5" max="1.8" step="0.1" value="0.8"></label>
+    </div>
+  </div>
+  <div id="e-f" aria-live="polite"></div>
+</section>
+
+<section id="s1" hidden>
+  <h1>Welche Seiten gehören zusammen?</h1>
+  <p class="lead" id="z-lead"></p>
+  <div class="figs"><div><div class="cap">Dreieck 1</div><div id="z-l"></div></div><div><div class="cap">Dreieck 2</div><div id="z-r"></div></div></div>
+  <div class="msg" id="z-msg" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="z-ang">Dritten Winkel berechnen</button><button class="btn" id="z-n">Neue Dreiecke</button></div>
+  <div class="merk"><h2>Merke</h2><p>Entsprechende Seiten liegen gleich grossen Winkeln gegenüber. Lage und Drehung spielen keine Rolle.</p></div>
+  <div class="row" style="margin-top:20px"><button class="btn" data-go="2" id="z-go">Weiter zum Berechnen</button></div>
+</section>
+
+<section id="s2" hidden>
+  <h1>Fehlende Seiten berechnen</h1>
+  <p class="lead">Beide Dreiecke stimmen in zwei Winkeln überein, sind also ähnlich. Finde die Längen <i>x</i> und <i>y</i>.</p>
+  <div class="figs"><div><div class="cap">Original</div><div id="b-l"></div></div><div><div class="cap">Bild</div><div id="b-r"></div></div></div>
+  <p class="note">Winkel gerundet, Skizze nicht massstabsgetreu.</p>
+  <ol class="steps" id="b-s"></ol>
+  <div id="b-end"></div>
+</section>
+
+<section id="s3" hidden><div id="q"></div></section>
+
+</div></main>
+<footer aria-hidden="true"><svg viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice">
+  <g fill="#d5e3ef"><path d="M-40 110 100 12 240 110zM300 110 428 20 556 110zM720 110 870 5 1020 110z"/></g>
+  <g fill="#b9cfe1"><path d="M130 110 230 40 330 110zM500 110 620 26 740 110zM960 110 1070 33 1180 110z"/></g>
+  <g fill="#fff"><path d="M100 12 67 35 86 31 100 41 114 31 133 35zM870 5 834 30 854 26 870 37 886 26 906 30zM620 26 592 46 607 42 620 51 633 42 648 46z"/></g>
+</svg></footer>
+
+<div id="toast" role="status" hidden></div>
+<dialog id="shotdlg" aria-label="Bild der Ansicht"><img id="shotimg" alt="Bild der aktuellen Ansicht"><p id="shotwhy"></p><p>Klicke mit der rechten Maustaste auf das Bild oder halte es gedrückt und wähle «Kopieren». Du kannst es auch speichern.</p><div class="row"><a class="btn main" id="shotsave" download="Aehnliche_Dreiecke.png">Bild speichern</a><button class="btn" id="shotshare" hidden>Teilen</button><button class="btn" id="shotclose">Schliessen</button></div></dialog>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Hilfen ---------- */
+const $=id=>document.getElementById(id), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=x=>Math.round(x*100)/100, fmt=x=>String(r2(x)), cm=x=>fmt(x)+' cm';
+const near=(a,b)=>Math.abs(a-b)<0.011;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const col=(i,t)=>`<span class="t${i}">${t}</span>`;
+function parse(t){t=t.trim().toLowerCase().replace(/cm|m|°|\s|^[kxy]=/g,'').replace(/^[kxy]=/,'').replace(/,/g,'.');
+  let m=t.match(/^(\d+(?:\.\d+)?)[\/:](\d+(?:\.\d+)?)$/);if(m&&+m[2])return m[1]/m[2];return /^\d*\.?\d+$/.test(t)?+t:NaN}
+const deg=r=>r*180/Math.PI, rad=d=>d*Math.PI/180;
+function angles(s){return [0,1,2].map(i=>{const a=s[i],b=s[(i+1)%3],c=s[(i+2)%3];return deg(Math.acos((b*b+c*c-a*a)/(2*b*c)))})}
+/* Ganzzahlige Dreiecke, deren gerundete Winkel zusammen genau 180° ergeben */
+const POOL=[];
+for(let a=4;a<=12;a++)for(let b=a+1;b<=12;b++)for(let c=b+1;c<=12&&c<a+b;c++){
+  const w=angles([a,b,c]).map(Math.round),so=w.slice().sort((x,y)=>x-y);
+  if(w[0]+w[1]+w[2]===180&&so[0]>=34&&so[2]<=98&&so[1]-so[0]>=9&&so[2]-so[1]>=9)POOL.push([a,b,c]);
+}
+let last='';
+function newSides(){let p;do p=pick(POOL);while(p.join()===last);last=p.join();return shuf(p)}
+
+/* ---------- Dreieck zeichnen ---------- */
+function points(s,size,rot,mir){
+  const f=size/Math.max(...s),[a,b,c]=s.map(x=>x*f),x=(c*c+a*a-b*b)/(2*a),y=-Math.sqrt(c*c-x*x);
+  const t=rad(rot),C=Math.cos(t),S=Math.sin(t);
+  return [[x,y],[0,0],[a,0]].map(([px,py])=>{if(mir)px=-px;return [px*C-py*S,px*S+py*C]});
+}
+const box=p=>{const X=p.map(q=>q[0]),Y=p.map(q=>q[1]);return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+/* o: s,size,rot,mir,H,ang[3],side[3],col[3] (Farbe an),sel,bad,beam,tap,name */
+function tri(o){
+  const W=360;let p=points(o.s,o.size,o.rot||0,o.mir);const bb=box(p),H=o.H||Math.max(190,bb[3]-bb[1]+92);
+  p=p.map(q=>[q[0]+W/2-(bb[0]+bb[2])/2,q[1]+H/2-(bb[1]+bb[3])/2]);
+  const n=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l]},sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],F=x=>x.toFixed(1);
+  const col=o.col||[],ang=o.ang||[],side=o.side||[];
+  let h=`<svg viewBox="0 0 ${W} ${F(H)}" ${o.tap?'role="group"':'role="img"'} aria-label="${o.name||'Dreieck'}. Winkel: ${ang.filter(Boolean).join(', ')}. Seiten: ${side.filter(Boolean).join(', ')}"><!--T--><path class="face" d="M${p.map(q=>F(q[0])+' '+F(q[1])).join('L')}Z"/>`;
+  const small=o.size<(o.lim||135);let labs='';const ext=bb2=>{X0=Math.min(X0,bb2[0]);Y0=Math.min(Y0,bb2[1]);X1=Math.max(X1,bb2[2]);Y1=Math.max(Y1,bb2[3])};let [X0,Y0,X1,Y1]=box(p);const txtBox=(x,y,w,h)=>ext([x-w,y-h,x+w,y+h]);
+  for(let i=0;i<3;i++){
+    const A=p[i],u=n(sub(p[(i+1)%3],A)),v=n(sub(p[(i+2)%3],A)),w=Math.acos(u[0]*v[0]+u[1]*v[1]),b=n([u[0]+v[0],u[1]+v[1]]);
+    const r=small?13:22,sw=u[0]*v[1]-u[1]*v[0]>0?1:0,be=o.beam===i,txt=ang[i]||(be?'?':'');
+    if(!txt)continue;
+    const k=col[i]?'k'+i:'';
+    h+=`<path class="arc ${be?'beam':k}" d="M${F(A[0])} ${F(A[1])}L${F(A[0]+u[0]*r)} ${F(A[1]+u[1]*r)}A${r} ${r} 0 0 ${sw} ${F(A[0]+v[0]*r)} ${F(A[1]+v[1]*r)}Z"/>`;
+    const d=small?-20:Math.max(r+16,19/Math.sin(w/2));
+    txtBox(A[0]+b[0]*d,A[1]+b[1]*d,txt.length*4.5,9);
+    labs+=`<text class="ang ${k}" x="${F(A[0]+b[0]*d)}" y="${F(A[1]+b[1]*d)}">${txt}</text>`;
+    if(be){const a=p[(i+1)%3],c=p[(i+2)%3],m=[(a[0]+c[0])/2,(a[1]+c[1])/2],e=n(sub(m,A)),st=d>0?d+14:r+4;
+      h+=`<line class="beamline" x1="${F(A[0]+e[0]*st)}" y1="${F(A[1]+e[1]*st)}" x2="${F(m[0]-e[0]*8)}" y2="${F(m[1]-e[1]*8)}"/>`}
+  }
+  for(let i=0;i<3;i++){
+    const a=p[(i+1)%3],c=p[(i+2)%3],m=[(a[0]+c[0])/2,(a[1]+c[1])/2],e=n(sub(c,a));let q=[-e[1],e[0]];
+    if((m[0]-p[i][0])*q[0]+(m[1]-p[i][1])*q[1]<0)q=[-q[0],-q[1]];
+    const L=`x1="${F(a[0])}" y1="${F(a[1])}" x2="${F(c[0])}" y2="${F(c[1])}"`;
+    h+=`<g class="${col[i]?'k'+i:''} ${o.sel===i?'sel':''} ${o.bad===i?'bad':''} ${o.tap?'tap':''}" ${o.tap?`data-side="${i}" role="button" tabindex="0" aria-label="Seite ${side[i]||''}"`:''}><line class="edge" ${L}/>`;
+    if(col[i])for(let t=0;t<=i;t++){const z=(t-i/2)*7,x=m[0]+e[0]*z,y=m[1]+e[1]*z;h+=`<line class="tick" x1="${F(x-q[0]*8)}" y1="${F(y-q[1]*8)}" x2="${F(x+q[0]*8)}" y2="${F(y+q[1]*8)}"/>`}
+    if(side[i]){const d=20+Math.abs(q[0])*side[i].length*4.4;txtBox(m[0]+q[0]*d,m[1]+q[1]*d,side[i].length*5,11);h+=`<text class="lab" x="${F(m[0]+q[0]*d)}" y="${F(m[1]+q[1]*d)}">${side[i]}</text>`}
+    if(o.tap)h+=`<line class="hit" ${L}/>`;
+    h+='</g>';
+  }
+  const mv=(a,b,max)=>b-a>max-8?(max-a-b)/2:a<4?4-a:b>max-4?max-4-b:0;
+  tri.over=Math.max(X1-X0-W,Y1-Y0-H);
+  return h.replace('<!--T-->',`<g transform="translate(${F(mv(X0,X1,W))} ${F(mv(Y0,Y1,H))})">`)+labs+'</g></svg>';
+}
+function put(el,html){const f=el.contains(document.activeElement)?document.activeElement.getAttribute('data-side'):null;el.innerHTML=html;
+  if(f!==null){const g=el.querySelector(`[data-side="${f}"]`);if(g)g.focus()}}
+function onSide(el,fn){el.addEventListener('click',e=>{const g=e.target.closest('[data-side]');if(g)fn(+g.dataset.side)});
+  el.addEventListener('keydown',e=>{const g=e.target.closest('[data-side]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fn(+g.dataset.side)}})}
+/* Lagepaar: rechts deutlich gedreht, beide nicht zu hoch */
+function pose(s,mir,from){
+  const c=[];for(let r=0;r<360;r+=15){const b=box(points(s,100,r,mir));if(b[3]-b[1]<=86)c.push(r)}
+  const ok=from===undefined?c.filter(r=>r<=30||r>=330):c.filter(r=>{const d=Math.abs(r-from)%360;return Math.min(d,360-d)>=60});
+  return pick(ok.length?ok:c);
+}
+function pair(k,mir){const s=newSides(),rL=pose(s,false),rR=pose(s,mir,rL),big=innerWidth<=760?200:240,z=Math.max(1/1.6,Math.min(1.6,k));
+  return {s,k,b:s.map(x=>r2(x*k)),w:angles(s).map(Math.round),rL,rR,mir,szL:z>1?big/z:big,szR:z>1?big:big*z}}
+const left=(P,o)=>tri(Object.assign({s:P.s,size:P.szL,rot:P.rL,name:'Erstes Dreieck'},o));
+const right=(P,o)=>tri(Object.assign({s:P.s,size:P.szR,rot:P.rR,mir:P.mir,name:'Zweites Dreieck'},o));
+const showW=(w,hide)=>w.map((x,i)=>i===hide?'':x+'°');
+
+/* ---------- Navigation ---------- */
+function go(n){for(let i=0;i<4;i++){$('s'+i).hidden=i!==n}
+  document.querySelectorAll('nav button').forEach((b,i)=>i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+
+/* ---------- 1 Entdecken ---------- */
+let E;
+const J=[
+  ['Auftrag 1 von 3: Gleiche Lage herstellen','Das Bild wurde gedreht und vielleicht auch gespiegelt. Drehe und spiegle es so, dass es gleich liegt wie das Original.'],
+  ['Auftrag 2 von 3: Grösse verändern','Verändere die Grösse, bis jede Seite im Bild 1.5-mal so lang ist wie im Original. Beobachte dabei die drei Seitenverhältnisse.']];
+const Q3=['','Ein Winkel reicht nicht. Zwei Dreiecke können beide einen 50°-Winkel haben und trotzdem ganz verschieden aussehen. Versuche es noch einmal.','<b>Richtig, zwei genügen.</b> Die Winkelsumme beträgt immer 180°. Stimmen zwei Winkel überein, ist auch der dritte gleich.','Das klappt, aber du brauchst weniger. Denke an die Winkelsumme im Dreieck: Was weisst du, wenn zwei Winkel bekannt sind?'];
+/* Gesamtdrehung = Regler v + off; Spiegeln klappt das Bild an einer senkrechten Achse um */
+const turn=()=>{let r=(E.v+E.off)%360;if(r>180)r-=360;if(r<=-180)r+=360;return r};
+function newE(first){E={s:first?[6,7,9]:newSides(),k:pick([.7,.8,1.1,1.2]),v:0,off:(60+rnd(19)*5)*pick([1,-1]),mir:first||rnd(2)===0,stage:0,done:false,tries:0,ans:0,fb:'',cls:''};
+  $('e-rot').value=0;$('e-k').value=E.k;stageE()}
+function stageE(){
+  const n=E.stage;
+  $('e-job').innerHTML=`<h2>${J[n][0]}</h2><p>${J[n][1]}</p>`;
+  $('e-ctl').hidden=E.done;$('e-m').hidden=$('e-rl').hidden=n===1;$('e-kl').hidden=n===0;
+  const msg=(t,c)=>t?`<div class="msg ${c}"><p>${t}</p></div>`:'',row=b=>`<div class="row" style="margin-top:16px">${b}</div>`;
+  let h=msg(E.fb,E.cls);
+  if(E.done&&n===0)h+=row('<button class="btn main" data-e="next">Weiter zu Auftrag 2</button>');
+  if(E.done&&n===1){
+    h+=`<div class="job" style="margin-top:26px"><h2>Auftrag 3 von 3: Wie viele Winkel genügen?</h2><p>Wie viele Winkel musst du mindestens vergleichen, um sicher zu sein, dass zwei Dreiecke ähnlich sind?</p><div class="row">${['Einen','Zwei','Alle drei'].map((t,i)=>`<button class="btn" data-a="${i+1}" aria-pressed="${E.ans===i+1}">${t}</button>`).join('')}</div></div>`+msg(Q3[E.ans],E.ans===2?'ok':'no');
+    if(E.ans===2)h+=row('<button class="btn main" data-go="1">Weiter zum Zuordnen</button><button class="btn" data-e="new">Nochmals mit neuem Dreieck</button>');
+  }
+  $('e-f').innerHTML=h;
+  drawE()}
+function drawE(){
+  const k=E.k,w=angles(E.s).map(x=>Math.round(x)+'°'),L=['a','b','c'],all=[1,1,1],mob=innerWidth<=760;
+  $('e-l').innerHTML=tri({s:E.s,size:135,lim:170,H:mob?200:320,col:all,ang:w,side:E.s.map((x,i)=>L[i]+' = '+fmt(x)),name:'Original'});
+  $('e-r').innerHTML=tri({s:E.s,size:135*k,lim:170,rot:turn(),mir:E.mir,H:mob?300:320,col:all,ang:w,side:E.s.map((x,i)=>L[i]+'′ = '+fmt(x*k)),name:'Bild'});
+  $('e-t').innerHTML=E.s.map((x,i)=>`<div class="tile b${i}"><span class="t${i}">${L[i]}′ : ${L[i]}</span><span>${fmt(x*k)} : ${fmt(x)}</span><b class="t${i}">${fmt(k)}</b></div>`).join('');
+}
+function checkE(){
+  if(E.done)return;
+  if(E.stage===0){
+    const r=Math.abs(turn());
+    if(!E.mir&&r<=7){E.v=-E.off;E.done=true;E.cls='ok';E.fb='<b>Geschafft!</b> Beide Dreiecke liegen jetzt gleich. Du siehst: Gleiche Farben liegen gleichen Winkeln gegenüber. Drehen und Spiegeln ändert weder Winkel noch Seitenlängen.'}
+    else if(!E.mir&&r<=25){E.cls='';E.fb='Fast! Drehe noch ein kleines Stück.'}
+    else if(E.mir&&++E.tries>=2){E.cls='no';E.fb='Drehen allein reicht hier nicht. Lies die Farben in beiden Dreiecken im Uhrzeigersinn: Ist die Reihenfolge gleich?'}
+    else{E.fb='';E.cls=''}
+    stageE();
+  }else if(E.stage===1){
+    if(near(E.k,1.5)){E.done=true;E.cls='ok';E.fb='<b>Geschafft!</b> Alle drei Verhältnisse sind gleich: 1.5. Diese gemeinsame Zahl heisst <b>Streckfaktor <i>k</i></b>. Die Winkel haben sich nicht verändert.'}
+    else{E.cls='';E.fb=`Im Moment ist jede Bildseite ${fmt(E.k)}-mal so lang wie die Originalseite.`}
+    stageE();
+  }
+}
+$('e-rot').oninput=e=>{E.v=+e.target.value;drawE()};
+$('e-k').oninput=e=>{E.k=+e.target.value;drawE()};
+$('e-rot').onchange=$('e-k').onchange=checkE;
+$('e-m').onclick=()=>{E.off=-2*E.v-E.off;E.mir=!E.mir;E.tries=0;drawE();checkE()};
+$('e-f').onclick=e=>{
+  const q=e.target.closest('[data-a]');if(q){E.ans=+q.dataset.a;stageE();const n=$('e-f').querySelector(`[data-a="${E.ans}"]`);n.focus({preventScroll:true});return}
+  const b=e.target.closest('[data-e]');if(!b)return;
+  if(b.dataset.e==='new')newE(false);else{E.stage=1;E.done=false;E.fb='';stageE()}
+  $('e-job').scrollIntoView({block:'start'})};
+
+/* ---------- 2 Zuordnen ---------- */
+let Z,zRound=0,zReady=false;
+function newZ(){
+  const lvl=Math.min(zRound,3),mir=lvl===1||(lvl===3&&rnd(2)===0),P=pair(pick([.65,1.4,1.5]),mir),h=rnd(3),diff=lvl===2||(lvl===3&&rnd(2)===0);
+  Z={P,hL:h,hR:diff?(h+1+rnd(2))%3:h,nR:shuf(['d','e','f']),done:[0,0,0],sel:null,bad:null,txt:'',cls:''};
+  Z.diff=diff;
+  $('z-lead').textContent='Tippe eine Seite im ersten Dreieck an und danach die entsprechende Seite im zweiten.'+(diff?' Vorsicht: Hier sind nicht dieselben beiden Winkel angegeben.':mir?' Das zweite Dreieck ist diesmal gespiegelt.':'');
+  Z.txt='Wähle eine Seite. Der Winkel, der ihr gegenüberliegt, leuchtet dann auf.';drawZ();
+}
+const zN=['a','b','c'];
+function zName(t,i){return t?Z.nR[i]:zN[i]}
+function drawZ(){
+  const P=Z.P,s=Z.sel,b=Z.bad;
+  const o=(t)=>({ang:showW(P.w,t?Z.hR:Z.hL),side:t?Z.nR:zN,col:Z.done,tap:true,sel:s&&s.t===t?s.i:null,beam:b&&b.t===t?b.i:s&&s.t===t?s.i:null,bad:b&&b.t===t?b.i:null});
+  put($('z-l'),left(P,o(0)));put($('z-r'),right(P,o(1)));
+  $('z-msg').className='msg '+Z.cls;$('z-msg').innerHTML='<p>'+Z.txt+'</p>';
+  $('z-ang').disabled=Z.hL===-1&&Z.hR===-1;
+  if(Z.hL===-1&&Z.hR===-1)zReady=true;$('z-go').classList.toggle('main',zReady);
+}
+function tapZ(t,i){
+  if(Z.done.every(Boolean))return;
+  Z.bad=null;Z.cls='';
+  if(Z.done[i]){Z.sel=null;Z.txt=`Die Seite ${zName(t,i)} hat schon ihre Partnerin. Wähle eine andere.`;return drawZ()}
+  if(!Z.sel||Z.sel.t===t){Z.sel={t,i};Z.txt=`Du hast die Seite <b>${zName(t,i)}</b> gewählt. Tippe nun im ${t?'ersten':'zweiten'} Dreieck auf die entsprechende Seite.`;return drawZ()}
+  const a=Z.sel.i,hid=x=>x.t?Z.hR===x.i:Z.hL===x.i,me={t,i},wt=x=>hid(x)?'von einem Winkel, der noch fehlt':`vom Winkel ${Z.P.w[x.i]}°`;
+  if(a===i){
+    Z.done[i]=1;Z.sel=null;Z.cls='ok';
+    const why=Z.hL===i||Z.hR===i?`Der Winkel gegenüber ist jeweils ${Z.P.w[i]}°`:`Beide liegen gegenüber von ${Z.P.w[i]}°`;
+    Z.txt=`<b>Passt:</b> ${col(i,zN[i]+' und '+Z.nR[i])} entsprechen einander. ${why}.`;
+    if(Z.done.every(Boolean)){Z.hL=Z.hR=-1;Z.txt='<b>Alle drei Paare gefunden:</b> '+[0,1,2].map(j=>col(j,zN[j]+' und '+Z.nR[j])).join(', ')+'.';zRound++}
+  }else{
+    Z.bad=me;Z.cls='no';
+    Z.txt=`Noch nicht. Die Seite ${zName(Z.sel.t,a)} liegt gegenüber ${wt(Z.sel)}, die Seite ${zName(t,i)} gegenüber ${wt(me)}.`+(hid(Z.sel)||hid(me)?' Berechne zuerst den dritten Winkel.':' Suche die Seite, die dem gleichen Winkel gegenüberliegt.');
+  }
+  drawZ();
+}
+onSide($('z-l'),i=>tapZ(0,i));onSide($('z-r'),i=>tapZ(1,i));
+$('z-n').onclick=newZ;
+$('z-ang').onclick=()=>{const w=Z.P.w,c=h=>{const o=[0,1,2].filter(x=>x!==h);return `180° − ${w[o[0]]}° − ${w[o[1]]}° = <b>${w[h]}°</b>`};
+  let t=[];if(Z.hL>=0)t.push('Dreieck 1: '+c(Z.hL));if(Z.hR>=0)t.push('Dreieck 2: '+c(Z.hR));
+  Z.hL=Z.hR=-1;Z.bad=null;Z.cls='';Z.txt=t.join('<br>');drawZ()};
+
+/* ---------- Fehlerdiagnose ---------- */
+function diagK(v,o,b){
+  if(isNaN(v))return 'Gib eine Zahl ein, zum Beispiel 1.5.';
+  if(Math.abs(v-o/b)<.02)return 'Du hast genau umgekehrt geteilt. Rechne Bildseite durch Originalseite.';
+  if(near(v,Math.abs(b-o)))return 'Das ist der Unterschied der beiden Längen. Der Streckfaktor ist aber ein Quotient: Teile die Längen.';
+  return 'Das passt noch nicht. Suche zwei Seiten, die gleichen Winkeln gegenüberliegen, und teile Bild durch Original.';
+}
+/* mul: Original → Bild */
+function diagS(v,q){
+  if(isNaN(v))return 'Gib eine Zahl ein, zum Beispiel 7.5.';
+  if(Math.abs(v-(q.mul?q.known/q.k:q.known*q.k))<.02)return q.mul?'Du hast durch <i>k</i> geteilt. Vom Original zum Bild wird mit <i>k</i> multipliziert.':'Du hast mit <i>k</i> multipliziert. Vom Bild zurück zum Original wird durch <i>k</i> geteilt.';
+  if(near(v,q.known+(q.mul?1:-1)*(q.b-q.o)))return 'Du hast addiert oder subtrahiert. Bei ähnlichen Dreiecken werden alle Seiten mit demselben Faktor <b>multipliziert</b>.';
+  if(q.others.some(x=>near(v,q.mul?x*q.k:x/q.k)))return 'Der Rechenweg stimmt, aber du hast die falsche Seite verwendet. Welche Seite liegt dem gleichen Winkel gegenüber?';
+  return 'Das stimmt noch nicht. Prüfe zuerst das Seitenpaar und dann den Streckfaktor.';
+}
+
+/* ---------- 3 Berechnen ---------- */
+let B;
+function newB(){const P=pair(pick([1.5,2,2.5]),rnd(2)===0),[i,j,h]=shuf([0,1,2]);B={P,i,j,h,step:0,fb:'',bad:null,help:false};drawB()}
+function drawB(){
+  const {P,i,j,h,step}=B,c=[0,0,0];if(step>0)c[i]=1;if(step>2||(step===2&&B.help))c[j]=1;if(step>3||(step===3&&B.help))c[h]=1;
+  const sL=P.s.map(cm),sR=P.b.map(cm);if(step<4)sL[h]='y';if(step<3)sR[j]='x';
+  const hide=step>2?-1:h;
+  put($('b-l'),left(P,{ang:showW(P.w,hide),side:sL,col:c,sel:step===0?i:step===3?h:null,beam:step===0?i:step===3?h:step===2&&B.help?j:null}));
+  put($('b-r'),right(P,{ang:showW(P.w,hide),side:sR,col:c,tap:step===0,bad:B.bad,sel:step===2?j:null,beam:step===2?j:step===0&&B.bad!==null?B.bad:step===3&&B.help?h:null}));
+  const inp=(l)=>`<form class="row" data-f><label class="calc" for="b-in"><i>${l}</i> =</label><input type="text" id="b-in" inputmode="decimal" autocomplete="off">${l==='k'?'':'<span>cm</span>'}<button class="btn main">Prüfen</button>${B.fb&&!B.help?'<button type="button" class="btn" data-help>Hilfe</button>':''}</form>`;
+  const fb=()=>B.fb?`<div class="msg no" role="status"><p>${B.fb}</p></div>`:'';
+  const kf=`<i>k</i> = ${frac(col(i,cm(P.b[i])),col(i,cm(P.s[i])))} = ${fmt(P.k)}`;
+  const T=[
+    ['Ein bekanntes Paar finden',`<p>Im Original ist die Seite mit ${cm(P.s[i])} markiert. Tippe im Bild auf die entsprechende Seite.</p>`,`<p>${col(i,cm(P.s[i])+' und '+cm(P.b[i]))} liegen beide gegenüber von ${P.w[i]}°.</p>`],
+    ['Streckfaktor bestimmen',`<p>Teile die Bildseite durch die Originalseite.${B.help?`<br><span class="calc"><i>k</i> = ${frac(cm(P.b[i]),cm(P.s[i]))}</span>`:''}</p>${inp('k')}`,`<p class="calc">${kf}</p>`],
+    ['Seite im Bild berechnen',`<p>Suche die Partnerseite von <i>x</i> im Original und multipliziere sie mit <i>k</i> = ${fmt(P.k)}.${B.help?`<br>Gegenüber von ${P.w[j]}° liegt im Original ${col(j,cm(P.s[j]))}.`:''}</p>${inp('x')}`,`<p class="calc"><i>x</i> = ${col(j,cm(P.s[j]))} · ${fmt(P.k)} = ${cm(P.b[j])}</p>`],
+    ['Seite im Original berechnen',`<p>Jetzt geht es rückwärts: Suche die Partnerseite von <i>y</i> im Bild und teile sie durch <i>k</i> = ${fmt(P.k)}.${B.help?`<br>Gegenüber von ${P.w[h]}° liegt im Bild ${col(h,cm(P.b[h]))}.`:''}</p>${inp('y')}`,`<p class="calc"><i>y</i> = ${col(h,cm(P.b[h]))} : ${fmt(P.k)} = ${cm(P.s[h])}</p>`]
+  ];
+  $('b-s').innerHTML=T.map((t,n)=>`<li class="${n<step?'done':n===step?'now':'later'}"><div><h2>${t[0]}</h2>${n<step?t[2]:n===step?t[1]+fb():''}</div></li>`).join('');
+  $('b-end').innerHTML=step<4?'':`<div class="merk"><h2>So gehst du immer vor</h2><p>Seitenpaar über gleiche Winkel finden. Streckfaktor <i>k</i> = Bild : Original berechnen. Zum Bild hin mal <i>k</i>, zum Original zurück geteilt durch <i>k</i>.</p></div><div class="row" style="margin-top:20px"><button class="btn main" data-go="3">Weiter zum Quiz</button><button class="btn" data-newb>Neues Beispiel</button></div>`;
+}
+onSide($('b-r'),n=>{if(B.step)return;if(n===B.i){B.step=1;B.fb='';B.bad=null}else{B.bad=n;B.fb=(n===B.h?'Diese Seite liegt gegenüber vom nicht angegebenen Winkel.':`Diese Seite liegt gegenüber von ${B.P.w[n]}°.`)+` Gesucht ist die Seite gegenüber von ${B.P.w[B.i]}°.`}drawB()});
+$('b-s').addEventListener('submit',e=>{e.preventDefault();const v=parse($('b-in').value),raw=$('b-in').value,{P,i,j,h,step}=B;
+  const ans=[0,P.k,P.b[j],P.s[h]][step];
+  if(near(v,ans)){B.step++;B.fb='';B.help=false;drawB();const n=$('b-in');if(n)n.focus({preventScroll:true});return}
+  B.fb=step===1?diagK(v,P.s[i],P.b[i]):diagS(v,{mul:step===2,known:step===2?P.s[j]:P.b[h],k:P.k,o:P.s[i],b:P.b[i],others:step===2?[P.s[i]]:[P.b[i],P.b[j]]});
+  drawB();$('b-in').value=raw;$('b-in').focus({preventScroll:true})});
+$('b-s').addEventListener('click',e=>{if(e.target.closest('[data-help]')){B.help=true;drawB();$('b-in').focus({preventScroll:true})}});
+$('b-end').addEventListener('click',e=>{if(e.target.closest('[data-newb]')){newB();scrollTo(0,0)}});
+
+/* ---------- 4 Quiz ---------- */
+const BIG=[1.5,2,2.5,3],SMALL=[.5,.8,.6],ALL=[1,1,1];
+const third=(w,h)=>{const o=[0,1,2].filter(x=>x!==h);return `180° − ${w[o[0]]}° − ${w[o[1]]}° = ${w[h]}°`};
+const two=(l,r)=>`<div class="figs"><div><div class="cap">Original</div><div data-l>${l}</div></div><div><div class="cap">Bild</div><div data-r>${r}</div></div></div><p class="note">Winkel gerundet, Skizze nicht massstabsgetreu.</p>`;
+function qTap(){const P=pair(1.5,true),[i,,h]=shuf([0,1,2]);
+  return {ref:1,title:'Seiten zuordnen',text:'Welche Seite im Bild entspricht der markierten Seite im Original? Tippe sie an.',kind:'tap',
+    fig:(end,sel)=>two(left(P,{ang:showW(P.w,end?-1:h),sel:i,col:end?ALL:[]}),right(P,{ang:showW(P.w,end?-1:h),tap:!end,sel,col:end?ALL:[]})),
+    ok:v=>v===i,diag:v=>v===null?'Tippe zuerst eine Seite im Bild an.':v===h?'Diese Seite liegt gegenüber vom nicht angegebenen Winkel.':`Diese Seite liegt gegenüber von ${P.w[v]}°. Vergleiche mit dem Original.`,
+    tips:['Schau dir im Original an, welcher Winkel der markierten Seite gegenüberliegt.',`Es ist der Winkel ${P.w[i]}°. Suche ihn im Bild und geh zur Seite gegenüber.`],
+    sol:[`Die markierte Seite liegt gegenüber von ${P.w[i]}°.`,`Im Bild liegt die ${col(i,'farbig gleich markierte Seite')} ebenfalls gegenüber von ${P.w[i]}°.`]}}
+function qK(){const P=pair(pick(BIG),false),[i,,h]=shuf([0,1,2]),only=x=>P.b.map((b,n)=>x||n===i?cm(b):'');
+  return {ref:2,title:'Streckfaktor bestimmen',text:'Bestimme den Streckfaktor <i>k</i> vom Original zum Bild.',kind:'num',v:'k',
+    fig:end=>two(left(P,{ang:showW(P.w,end?-1:h),side:P.s.map(cm),col:end?ALL:[]}),right(P,{ang:showW(P.w,end?-1:h),side:only(end),col:end?ALL:[]})),
+    ok:v=>near(v,P.k),diag:v=>diagK(v,P.s[i],P.b[i]),
+    tips:[`Im Bild kennst du nur die Seite mit ${cm(P.b[i])}. Welcher Winkel liegt ihr gegenüber?`,`Gegenüber von ${P.w[i]}° liegt im Original die Seite mit ${cm(P.s[i])}. Rechne Bild durch Original.`],
+    sol:[`${col(i,cm(P.s[i])+' und '+cm(P.b[i]))} liegen gegenüber von ${P.w[i]}°.`,`<i>k</i> = ${frac(cm(P.b[i]),cm(P.s[i]))} = ${fmt(P.k)}`]}}
+function qSide(o){const P=pair(pick(o.ks),o.mir);let [i,j,h]=shuf([0,1,2]),hL=h,hR=h;
+  if(o.diff){hL=i;hR=h}
+  const mul=o.mul,A=mul?P.s:P.b,X=mul?P.b:P.s,ans=X[j],known=A[j],ks=fmt(P.k);
+  const side=(full,end)=>full.map((x,n)=>full===A||end||n===i?cm(x):n===j?'x':'');
+  const t1=o.diff?`Die angegebenen Winkel sind verschieden. Berechne zuerst den fehlenden Winkel im Original: ${third(P.w,hL)}.`:'Finde zuerst ein Seitenpaar, bei dem du beide Längen kennst. Entsprechende Seiten liegen gleichen Winkeln gegenüber.';
+  const sol=[];if(o.diff)sol.push(`Fehlende Winkel: im Original ${third(P.w,hL)}, im Bild ${third(P.w,hR)}. Die Dreiecke sind ähnlich.`);
+  sol.push(`${col(i,cm(P.s[i])+' und '+cm(P.b[i]))} liegen gegenüber von ${P.w[i]}°, also <i>k</i> = ${frac(cm(P.b[i]),cm(P.s[i]))} = ${ks}.`,
+    `<i>x</i> und ${col(j,cm(known))} liegen gegenüber von ${P.w[j]}°.`,`<i>x</i> = ${cm(known)} ${mul?'·':':'} ${ks} = <b>${cm(ans)}</b>`);
+  return {ref:2,title:o.title,text:o.text,kind:'num',v:'x',unit:'cm',
+    fig:end=>two(left(P,{ang:showW(P.w,end?-1:hL),side:side(P.s,end),col:end?ALL:[]}),right(P,{ang:showW(P.w,end?-1:hR),side:side(P.b,end),col:end?ALL:[]})),
+    ok:v=>near(v,ans),diag:v=>diagS(v,{mul,known,k:P.k,o:P.s[i],b:P.b[i],others:A.filter((_,n)=>n!==j)}),
+    tips:[t1,`Das bekannte Paar ist ${cm(P.s[i])} und ${cm(P.b[i])}, also <i>k</i> = ${ks}. Die Seite <i>x</i> gehört zu ${cm(known)}.`],sol}}
+function qSim(){const P=pair(1.4,rnd(2)===0),[i,j,h]=shuf([0,1,2]),yes=rnd(2)===0;let w=P.w.slice(),s=P.s;
+  if(!yes){const c=[];for(let d=-24;d<=24;d++){const J=w[j]+d,H=w[h]-d;if(Math.abs(d)>=8&&J>=32&&H>=32&&J<=100&&H<=100&&Math.abs(H-w[j])>=6&&Math.abs(J-w[h])>=6)c.push(d)}
+    const d=c.length?pick(c):10;w[j]+=d;w[h]-=d;s=w.map(x=>Math.sin(rad(x))*10)}
+  const aL=P.w.map((x,n)=>n===h?'':x+'°'),aR=w.map((x,n)=>n===j?'':x+'°'),full=x=>x.map(y=>y+'°');
+  return {ref:0,title:'Ähnlich oder nicht?',text:'Sind diese beiden Dreiecke ähnlich? Begründe für dich mit den Winkeln, bevor du antwortest.',kind:'yn',
+    fig:end=>two(left(P,{ang:end?full(P.w):aL,col:end&&yes?ALL:[]}),right(P,{s,ang:end?full(w):aR,col:end&&yes?ALL:[]})),
+    ok:v=>v===yes,diag:()=>'',
+    tips:['Zwei gleiche Winkel genügen. Einen gemeinsamen Winkel siehst du schon.',`Berechne den dritten Winkel im Original: ${third(P.w,h)}. Kommt er im Bild vor?`],
+    sol:[`Original: ${third(P.w,h)}. Winkel ${full(P.w).join(', ')}.`,`Bild: ${third(w,j)}. Winkel ${full(w).join(', ')}.`,yes?'Alle Winkel stimmen überein. Die Dreiecke sind <b>ähnlich</b>.':'Nur ein Winkel stimmt überein. Die Dreiecke sind <b>nicht ähnlich</b>.']}}
+function qTree(){
+  const [h,s]=pick([[1.5,2],[1.2,1.5],[1.5,2.5],[1.6,2],[2,2.5]]),k=pick([4,5,6,8]),S=r2(s*k),X=r2(h*k),w=Math.round(deg(Math.atan(h/s))),m=x=>fmt(x)+' m';
+  const T=(x0,g,len,kind,lv,lh,end)=>{const H=len*h/s,y=g-H,tip=x0+len,r=len>100?30:20,a=Math.atan(h/s),F=x=>x.toFixed(1),kA=end?'k0':'',kB=end?'k1':'';
+    const obj=kind?`<path d="M${x0} ${F(y)}L${x0-27} ${F(y+H*.46)}h12L${x0-38} ${F(y+H*.86)}h76L${x0+15} ${F(y+H*.46)}h12z" fill="#1d7a5a" opacity=".24"/><rect x="${x0-5}" y="${F(y+H*.86)}" width="10" height="${F(H*.14)}" fill="#8b6a4f" opacity=".5"/>`:'';
+    const d=r+16,la=len>100?d:d+2;
+    return obj+`<path class="arc" d="M${tip} ${g}h${-r}A${r} ${r} 0 0 1 ${F(tip-r*Math.cos(a))} ${F(g-r*Math.sin(a))}z"/><text class="ang" x="${F(tip-la*Math.cos(a/2)-4)}" y="${F(g-la*Math.sin(a/2)+(len>100?0:1))}">${len>100?w+'°':''}</text>${len>100?'':`<text class="ang" x="${tip+14}" y="${g-16}">${w}°</text>`}
+    <line x1="${x0}" y1="${F(y)}" x2="${tip}" y2="${g}" stroke="#d79a1e" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <g class="${kA}"><line class="edge" x1="${x0}" y1="${g}" x2="${tip}" y2="${g}"/><text class="lab" x="${x0+len/2}" y="${g+22}">${lh}</text></g>
+    <g class="${kB}"><line class="edge" x1="${x0}" y1="${g}" x2="${x0}" y2="${F(y)}"/><text class="lab" x="${kind?x0-50:x0-8-lv.length*4.6}" y="${F(kind?g-H*.6:g-H/2)}">${lv}</text></g>`};
+  return {ref:2,title:'Wie hoch ist die Tanne?',text:`An einem Wintertag wirft ein ${m(h)} hoher Stab einen ${m(s)} langen Schatten. Der Schatten der Tanne ist zur gleichen Zeit ${m(S)} lang. Wie hoch ist die Tanne?`,kind:'num',v:'x',unit:'m',
+    fig:end=>`<div class="figs one"><svg viewBox="0 0 415 235" role="img" aria-label="Tanne mit Schatten ${m(S)}, Stab ${m(h)} hoch mit Schatten ${m(s)}, Sonnenwinkel jeweils ${w}°"><circle cx="372" cy="30" r="15" fill="#f3c869"/>${T(78,190,180,1,end?m(X):'x',m(S),end)}${T(316,190,66,0,m(h),m(s),end)}</svg></div><p class="note">Stab und Tanne stehen senkrecht. Skizze nicht massstabsgetreu.</p>`,
+    ok:v=>near(v,X),diag:v=>diagS(v,{mul:true,known:h,k,o:s,b:S,others:[s]}),
+    tips:['Stab und Tanne stehen senkrecht und die Sonne scheint im gleichen Winkel. Also sind die beiden Dreiecke ähnlich. Der Stab ist das Original.',`Bekanntes Paar sind die Schatten: <i>k</i> = ${fmt(S)} : ${fmt(s)} = ${k}.`],
+    sol:[`Beide Dreiecke haben einen rechten Winkel und den Winkel ${w}°. Sie sind ähnlich.`,`Schatten: <i>k</i> = ${frac(m(S),m(s))} = ${k}`,`Höhe: <i>x</i> = ${m(h)} · ${k} = <b>${m(X)}</b>`]}}
+let Q;
+function newQ(){
+  Q={n:0,pts:[],T:[qTap(),qK(),
+    qSide({title:'Seite im Bild berechnen',text:'Berechne die Länge <i>x</i> im Bild.',ks:BIG,mul:true,mir:false}),
+    qSide({title:'Seite im Original berechnen',text:'Berechne die Länge <i>x</i>. Achtung: Das Bild ist gespiegelt.',ks:BIG,mul:false,mir:true}),
+    qSide({title:'Das Bild ist kleiner',text:'Auch beim Verkleinern gibt es einen Streckfaktor. Berechne <i>x</i>.',ks:SMALL,mul:true,mir:false}),
+    qSim(),
+    qSide({title:'Erst der Winkel, dann die Seite',text:'Es sind nicht dieselben Winkel angegeben. Berechne <i>x</i>.',ks:BIG,mul:true,mir:true,diff:true}),
+    qTree()]};start()}
+function start(){Object.assign(Q,{tries:0,tips:0,end:false,sel:null,fb:'',cls:'',raw:''});drawQ()}
+function prog(){return `<ol class="prog" aria-label="Fortschritt">${Q.T.map((_,i)=>`<li class="${i===Q.n?'cur':''} ${i in Q.pts?'p'+Q.pts[i]:''}" title="Aufgabe ${i+1}"><svg viewBox="0 0 28 25" aria-hidden="true"><path d="M14 2 26 23H2z"/></svg></li>`).join('')}</ol>`}
+function drawQ(){
+  const el=$('q');if(Q.n>=Q.T.length)return result();
+  const t=Q.T[Q.n],end=Q.end;
+  let a='';
+  if(!end){
+    const extra=`${Q.tips<2?`<button type="button" class="btn" data-q="tip">${Q.tips?'Noch ein Tipp':'Tipp'}</button>`:''}${Q.tries||Q.tips>1?'<button type="button" class="btn" data-q="sol">Lösung zeigen</button>':''}`;
+    a=t.kind==='yn'?`<div class="row"><button class="btn main" data-q="yes">Ähnlich</button><button class="btn main" data-q="no">Nicht ähnlich</button>${extra}</div>`
+     :`<form class="row">${t.kind==='num'?`<label class="calc" for="q-in"><i>${t.v}</i> =</label><input type="text" id="q-in" inputmode="decimal" autocomplete="off">${t.unit?`<span>${t.unit}</span>`:''}`:''}<button class="btn main">Prüfen</button>${extra}</form>`;
+  }else a=`<h2>Lösungsweg</h2><ol class="sol">${t.sol.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row" style="margin-top:18px"><button class="btn main" data-q="next">${Q.n<7?'Nächste Aufgabe':'Zur Auswertung'}</button></div>`;
+  const f=el.contains(document.activeElement)?document.activeElement.getAttribute('data-side'):null;
+  el.innerHTML=`${prog()}<h1>${t.title}</h1><p class="lead">${t.text}</p>${t.fig(end,Q.sel)}<div class="answer"><div role="status">${Q.fb?`<div class="msg ${Q.cls}"><p>${Q.fb}</p></div>`:''}</div>${a}${!end&&Q.tips?`<ul class="tips">${t.tips.slice(0,Q.tips).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
+  if(f!==null){const g=el.querySelector(`[data-side="${f}"]`);if(g)g.focus()}
+  if($('q-in'))$('q-in').value=Q.raw;
+}
+function finish(p,fb,cls){Q.pts[Q.n]=p;Q.end=true;Q.fb=fb;Q.cls=cls;drawQ()}
+function answer(v){const t=Q.T[Q.n];
+  if(t.ok(v))return finish(Q.tries||Q.tips?1:2,Q.tries||Q.tips?'<b>Richtig!</b> Mit etwas Hilfe geschafft.':'<b>Richtig!</b> Ganz ohne Hilfe.','ok');
+  if(t.kind==='yn')return finish(0,'<b>Leider nein.</b> Vergleiche mit dem Lösungsweg.','no');
+  if(v!==null&&!Number.isNaN(v))Q.tries++;
+  Q.fb=t.diag(v);Q.cls='no';drawQ()}
+onSide($('q'),i=>{if(Q.end||Q.n>7)return;Q.sel=i;Q.fb='';drawQ()});
+$('q').addEventListener('submit',e=>{e.preventDefault();const t=Q.T[Q.n];if(t.kind==='tap')return answer(Q.sel);Q.raw=$('q-in').value;answer(parse(Q.raw));const n=$('q-in');if(n)n.focus({preventScroll:true})});
+$('q').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=b.dataset.q;if($('q-in'))Q.raw=$('q-in').value;
+  if(c==='tip'){Q.tips++;drawQ()}else if(c==='sol')finish(0,'Sieh dir den Lösungsweg in Ruhe an.','');
+  else if(c==='yes')answer(true);else if(c==='no')answer(false);
+  else if(c==='next'){Q.n++;scrollTo(0,0);Q.n<8?start():drawQ()}else if(c==='again'){newQ();scrollTo(0,0)}});
+function result(){
+  const p=Q.pts.reduce((a,b)=>a+b,0),L=['Noch üben','Mit Hilfe','Ohne Hilfe'];
+  const all=Q.T.every((_,i)=>Q.pts[i]>0);
+  $('q').innerHTML=`${prog()}<h1>${p>=14?'Sehr stark! Du beherrschst ähnliche Dreiecke.':all||p>=9?'Gut gemacht! Das Wichtigste sitzt.':'Ein Anfang ist gemacht. Übe noch etwas weiter.'}</h1>
+  <p class="score">${p} von 16</p><p class="lead">Ohne Hilfe gelöst zählt 2 Punkte, mit Hilfe 1 Punkt.</p>
+  <table><thead><tr><th>Aufgabe</th><th>Ergebnis</th></tr></thead><tbody>${Q.T.map((t,i)=>`<tr><td>${i+1}. ${t.title}</td><td>${L[Q.pts[i]]}</td></tr>`).join('')}</tbody></table>
+${all?'':'<div class="row" style="margin-top:24px"><button class="btn main" data-q="again">Neue Runde mit neuen Zahlen</button></div>'}`}
+
+/* ---------- Ansicht als Bild kopieren ---------- */
+function shot(){
+  const sec=document.querySelector('main section:not([hidden])'),W=Math.ceil(sec.getBoundingClientRect().width)+48;
+  const box=document.createElement('div');box.className='shot';box.style.width=W+'px';
+  const c=sec.cloneNode(true),a=sec.querySelectorAll('input');
+  c.querySelectorAll('input').forEach((x,i)=>x.setAttribute('value',a[i].value));
+  box.appendChild(c);box.style.visibility='hidden';document.body.appendChild(box);
+  const H=Math.ceil(box.getBoundingClientRect().height);box.remove();box.style.visibility='';
+  const st=document.createElement('style');st.textContent=document.querySelector('style').textContent;box.prepend(st);
+  const x=new XMLSerializer().serializeToString(box);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${x}</foreignObject></svg>`;
+  return new Promise((ok,no)=>{const im=new Image();im.onerror=()=>no(new Error('Bild'));
+    im.onload=()=>{try{const f=2,cv=document.createElement('canvas');cv.width=W*f;cv.height=H*f;const g=cv.getContext('2d');g.fillStyle='#eef4f9';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+      cv.toBlob(b=>b?ok(b):no(new Error('PNG')),'image/png')}catch(e){no(e)}};
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+}
+let tT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,3500)}
+function why(){
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(framed)return 'Du siehst die Seite gerade in einer Vorschau oder eingebettet in eine andere Seite. Dort ist das Kopieren gesperrt. Öffne die Datei direkt in Chrome, Edge oder Safari, dann klappt es.';
+  if(!window.isSecureContext)return 'Der Browser erlaubt das Kopieren von Bildern nur bei sicheren Adressen (https) oder bei einer lokal geöffneten Datei.';
+  if(!navigator.clipboard||!window.ClipboardItem)return 'Dieser Browser kann keine Bilder kopieren. Verwende eine aktuelle Version von Chrome, Edge oder Safari.';
+  return 'Der Browser hat das Kopieren abgelehnt. Prüfe, ob die Zwischenablage für diese Seite erlaubt ist.'}
+$('snap').onclick=async()=>{
+  $('toast').hidden=true;const p=shot();p.catch(()=>{});
+  const ok=()=>toast('Kopiert. Du kannst das Bild jetzt in OneNote einfügen.');
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);return ok()}catch(e){}
+  let b;try{b=await p}catch(e){return toast('Das Bild konnte nicht erstellt werden. Nutze bitte die Bildschirmfoto-Funktion deines Geräts.')}
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);return ok()}catch(e){}
+  const u=URL.createObjectURL(b),file=new File([b],'Aehnliche_Dreiecke.png',{type:'image/png'});
+  $('shotimg').src=u;$('shotsave').href=u;$('shotwhy').textContent=why();
+  let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}
+  $('shotshare').hidden=!can;$('shotshare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+  $('shotdlg').showModal();
+};
+$('shotclose').onclick=()=>$('shotdlg').close();
+
+let mob=innerWidth<=760;addEventListener('resize',()=>{if((innerWidth<=760)!==mob){mob=!mob;drawE()}});
+go(0);newE(true);newZ();newB();newQ();
+if(location.hash==='#test')window.__t={get E(){return E},tri,get Q(){return Q},get B(){return B},get Z(){return Z},POOL,qSim,qTree,qSide,newQ};
+})();
+</script>
+</body>
+</html>
